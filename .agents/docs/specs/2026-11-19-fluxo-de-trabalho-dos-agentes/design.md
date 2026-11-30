@@ -2,8 +2,8 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-11-19
-- **Atualizado em:** 2026-11-24 — ao abrir a 06: a antiga 06 vira a 06 (encerrar e cancelar a task) e a 10
-  (conferência dos commits e texto do merge), e a 08 passa a depender também da 10 (Q1 da abertura da 06)
+- **Atualizado em:** 2026-11-27 — ao abrir a 10: a conferência dos commits vira um script próprio,
+  `check_commits.py`, fora do `finish_task.py` (Q10 da abertura da 10)
 
 ## Referências técnicas
 
@@ -29,7 +29,7 @@
 
 ### Fechadas
 
-- Um script por ação, na pasta da skill dona: `start_task.py` e `finish_task.py` na skill `task`;
+- Um script por ação, na pasta da skill dona: `start_task.py`, `finish_task.py` e `check_commits.py` na skill `task`;
   `approve_spec.py` e `finish_spec.py` na skill `spec`; o que é comum (status, "Atualizado em", entrada no
   Andamento, comandos de git) vai para `.agents/scripts/lib/` — segue o padrão `create_*`/`validate_*` e
   mantém cada campo com um só dono — descartada: um `fluxo.py` com subcomandos na lib (a skill deixa de ser
@@ -91,6 +91,10 @@
   e o texto do merge (CA-17, 18); a 08 passa a depender também da 10 — descartada: uma task só (PR grande, com
   três funções num script, a skill `task` com modo leve e o guia de commits; a conferência não bloqueia o
   encerrar) — Q1 da abertura da 06, 2026-11-24.
+- A conferência dos commits é um script próprio, `check_commits.py`, e o `finish_task.py` fica só com o
+  encerrar e o cancelar; a saída do encerrar termina com o comando da conferência, com o caminho final da task —
+  descartada: a opção `--conferir` do `finish_task.py` (conferir é outra ação: só lê e roda depois do commit do
+  Juno; uma opção que não finaliza nada num script "finish" confunde) — Q9 e Q10 da abertura da 10, 2026-11-27.
 
 ### Em aberto
 
@@ -115,7 +119,8 @@ Nada muda na API nem no banco. As mudanças são nos scripts, modelos e instruç
 | `task/scripts/validate_task.py` | seções 1 a 5, rótulos do fechamento, sem conferir Problema, Fica fora, Arquivos previstos nem Não deve mudar | subseções fixas cobradas (ausente ou vazia é erro, "não se aplica" vale), seis eixos de impacto, Em aberto, Decisões, Andamento, Modo, formato de "Commits entregues" |
 | `task/scripts/create_task.py` | preenche título, datas e status | também o Modo (padrão "agente implementa, Juno revisa") |
 | `task/scripts/start_task.py` | não existe | o "iniciar" (ver ordem abaixo) |
-| `task/scripts/finish_task.py` | não existe | o "encerrar" (concluir), o cancelamento e a conferência dos commits |
+| `task/scripts/finish_task.py` | não existe | o "encerrar" (concluir) e o cancelamento |
+| `task/scripts/check_commits.py` | não existe | a conferência dos commits, só leitura, depois do commit do Juno |
 | `spec/scripts/validate_spec.py` | seções principais; Em aberto só pelo marcador de texto exato | subseções fixas no `spec.md` e no `design.md`; "Em aberto" precisa ser "nada" para `aprovada`; item da lista de tasks com "bloqueada por" e "cobre" |
 | `spec/scripts/create_design.py` | recusa spec não aprovada | também recusa com "Em aberto" diferente de "nada" e lista os itens |
 | `spec/scripts/approve_spec.py`, `finish_spec.py` | não existem | aprovar e encerrar a spec; o encerrar lista as pendências versionadas (também numa consulta que não muda nada) |
@@ -133,7 +138,8 @@ a base do Andamento sem erro novo → `concluída`, "Atualizado em" e entrada no
 `tasks/done/` (task de spec fica na pasta) → se era a última pendência da lista do design, avisa que a spec pode
 ser encerrada na mesma branch. **Cancelar:** status `aberta`, `bloqueada` ou `em andamento` e motivo obrigatório
 → `cancelada` e entrada "cancelada pelo Juno" com o motivo → avulsa vai para `tasks/done/`; de spec fica na pasta
-e o item da lista do design é riscado com data e motivo → mesmo aviso da última pendência. **Conferir:** compara
+e o item da lista do design é riscado com data e motivo → mesmo aviso da última pendência. **Conferir**
+(`check_commits.py`, depois do commit do Juno): compara
 "Commits entregues" com `git log main..HEAD --name-only` e com os arquivos alterados que não entraram em commit.
 
 ### Modelos (`.agents/docs/templates/`)
@@ -205,7 +211,7 @@ e o item da lista do design é riscado com data e motivo → mesmo aviso da últ
   - CA-29 → teste da comparação com base em arquivo, mais a rodada da oficina na task 09.
   - CA-05 a 13, 36 → `start_task.py`, um teste por recusa, conferindo que nada mudou (arquivo e branches).
   - CA-14 → texto da skill `task` (eval da task 06: o fechar não muda o status).
-  - CA-15, 16, 34, 37, 38 → `finish_task.py` (task 06); CA-17 → conferência dos commits e CA-18 → formato no
+  - CA-15, 16, 34, 37, 38 → `finish_task.py` (task 06); CA-17 → `check_commits.py` e CA-18 → formato no
     `commits.md`, conferido no eval (task 10).
   - CA-19, 35, 39 → `approve_spec.py`, `finish_spec.py` (CA-39 também no modo leve da skill `spec`); CA-31 a 33 → `validate_spec.py` e `create_design.py`.
   - CA-21 → eval da oficina com o cenário do perfil do cliente, nas skills `task` e `spec`.
@@ -228,7 +234,8 @@ e o item da lista do design é riscado com data e motivo → mesmo aviso da últ
   cobre: CA-21
 - 08 — Instruções gerais e guias — bloqueada por: 05, 06, 10 — cobre: CA-22
 - [09 — Base de achados da governança](tasks/09-base-de-achados.md) — bloqueada por: 01 — cobre: CA-28, CA-29
-- 10 — Conferência dos commits e texto do merge — bloqueada por: 06 — cobre: CA-17, CA-18
+- [10 — Conferência dos commits e texto do merge](tasks/10-conferencia-dos-commits-e-texto-do-merge.md) — bloqueada por: 06 — cobre:
+  CA-17, CA-18
 
 Notas para abrir as tasks (do modelo de spec do doe-palmas, avaliado ao abrir a 03; cada task decide):
 
