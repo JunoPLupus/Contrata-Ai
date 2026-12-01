@@ -1,8 +1,8 @@
 # Task: Envio do orçamento no contrato da API
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — criação
+- **Atualizado em:** 2026-12-01 — concluída (aprovada pelo Juno)
 - **Tipo:** `fix`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -154,14 +154,57 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-01 — iniciar: aprovada pelo Juno; branch `fix/juno/envio-orcamento` criada a partir da `main` no commit de base `be1621a9`.
+- 2026-12-01 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-01 — antes de começar: `ng test` com 14 testes, 13 passando e a falha que já existia (`app.spec.ts` › "should render title").
+- 2026-12-01 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** a tela "Fazer orçamento" carrega a solicitação real (descrição e data) por `GET /solicitacoes/:id`; o formulário tem valor, prazo (número inteiro + unidade, dias por padrão, com o total legível pelo pipe `prazoHoras`) e "Observações e Detalhes", que vai como `descricao` do orçamento; o envio segue `OrcamentoCadastroRequest` (`idSolicitacao`, `valorEstimado`, `prazoEstimadoHoras`, `descricao` só quando preenchida) e volta para "Pedidos"; o erro da API aparece na tela. Saíram o mock da solicitação, os chips de data de início, "Salvar rascunho", o selo "ServiFlow", o breadcrumb e o texto "15 dias"; entrou "Voltar para Pedidos" e 1,5rem entre os campos.
+- **Arquivos alterados:** os 5 previstos (`gerar-orcamento.component.ts`, `.html`, `.scss`, `.spec.ts` novo e `orcamentos.service.ts`).
+- **Decisões tomadas no caminho:** a tela busca a solicitação direto com o `HttpClient`, como o hub, sem criar método novo em `solicitacoes.service.ts` (fora dos previstos). O prazo em horas é um `computed` dos valores do formulário; prazo vazio, menor que 1 ou com fração bloqueia o envio. A observação vai sem os espaços das pontas, e só espaços conta como vazia. O botão de enviar fica desabilitado só durante o envio. O `.scss` perdeu os estilos que ficaram sem uso (breadcrumb, tags, fotos, chips, selo, botão secundário) e ganhou `.btn-back`, `.form-fields` e `.prazo-row`.
+- **Testes antes de começar:** `ng test`: 14 testes, 13 passando e a falha antiga do `app.spec.ts`.
+- **Testes no fim:** `ng test`: 20 testes, 19 passando e a mesma falha antiga do `app.spec.ts`; `gerar-orcamento.component.spec.ts` 6/6, e os 6 falham no código antigo. `ng build` ok. Mutação: 7 mutantes, 7 mortos — corpo com o nome antigo `valor` (CA-02), dias sem ×24 (CA-02, CA-03), unidade padrão horas (CA-02, CA-03), `descricao` vazia enviada (CA-02), prazo com fração aceito (CA-04), solicitação em campo comum sem signal (CA-01), `message` da API ignorada (CA-05).
+- **Evidência por critério:** CA-01 → teste "deve mostrar a descrição e a data da solicitação (CA-01)" passando; CA-02 → teste "deve enviar no contrato da API e voltar para Pedidos (CA-02)" passando; CA-03 → teste "deve converter o prazo em dias ou horas para horas (CA-03)" passando; CA-04 → teste "deve barrar valor, prazo e observações inválidos (CA-04)" passando; CA-05 → teste "deve mostrar a mensagem da API quando o envio falha (CA-05)" passando; CA-06 → teste "deve mostrar só o que existe na tela (CA-06)" passando. Checagem manual no `ng serve` com o prestador do `seed:demo` (token de teste assinado com o `JWT_SECRET` de dev): pedido de teste criado pela cliente pela API, tela com a descrição real, envio de R$ 950, 3 dias ("Total: 3 dias") e observação; a tela voltou para "Pedidos" com o card em "Orçamento enviado", e o Mongo gravou `valor_estimado: 950`, `prazo_estimado_horas: 72`, `descricao` e `status: pendente`.
+- **Checagens não feitas:** nenhuma. Os containers `contrataai-api-dev` e `contrataai-web-dev` estavam parados (saíram com erro havia 11 h) e foram religados para a checagem.
+- **Ficou para depois:** nome melhor para "Observações e Detalhes"; editar orçamento e tela de orçamentos enviados (spec do redesenho); `app.spec.ts` que já falhava; o pedido de teste "Checagem da task (c)…" fica no banco de dev até o próximo `seed:demo`.
 - **Commits entregues:**
+
+```text
+fix(orcamento): Envia o orçamento no contrato da API
+
+- manda idSolicitacao, valorEstimado, prazoEstimadoHoras e, quando
+  preenchida, a descricao, como a API exige;
+- pede o prazo como número e unidade (dias ou horas) e converte
+  para horas, mostrando o total legível;
+- liga "Observações e Detalhes" à descricao do orçamento;
+- mostra a solicitação real e o erro da API, e volta para Pedidos;
+- tira o mock da solicitação, os chips de data, o rascunho, o selo
+  de pagamento e o breadcrumb, e afasta os campos.
+
+Task: 2026-12-01-envio-orcamento.md
+```
+
+Arquivos:
+- `web/src/app/core/services/orcamentos.service.ts`
+- `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.ts`
+- `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.html`
+- `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.scss`
+- `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.spec.ts`
+
+```text
+docs(orcamento): Fecha a task do envio do orçamento
+
+- registra o fechamento com a evidência por critério.
+
+Task: 2026-12-01-envio-orcamento.md
+```
+
+Arquivos:
+- `.agents/docs/tasks/done/2026-12-01-envio-orcamento.md`
