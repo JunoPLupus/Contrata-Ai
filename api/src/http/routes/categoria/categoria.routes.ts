@@ -64,7 +64,7 @@ categoriaRouter.get('/categorias/subcategorias/:id', (req, res) => categoriaCont
  *   get:
  *     tags: [Categorias]
  *     summary: Busca uma categoria por ID
- *     description: Rota pública. Retorna os detalhes de uma categoria, incluindo o `categoriaPaiId`.
+ *     description: Rota pública. Retorna os detalhes de uma categoria, incluindo o `idCategoriaPai`.
  *     parameters:
  *       - in: path
  *         name: id

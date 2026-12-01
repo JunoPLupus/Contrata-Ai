@@ -22,7 +22,7 @@ export async function semearCategorias(categorias: Record<string, string[]> = CA
 
     for (const [nomePai, subcategorias] of Object.entries(categorias)) {
         const pai = await CategoriaModel.findOneAndUpdate(
-            { nome: nomePai, categoria_pai_id: { $exists: false } },
+            { nome: nomePai, id_categoria_pai: { $exists: false } },
             { $setOnInsert: { nome: nomePai } },
             { upsert: true, returnDocument: 'after' }
         )
@@ -30,8 +30,8 @@ export async function semearCategorias(categorias: Record<string, string[]> = CA
 
         for (const nome of subcategorias) {
             await CategoriaModel.updateOne(
-                { nome, categoria_pai_id: pai._id },
-                { $setOnInsert: { nome, categoria_pai_id: pai._id } },
+                { nome, id_categoria_pai: pai._id },
+                { $setOnInsert: { nome, id_categoria_pai: pai._id } },
                 { upsert: true }
             )
             total++

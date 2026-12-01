@@ -12,8 +12,8 @@ export class Categoria {
         return this.props.id;
     }
 
-    get categoriaPaiId() : string | undefined {
-        return this.props.categoriaPaiId;
+    get idCategoriaPai() : string | undefined {
+        return this.props.idCategoriaPai;
     }
 
     get nome() : string {

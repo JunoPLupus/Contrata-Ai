@@ -244,7 +244,7 @@ const schemas = {
             id: { type: 'string', example: '665f1b2c9a1e4a0012abc002' },
             nome: { type: 'string', example: 'Instalação de tomadas' },
             descricao: { type: 'string', nullable: true, example: 'Instalação e troca de tomadas.' },
-            categoriaPaiId: { type: 'string', nullable: true, example: '665f1b2c9a1e4a0012abc001' },
+            idCategoriaPai: { type: 'string', nullable: true, example: '665f1b2c9a1e4a0012abc001' },
         },
     },
     CategoriaAninhadaResposta: {

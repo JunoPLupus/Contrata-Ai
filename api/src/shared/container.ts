@@ -32,7 +32,7 @@ import { ClienteController } from "../http/controllers/usuario/cliente/cliente.c
 import { CategoriaMongodbRepositoryImpl } from "../infra/repositories/categoria/categoria-mongodb.repository.impl";
 import { BuscarTodasCategoriasUseCase } from "../domain/use-cases/categoria/buscar-todas-categorias/buscar-todas-categorias.use-case";
 import { BuscarCategoriaPorIdUseCase } from "../domain/use-cases/categoria/buscar-categoria-por-id/buscar-categoria-por-id.use-case";
-import { BuscarCategoriasPorCategoriaPaiIdUseCase } from "../domain/use-cases/categoria/buscar-categorias-por-categoria-pai-id/buscar-categorias-por-categoria-pai-id.use-case";
+import { BuscarCategoriasPorIdCategoriaPaiUseCase } from "../domain/use-cases/categoria/buscar-categorias-por-id-categoria-pai/buscar-categorias-por-id-categoria-pai.use-case";
 import { CategoriaController } from "../http/controllers/categoria/categoria.controller";
 import { SolicitacaoMongodbRepositoryImpl } from "../infra/repositories/solicitacao/solicitacao-mongodb.repository.impl";
 import { CadastrarSolicitacaoUseCase } from "../domain/use-cases/solicitacao/cadastrar-solicitacao/cadastrar-solicitacao.use-case";
@@ -119,8 +119,8 @@ export const clientePrestadorController = new ClientePrestadorController(cadastr
 const categoriaRepository = new CategoriaMongodbRepositoryImpl()
 const buscarTodasCategoriasUseCase = new BuscarTodasCategoriasUseCase(categoriaRepository)
 const buscarCategoriaPorIdUseCase = new BuscarCategoriaPorIdUseCase(categoriaRepository)
-const buscarCategoriasPorCategoriaPaiIdUseCase = new BuscarCategoriasPorCategoriaPaiIdUseCase(categoriaRepository)
-export const categoriaController = new CategoriaController(buscarTodasCategoriasUseCase, buscarCategoriaPorIdUseCase, buscarCategoriasPorCategoriaPaiIdUseCase)
+const buscarCategoriasPorIdCategoriaPaiUseCase = new BuscarCategoriasPorIdCategoriaPaiUseCase(categoriaRepository)
+export const categoriaController = new CategoriaController(buscarTodasCategoriasUseCase, buscarCategoriaPorIdUseCase, buscarCategoriasPorIdCategoriaPaiUseCase)
 //#endregion
 
 //#region servico.routes.ts

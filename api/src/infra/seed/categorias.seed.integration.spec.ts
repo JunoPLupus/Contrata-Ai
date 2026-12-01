@@ -27,17 +27,26 @@ describe('Testes de Integração do Seed: Categorias', () => {
         // Act
         const total = await semearCategorias()
         // Assert
-        const pais = await CategoriaModel.find({ categoria_pai_id: { $exists: false } })
+        const pais = await CategoriaModel.find({ id_categoria_pai: { $exists: false } })
         expect(pais.map(p => p.nome).sort()).toEqual(Object.keys(CATEGORIAS_SEED).sort())
         expect(total).toBe(totalPais + totalSubcategorias)
 
         for (const pai of pais) {
-            const filhas = await CategoriaModel.find({ categoria_pai_id: pai._id })
+            const filhas = await CategoriaModel.find({ id_categoria_pai: pai._id })
             expect(filhas.map(f => f.nome).sort()).toEqual([...CATEGORIAS_SEED[pai.nome]].sort())
             expect(filhas.map(f => f.nome)).toContain('Outros')
         }
         expect(await CategoriaModel.countDocuments({ nome: 'Outros' })).toBe(totalPais)
         expect(await CategoriaModel.countDocuments()).toBe(totalPais + totalSubcategorias)
+    })
+
+    it('deve gravar id_categoria_pai nas subcategorias (CA-03)', async () => {
+        // Act
+        await semearCategorias()
+        // Assert
+        const colecao = CategoriaModel.collection
+        expect(await colecao.countDocuments({ id_categoria_pai: { $exists: true } })).toBe(totalSubcategorias)
+        expect(await colecao.countDocuments({ categoria_pai_id: { $exists: true } })).toBe(0)
     })
 
     it('deve manter os ids sem duplicar nem apagar ao rodar de novo (CA-02)', async () => {

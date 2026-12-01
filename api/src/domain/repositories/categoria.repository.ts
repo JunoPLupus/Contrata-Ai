@@ -16,8 +16,8 @@ export abstract class ICategoriaRepository {
 
     /**
      * Busca todas as categorias filhas de uma categoria.
-     * @param categoriaPaiId - id da categoria pai usada para a pesquisa.
+     * @param idCategoriaPai - id da categoria pai usada para a pesquisa.
      * @returns Lista de categorias filhas de uma categoria, caso exista.
      */
-    abstract buscarPorCategoriaPaiId(categoriaPaiId: string): Promise<Categoria[] >
+    abstract buscarPorIdCategoriaPai(idCategoriaPai: string): Promise<Categoria[] >
 }

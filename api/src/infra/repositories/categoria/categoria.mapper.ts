@@ -8,7 +8,7 @@ export class CategoriaMapper {
     public static paraEntidade(doc: HydratedDocument<ICategoriaDocument>): Categoria {
         return CategoriaFactory.criar({
             id: doc.id.toString(),
-            categoriaPaiId: doc.categoria_pai_id?.toString(),
+            idCategoriaPai: doc.id_categoria_pai?.toString(),
             nome: doc.nome,
             descricao: doc.descricao
         })
@@ -16,9 +16,9 @@ export class CategoriaMapper {
 
     public static paraDocumento(categoria: Categoria): ICategoriaDocument {
         return {
-            categoria_pai_id: categoria.categoriaPaiId == undefined
+            id_categoria_pai: categoria.idCategoriaPai == undefined
                 ? undefined
-                : new Types.ObjectId(categoria.categoriaPaiId),
+                : new Types.ObjectId(categoria.idCategoriaPai),
             nome: categoria.nome,
             descricao: categoria.descricao
         }

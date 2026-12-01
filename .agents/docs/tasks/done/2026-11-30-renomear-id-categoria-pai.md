@@ -1,8 +1,8 @@
 # Task: Renomear o campo da categoria pai para id_categoria_pai
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-11-30
-- **Atualizado em:** 2026-11-30 — criação
+- **Atualizado em:** 2026-11-30 — concluída (aprovada pelo Juno)
 - **Tipo:** `refactor`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -126,14 +126,72 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-11-30 — iniciar: aprovada pelo Juno; branch `refactor/juno/renomear-id-categoria-pai` criada a partir da `main` no commit de base `73b0ebd8`.
+- 2026-11-30 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-11-30 — antes: `tsc` ok; unitários 81 suítes / 440 testes; integração 10 suítes / 107 testes (Docker `node:22`).
+- 2026-11-30 — rename em todas as camadas (pasta do use-case movida) e testes dos CAs; `grep` sem nenhum nome antigo em `api/src`.
+- 2026-11-30 — mutação manual: 3 mutantes, 3 mortos (detalhes no fechamento).
+- 2026-11-30 — checagem manual: coleção `categorias` do Mongo de dev apagada (54 documentos, 45 com `categoria_pai_id`), `npm run seed` (54, 45 com `id_categoria_pai`, 0 com o nome antigo); `GET /categorias/:id` de "Pedreiro" responde `idCategoriaPai`; `GET /categorias/subcategorias/:id` e `GET /categorias` iguais a antes (9 pais, 45 subcategorias).
+- 2026-11-30 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `categoria_pai_id` / `categoriaPaiId` virou `id_categoria_pai` no banco e `idCategoriaPai` no domínio e no JSON, com `buscarPorIdCategoriaPai` e o use-case `BuscarCategoriasPorIdCategoriaPaiUseCase` (pasta `buscar-categorias-por-id-categoria-pai`); seed, Swagger e testes acompanham.
+- **Arquivos alterados:** os 20 previstos (a pasta do use-case conta como 2 removidos + 2 criados) e a própria task; nenhum fora da lista.
+- **Decisões tomadas no caminho:** o `grep` da seção 3 acha só 2 linhas, as asserções do CA-02 e do CA-03 que provam a ausência de `categoria_pai_id`; nenhum uso do nome antigo no código.
+- **Testes antes de começar:** `tsc` ok; unitários 81 suítes / 440 testes; integração 10 suítes / 107 testes.
+- **Testes no fim:** `tsc` ok; unitários 81 suítes / 440 testes; integração 10 suítes / 109 testes (2 novos: CA-02 e CA-03). Mutação: 3 mutantes, 3 mortos — mapper do repositório gravando `categoria_pai_id` e mapper HTTP sem `idCategoriaPai` (mortos pelo compilador e, com o tipo burlado por `as any`, pelos testes do CA-02 e do CA-01); seed gravando o nome antigo (CA-03 e os testes do seed).
+- **Evidência por critério:** CA-01 → teste "deve retornar 200 com a categoria encontrada incluindo idCategoriaPai (CA-01)" passando; CA-02 → teste "deve gravar id_categoria_pai e buscar as filhas por ele (CA-02)" passando; CA-03 → teste "deve gravar id_categoria_pai nas subcategorias (CA-03)" passando.
+- **Checagens não feitas:** nenhuma.
+- **Ficou para depois:** validação de folha em serviço e solicitação (task própria). O seed tem testes com `(CA-01)`/`(CA-02)` da task `2026-11-30-seed-categorias.md`: a busca por `(CA-0N)` acha os das duas tasks.
 - **Commits entregues:**
+
+```text
+refactor(categoria)!: Renomeia categoria_pai_id para id_categoria_pai
+
+- banco: id_categoria_pai; domínio e JSON: idCategoriaPai;
+- repositório buscarPorIdCategoriaPai e use-case
+  BuscarCategoriasPorIdCategoriaPaiUseCase, com a pasta renomeada;
+- seed, Swagger, mother e testes acompanham o nome novo.
+
+BREAKING CHANGE: GET /categorias/:id responde idCategoriaPai no lugar
+  de categoriaPaiId; o front não lia o campo, nada a mudar nele.
+Task: 2026-11-30-renomear-id-categoria-pai.md
+```
+
+Arquivos:
+- `api/src/domain/entities/categoria/categoria.props.ts`
+- `api/src/domain/entities/categoria/categoria.entity.ts`
+- `api/src/domain/factories/categoria.factory.ts`
+- `api/src/domain/repositories/categoria.repository.ts`
+- `api/src/domain/use-cases/categoria/buscar-categorias-por-categoria-pai-id/buscar-categorias-por-categoria-pai-id.use-case.ts`
+- `api/src/domain/use-cases/categoria/buscar-categorias-por-categoria-pai-id/buscar-categorias-por-categoria-pai-id.use-case.unit.spec.ts`
+- `api/src/domain/use-cases/categoria/buscar-categorias-por-id-categoria-pai/buscar-categorias-por-id-categoria-pai.use-case.ts`
+- `api/src/domain/use-cases/categoria/buscar-categorias-por-id-categoria-pai/buscar-categorias-por-id-categoria-pai.use-case.unit.spec.ts`
+- `api/src/infra/models/categoria/categoria.model.ts`
+- `api/src/infra/repositories/categoria/categoria.mapper.ts`
+- `api/src/infra/repositories/categoria/categoria-mongodb.repository.impl.ts`
+- `api/src/infra/repositories/categoria/categoria-mongodb.integration.spec.ts`
+- `api/src/infra/seed/categorias.seed.ts`
+- `api/src/infra/seed/categorias.seed.integration.spec.ts`
+- `api/src/http/dto/categoria/categoria-detalhe-resposta.dto.ts`
+- `api/src/http/mappers/categoria/categoria.mapper.ts`
+- `api/src/http/controllers/categoria/categoria.controller.ts`
+- `api/src/http/controllers/categoria/categoria.controller.unit.spec.ts`
+- `api/src/http/routes/categoria/categoria.routes.ts`
+- `api/src/http/docs/swagger.config.ts`
+- `api/src/shared/container.ts`
+- `api/src/test-helpers/categoria.mother.ts`
+
+```text
+docs(categoria): Fecha a task de renomear o campo da categoria pai
+
+Task: 2026-11-30-renomear-id-categoria-pai.md
+```
+
+Arquivos:
+- `.agents/docs/tasks/done/2026-11-30-renomear-id-categoria-pai.md`

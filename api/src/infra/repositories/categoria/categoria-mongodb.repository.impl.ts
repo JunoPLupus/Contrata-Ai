@@ -17,8 +17,8 @@ export class CategoriaMongodbRepositoryImpl implements ICategoriaRepository {
         return CategoriaMapper.paraEntidade(documento)
     }
 
-    public async buscarPorCategoriaPaiId(categoriaPaiId: string): Promise<Categoria[] > {
-        const documentos = await CategoriaModel.find({ categoria_pai_id : categoriaPaiId })
+    public async buscarPorIdCategoriaPai(idCategoriaPai: string): Promise<Categoria[] > {
+        const documentos = await CategoriaModel.find({ id_categoria_pai : idCategoriaPai })
 
         return documentos.map(doc => CategoriaMapper.paraEntidade(doc))
     }

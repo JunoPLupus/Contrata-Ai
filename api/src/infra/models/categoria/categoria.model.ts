@@ -1,13 +1,13 @@
 import { Schema, model, Types } from "mongoose";
 
 export interface ICategoriaDocument {
-    categoria_pai_id?: Types.ObjectId,
+    id_categoria_pai?: Types.ObjectId,
     nome: string,
     descricao?: string
 }
 
 const CategoriaSchema = new Schema<ICategoriaDocument>({
-    categoria_pai_id: { type: Types.ObjectId, ref: 'Categoria' },
+    id_categoria_pai: { type: Types.ObjectId, ref: 'Categoria' },
     nome: { type: String, required: true },
     descricao: String
 })

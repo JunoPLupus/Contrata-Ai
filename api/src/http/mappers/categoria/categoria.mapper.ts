@@ -17,18 +17,18 @@ export class CategoriaMapper {
             id: categoria.id,
             nome: categoria.nome,
             descricao: categoria.descricao,
-            categoriaPaiId: categoria.categoriaPaiId
+            idCategoriaPai: categoria.idCategoriaPai
         }
     }
 
     public static paraListaAninhadaRespostaDTO(categorias: Categoria[]): CategoriaAninhadaRespostaDTO[] {
-        const raizes = categorias.filter(c => !c.categoriaPaiId)
+        const raizes = categorias.filter(c => !c.idCategoriaPai)
         return raizes.map(raiz => ({
             id: raiz.id,
             nome: raiz.nome,
             descricao: raiz.descricao,
             subcategorias: categorias
-                .filter(c => c.categoriaPaiId === raiz.id)
+                .filter(c => c.idCategoriaPai === raiz.id)
                 .map(filho => CategoriaMapper.paraRespostaDTO(filho))
         }))
     }
