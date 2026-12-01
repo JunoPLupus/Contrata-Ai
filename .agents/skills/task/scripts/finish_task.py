@@ -14,7 +14,8 @@ Encerrar (`finish_task.py <task>`), bloco único de checagens (CA-15):
 
 Com tudo ok (CA-16): status `concluída`, "Atualizado em" e uma entrada no Andamento, com a data do dia; a avulsa
 tem o caminho reescrito nas listas "Arquivos:" de "Commits entregues" e vai para tasks/done/ (criada se faltar);
-a de spec fica na pasta.
+a de spec fica na pasta. A saída termina com o próximo passo: depois do commit do Juno, a conferência dos commits
+(`check_commits.py`) com o caminho final da task (e, com a spec encerrável, o caminho em specs/done/).
 
 Cancelar (`finish_task.py <task> --cancelar "motivo"`), bloco único: status `aberta`, `bloqueada` ou
 `em andamento`; motivo não vazio; avulsa: destino livre; de spec: o item NN na lista "## 6. Tasks" do design,
@@ -130,6 +131,21 @@ def _write_and_move(arquivo: Path, texto: str, raiz: Path) -> tuple[Path, list[s
 
 # region Encerrar
 
+COMANDO_CONFERIR = "rtk python3 .agents/skills/task/scripts/check_commits.py"
+
+
+def _next_step_lines(final: Path, raiz: Path, spec_encerravel: bool) -> list[str]:
+    """O próximo passo depois do encerrar: a conferência dos commits, com o caminho final da task. Com a spec
+    encerrável, também o caminho que a task terá se a spec for encerrada (a pasta vai para specs/done/)."""
+    caminho = relative_to_root(final, raiz).as_posix()
+    linha = f"Depois do commit do Juno: {COMANDO_CONFERIR} {caminho}"
+    if spec_encerravel:
+        pasta_spec = relative_to_root(final.parent.parent, raiz)
+        destino = (pasta_spec.parent / PASTA_DONE / pasta_spec.name / "tasks" / final.name).as_posix()
+        linha += f" (com a spec encerrada: {COMANDO_CONFERIR} {destino})"
+    return ["", linha]
+
+
 def _closed_text(texto: str, hoje: date, antigos: int) -> str:
     """O texto encerrado (nada é gravado aqui): status, "Atualizado em" e a entrada no Andamento."""
     texto = set_metadata(texto, "Status", "`concluída`")
@@ -187,10 +203,11 @@ def finish(arquivo: Path, raiz: Path, hoje: date | None = None, governanca: Gove
         encerrado, trocas = rewrite_commit_paths(encerrado, SECAO_FECHAMENTO_TASK, antigo, novo)
         saida.append(f"- caminho reescrito nos \"Commits entregues\": {trocas} item(ns) de \"Arquivos:\" "
                      f"agora com {novo}")
-    _, linhas = _write_and_move(arquivo, encerrado, raiz)
+    final, linhas = _write_and_move(arquivo, encerrado, raiz)
     saida += linhas
     saida += ["", "Governança comparada com a base do Andamento:", format_comparison(comparacao, raiz)]
-    return 0, saida + _last_pending_lines(arquivo, sem_branch=False)
+    ultima = _last_pending_lines(arquivo, sem_branch=False)
+    return 0, saida + ultima + _next_step_lines(final, raiz, spec_encerravel=bool(ultima))
 
 # endregion
 

@@ -81,6 +81,91 @@ de divisão de commits.
 - Se um mesmo arquivo tiver mudanças de commits diferentes, avise. Quem commita vai precisar do
   staging area da IDE.
 
+## Texto do merge
+
+O PR de uma task entra na `main` com squash, e a mensagem do squash é o **texto do merge**. O agente o
+entrega depois que o Juno commita e a conferência dos commits (`check_commits.py`, skill `task`) sai sem
+diferença, ou com cada diferença aceita pelo Juno. Com diferença pendente, o texto não sai.
+
+```
+tipo(escopo): Descrição do commit principal (#NN)
+
+## Resumo
+
+O que a task entrega, em uma ou duas frases.
+
+## Problema
+
+O que estava errado ou faltando antes dela.
+
+## Mudanças
+
+- o que mudou, um item por peça;
+- último item termina com ponto.
+
+## Testes
+
+- Unitários: N suítes / N testes ✅ (eram N)
+- Mutação manual: N mutantes, N mortos
+
+## Fica para depois
+
+- o que ficou de fora e para onde foi (ou "nenhum").
+
+Task: <identificador da task>
+```
+
+- **Título:** o do commit principal da branch (o primeiro na ordem `feat` → `fix` → `refactor` → `test` →
+  `docs`), seguido de ` (#NN)` com o número do PR. Número ainda desconhecido: fica `#NN`, para o Juno
+  trocar ao fazer o merge.
+- **Corpo:** as cinco seções, nesta ordem. "Mudanças" e "Fica para depois" são listas no formato do corpo
+  do commit; "Testes" traz os números **da execução** (suítes, testes e "eram N" quando mudou), a
+  mutação manual e as checagens extras que a task registrou no fechamento (modo leve, checagem manual).
+  Descreva o que foi de fato commitado: uma diferença da conferência aceita pelo Juno entra como ficou.
+- **Quebra em 72 colunas**, como no corpo do commit.
+- **Rodapé:** `Task:` com o mesmo identificador dos commits (sem `done/`), sem `Co-Authored-By`.
+
+Exemplo (o squash de `9d59084a` reescrito neste formato):
+
+```
+fix(orcamento): Recusa aceite de orçamento de solicitação não aberta (#58)
+
+## Resumo
+
+O aceite de orçamento passa a exigir a solicitação com status
+`aberta`, conferido antes de qualquer escrita.
+
+## Problema
+
+Cancelar a solicitação não encerra os orçamentos pendentes. Aceitar
+um deles gravava o orçamento como `aceito` e os outros como
+`encerrado`, e só depois falhava na transição
+`cancelada → encerrada`: 422 para o cliente, estado parcial no banco
+e nenhum contrato.
+
+## Mudanças
+
+- Solicitacao.estaAberta() (ponto único da regra);
+- AceitarOrcamentoUseCase: dono → solicitação aberta → orçamento
+  pendente → escritas; quem não é dono continua recebendo 403, sem
+  descobrir o status da solicitação;
+- Swagger (dois exemplos de 422) e Rotas.md (quem aceita é o cliente
+  dono).
+
+## Testes
+
+- Unitários: 80 suítes / 438 testes ✅ (eram 435)
+- Integração: 9 suítes / 105 testes ✅
+- Mutação manual: 6 mutantes, 6 mortos
+
+## Fica para depois
+
+- Cancelar a solicitação encerrar os orçamentos pendentes
+  (estacionamento).
+
+Task: 2026-11-18-aceite-exige-solicitacao-aberta.md
+```
+
 ## Exemplos
 
 Task avulsa (reescrita de `25963f77` neste formato):

@@ -330,6 +330,28 @@ class UltimaPendenciaTest(_Raiz):
         self.assertIn("seção 7 da skill `spec`", saida)
         self.assertIn("Na branch desta task.", saida)
 
+    def test_proximo_passo_com_o_caminho_final(self):
+        """o encerrar termina com o comando do check_commits.py e o caminho final da task (CA-17)"""
+        conferir = "rtk python3 .agents/skills/task/scripts/check_commits.py"
+        self.ativa = BRANCH_AVULSA
+        codigo, saida = self.encerrar()
+        self.assertEqual(codigo, 0, saida)
+        self.assertTrue(saida.endswith(f"\n\nDepois do commit do Juno: {conferir} {AVULSA_DONE}"), saida)
+
+        self.ativa = BRANCH_SPEC
+        codigo, saida = self.encerrar(TASK_SPEC)  # com outras pendências: só o caminho na pasta da spec
+        self.assertEqual(codigo, 0, saida)
+        self.assertTrue(saida.endswith(f"\n\nDepois do commit do Juno: {conferir} {TASK_SPEC}"), saida)
+
+        self.escrever(TASK_SPEC, task_spec())
+        self.fechar_as_outras()
+        codigo, saida = self.encerrar(TASK_SPEC)  # última pendência: também o caminho com a spec encerrada
+        self.assertEqual(codigo, 0, saida)
+        destino = ".agents/docs/specs/done/2026-11-15-notificacoes/tasks/02-rotas.md"
+        self.assertTrue(saida.endswith(f"\n\nDepois do commit do Juno: {conferir} {TASK_SPEC} (com a spec encerrada: "
+                                       f"{conferir} {destino})"), saida)
+        self.assertLess(saida.index("Última pendência"), saida.index("Depois do commit do Juno"))
+
     def test_task_fora_da_lista_conta(self):
         """task fora da lista do design ainda aberta impede o aviso de última pendência (CA-37)"""
         self.fechar_as_outras()

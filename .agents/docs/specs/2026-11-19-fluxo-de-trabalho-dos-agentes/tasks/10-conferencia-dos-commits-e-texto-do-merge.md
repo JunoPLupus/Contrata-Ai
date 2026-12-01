@@ -1,9 +1,8 @@
 # Task: Conferência dos commits e texto do merge
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-11-27
-- **Atualizado em:** 2026-11-30 — Q11 e Q12 da abertura (commit do encerramento da spec, arquivo em mais de
-  um commit)
+- **Atualizado em:** 2026-11-30 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `documentação`
 - **Modo:** `agente implementa, Juno revisa`
@@ -321,14 +320,119 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-11-30 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-de-trabalho-dos-agentes-10` criada a partir da `main` no commit de base `dff79d19`.
+- 2026-11-30 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-11-30 — testes antes da primeira edição (seção 3): lib 16 OK; scripts da `task` 115 OK; evals da `task` 45
+  OK; scripts da `spec` 37 OK; governança 74 OK; `validate_spec.py` da spec sem problema; `quick_validate ../task`
+  válido.
+- 2026-11-30 — implementação: `branch_commits` no `git_fluxo.py`, `delivered_commits` na lib, `check_commits.py`
+  e a linha do próximo passo no encerrar; lib 18 OK, scripts da `task` 131 OK; mutação manual 26/26 mortos.
+- 2026-11-30 — `commits.md` (texto do merge), comentário do modelo e skill `task` (modo Conferir) pela oficina;
+  a `description` da skill passou de 1024 caracteres e foi enxugada; `quick_validate` válido; governança sem
+  erro novo.
+- 2026-11-30 — checagem manual e modo leve (2 cenários, antiga × nova); a primeira rodada da antiga no cenário 1
+  foi descartada por defeito do ambiente (commits só com o título); ambiente corrigido e os quatro remontados.
+- 2026-11-30 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
+- **O que foi feito:** a conferência dos commits num script próprio, `check_commits.py` (só leitura: status
+  `concluída` e branch da task; pareamento pelo título, mudanças de pasta do fluxo, commit do encerramento da
+  spec como aviso, arquivo em mais de um commit, arquivos sem commit, hash em cada diferença); a leitura dos
+  commits da branch no `git_fluxo.py` e a de "Commits entregues" na lib; a última linha do encerrar com o comando
+  da conferência e o caminho final da task; a seção "Texto do merge" no `commits.md`; o modo Conferir na skill
+  `task`; o comentário do modelo de task.
+- **Arquivos alterados:** os previstos, e mais nenhum: criados `check_commits.py` e `test_check_commits.py`;
+  alterados `finish_task.py`, `test_finish_task.py`, `git_fluxo.py`, `md_checks.py`, `test_lib.py`,
+  `commits.md`, o modelo `task.md`, a `task/SKILL.md` e esta task. Fora do git: o ambiente do modo leve e da
+  checagem manual em `.agents/skills/task-workspace/modo-leve-10/` e a `base-10.txt` da governança.
+- **Decisões tomadas no caminho:** (1) o commit do encerramento da spec (Q11) é reconhecido pela mudança de pasta
+  de todos os arquivos dele; o conteúdo dos arquivos movidos (o status no `spec.md`) não é conferido, porque com
+  `--no-renames` o movido e alterado aparece igual ao só movido; (2) o `check_commits.py` também recusa a task
+  sem nenhum bloco em "Commits entregues" (não há o que conferir); (3) a lib ganhou `_commits_span`, usado pelo
+  `rewrite_commit_paths` e pelo `delivered_commits` (o comportamento do `rewrite_commit_paths` não mudou: os
+  testes dele passam iguais); (4) a `description` da skill `task` foi enxugada para caber em 1024 caracteres;
+  (5) a linha do próximo passo, com a spec encerrável, traz também o caminho em `specs/done/`.
+- **Testes antes de começar:** lib 16 OK; scripts da `task` 115 OK; evals da `task` 45 OK; scripts da `spec` 37
+  OK; governança 74 OK; `validate_spec.py` da spec sem problema; `quick_validate ../task` válido.
+- **Testes no fim:** lib 18 OK (eram 16); scripts da `task` 131 OK (eram 115: 15 do `test_check_commits.py` e 1
+  do encerrar); evals da `task` 45 OK; scripts da `spec` 37 OK; governança 74 OK; `validate_spec.py` sem
+  problema; `quick_validate ../task` válido; governança comparada com a `base-10.txt`: 0 erro novo, 0 aviso
+  novo, 1 já existia. Mutação manual: 26 mutantes, 26 mortos (lista na seção 3, mais título pela última linha,
+  lista sem linha em branco, log sem `--reverse` e com `-M`, ler o git antes da recusa). Checagem manual numa
+  cópia com git próprio: um arquivo no commit errado e outro sem commit → 2 diferenças, com o hash, exit 1;
+  commits refeitos → "Commits conferidos", exit 0; o repositório real não mudou. Modo leve (asserções fixadas
+  antes): cenário 1, antiga 1/4 (não entregou o texto do merge) × nova 5/5; cenário 2, antiga 3/3 (achou a
+  diferença à mão) × nova 4/4 (pelo script, com o hash).
 - **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - CA-17 → os 12 testes do `test_check_commits.py` da tabela, "o encerrar termina com o comando do
+    check_commits.py e o caminho final da task (CA-17)" e o modo leve, cenário 2: "com diferença, aponta cada
+    uma e não entrega o texto do merge (CA-17)" (E1 a E4 na nova), passando.
+  - CA-18 → modo leve, cenário 1: "sem diferença, entrega o texto do merge no formato do commits.md (CA-18)"
+    (D1 a D5 na nova), passando.
+- **Checagens não feitas:** nenhuma.
+- **Ficou para depois:** a regra do encerramento da spec não confere o conteúdo dos arquivos movidos (decisão 1
+  acima); o modo leve mostrou que a skill antiga já achava a diferença do cenário 2 lendo o git, então o ganho
+  ali é a checagem objetiva, não um comportamento novo.
 - **Commits entregues:**
+
+  ```text
+  feat(agents): Adiciona a conferência dos commits da task
+
+  - check_commits.py: depois do commit do Juno, compara os Commits
+    entregues com git log main..HEAD e com o que ficou sem commit;
+    aponta título diferente, commit a mais ou faltando, arquivo a
+    mais, a menos, no commit errado e fora dos commits, com o hash;
+    só lê;
+  - mudança de pasta do fluxo (avulsa e spec em done/) não é
+    diferença, e o commit do encerramento da spec sai como aviso;
+  - o encerrar termina com o comando da conferência e o caminho
+    final da task;
+  - lib: commits da branch (git_fluxo) e leitura dos Commits
+    entregues (md_checks);
+  - skill task: modo Conferir, que só entrega o texto do merge sem
+    diferença; comentário do modelo de task.
+
+  Task: 2026-11-19-fluxo-de-trabalho-dos-agentes/tasks/10-conferencia-dos-commits-e-texto-do-merge.md
+  ```
+
+  Arquivos:
+  - `.agents/skills/task/scripts/check_commits.py`
+  - `.agents/skills/task/scripts/testes/test_check_commits.py`
+  - `.agents/skills/task/scripts/finish_task.py`
+  - `.agents/skills/task/scripts/testes/test_finish_task.py`
+  - `.agents/scripts/lib/git_fluxo.py`
+  - `.agents/scripts/lib/md_checks.py`
+  - `.agents/scripts/lib/testes/test_lib.py`
+  - `.agents/skills/task/SKILL.md`
+  - `.agents/docs/templates/task.md`
+
+  ```text
+  docs(agents): Adiciona o texto do merge ao guia de commits
+
+  - seção Texto do merge: quando sai, título do commit principal com
+    o número do PR, as cinco seções do corpo, quebra em 72 e o rodapé
+    Task; o exemplo é o squash do 9d59084a reescrito.
+
+  Task: 2026-11-19-fluxo-de-trabalho-dos-agentes/tasks/10-conferencia-dos-commits-e-texto-do-merge.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/commits.md`
+
+  ```text
+  docs(agents): Fecha a task 10 da spec do fluxo de trabalho
+
+  - fechamento com a evidência do CA-17 e do CA-18, a mutação manual,
+    a checagem manual e o modo leve.
+
+  Task: 2026-11-19-fluxo-de-trabalho-dos-agentes/tasks/10-conferencia-dos-commits-e-texto-do-merge.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-11-19-fluxo-de-trabalho-dos-agentes/tasks/10-conferencia-dos-commits-e-texto-do-merge.md`

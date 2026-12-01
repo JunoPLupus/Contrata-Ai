@@ -1,13 +1,13 @@
 ---
 name: task
-description: Abre, inicia, atualiza, fecha, encerra e cancela o arquivo de uma task (avulsa em .agents/docs/tasks/ ou de spec em .agents/docs/specs/(pasta da spec)/tasks/). Abrir = escrever a task a partir do modelo, lendo o código real; iniciar = depois da aprovação do usuário, rodar o script que confere, atualiza a main e cria a branch; atualizar = registrar uma mudança de escopo no meio da implementação; fechar = preencher o fechamento com evidência verificada e pedir a revisão; encerrar = depois do aprovado explícito do usuário, rodar o script que marca concluída; cancelar = rodar o script com o motivo do usuário. Use quando o usuário pedir para criar ou detalhar uma task, aprovar uma task aberta para começar, retomar uma task em andamento, mudar o escopo dela, disser que terminou, aprovar o fechamento ou cancelar uma task. Não use para implementar o código, para escrever ou alterar spec e design (skill spec), para quebrar uma spec em tasks (é a lista do design.md) nem para encerrar a spec (skill spec).
+description: Abre, inicia, atualiza, fecha, encerra, confere e cancela o arquivo de uma task (avulsa em .agents/docs/tasks/ ou de spec em .agents/docs/specs/(pasta da spec)/tasks/). Abrir = escrever a task pelo modelo, lendo o código; iniciar = depois da aprovação, rodar o script que atualiza a main e cria a branch; atualizar = registrar uma mudança de escopo; fechar = preencher o fechamento com evidência e pedir a revisão; encerrar = depois do aprovado explícito, rodar o script que marca concluída; conferir = depois do commit do usuário, rodar o script que compara os commits e só então entregar o texto do merge; cancelar = rodar o script com o motivo. Use quando o usuário pedir para criar ou detalhar uma task, aprovar uma task aberta, retomar uma task em andamento, mudar o escopo, disser que terminou, aprovar o fechamento, disser que commitou ou cancelar uma task. Não use para implementar o código, para escrever ou alterar spec e design (skill spec), para quebrar uma spec em tasks nem para encerrar a spec (skill spec).
 license: MIT (ver ORIGEM.md)
 ---
 
 # Task
 
 Uma task é a execução de uma mudança **já entendida**. Esta skill cuida do **arquivo** da task nos
-momentos da vida dela: abrir, iniciar, atualizar, fechar, encerrar e cancelar. Ela não implementa: o código é escrito
+momentos da vida dela: abrir, iniciar, atualizar, fechar, encerrar, conferir e cancelar. Ela não implementa: o código é escrito
 depois, por quem segue a task.
 
 Origem e licenças: [ORIGEM.md](ORIGEM.md).
@@ -27,7 +27,8 @@ campo tem um só dono: se duas skills escrevem na mesma lista, uma acaba desfaze
 | "mudou o escopo", "descobri que…", "decidi trocar…" sobre uma task em andamento | [Atualizar](#2-atualizar) |
 | "terminei", "fecha a task", "manda o commit" | [Fechar](#3-fechar) |
 | "revisei, aprovado", "pode concluir" sobre uma task com o fechamento preenchido | [Encerrar](#5-encerrar) |
-| "cancela a task X porque…" | [Cancelar](#6-cancelar) |
+| "commitei", "fiz os commits" depois do encerrar | [Conferir](#6-conferir) |
+| "cancela a task X porque…" | [Cancelar](#7-cancelar) |
 
 Antes de qualquer modo, leia o modelo `.agents/docs/templates/task.md` e a seção "Spec ou task?" do
 `AGENTS.md`.
@@ -348,11 +349,48 @@ para `tasks/done/`, com o caminho reescrito nas listas "Arquivos:" de "Commits e
 - **Deu certo:** entregue os textos de commit de "Commits entregues" (o script já reescreveu o caminho da
   avulsa; no commit, ela sai do caminho antigo e entra em `done/`) e os avisos novos da governança, se a
   saída mostrar. O usuário pediu ajuste junto da aprovação? Faça o ajuste, registre-o em "Decisões tomadas
-  no caminho" e rode o encerrar depois; não reescreva o resto do fechamento, que já foi revisado.
+  no caminho" e rode o encerrar depois; não reescreva o resto do fechamento, que já foi revisado. Diga que,
+  depois do commit dele, você confere os commits ([Conferir](#6-conferir)): a última linha da saída já traz o
+  comando, com o caminho final da task.
 - **"Última pendência da spec":** a spec pode ser encerrada nesta mesma branch. Ofereça (seção 7 da skill
   `spec`) e só rode com o "pode encerrar" do usuário.
 
-## 6. Cancelar
+## 6. Conferir
+
+Quando o usuário disser que commitou o que o [Encerrar](#5-encerrar) entregou. Antes do commit não há o que
+comparar; depois dele, a conferência pega o que a revisão do PR deixaria passar (arquivo esquecido fora do
+staging, no commit errado, título editado). O script só lê: não edite a task nem rode git.
+
+```bash
+rtk python3 .agents/skills/task/scripts/check_commits.py <caminho final da task>
+```
+
+Use o comando da última linha do encerrar (a avulsa já está em `tasks/done/`; com a spec encerrada, a task de
+spec está em `specs/done/`). Ele compara "Commits entregues" com os commits da branch (`main..HEAD`) e com os
+arquivos alterados sem commit.
+
+- **"Commits conferidos":** entregue o texto do merge (o squash do PR) num bloco de código, pelo guia
+  `.agents/docs/guides/commits.md`, seção "Texto do merge". O aviso do commit do encerramento da spec não é
+  diferença.
+- **Com diferenças:** mostre cada uma como veio (com o hash do commit) e **não entregue o texto do merge**.
+  Peça ao usuário que corrija os commits (e rode a conferência de novo) ou aceite cada diferença. Não corrija
+  você: commit, amend e rebase são dele, e um texto do merge sobre commits errados vira o histórico da `main`.
+  Com todas corrigidas ou aceitas, entregue o texto descrevendo o que foi de fato commitado.
+- **"Conferir recusado":** nada foi comparado. Mostre os problemas como vieram (status, branch).
+
+### Exemplo — "commitei" com um arquivo no commit errado
+
+```
+Conferi os commits da branch `feat/juno/notificacoes-02`: 1 diferença.
+
+- arquivo no commit errado: .agents/skills/task/SKILL.md está no commit a1b2c3d4 'docs(notificacao): Fecha
+  a task das rotas'; foi entregue no entregue 1 'feat(notificacao): Adiciona as rotas'
+
+O texto do merge sai depois que você mover o arquivo para o commit certo (e eu conferir de novo) ou aceitar a
+diferença.
+```
+
+## 7. Cancelar
 
 Quando o usuário decidir cancelar uma task `aberta`, `bloqueada` ou `em andamento` ("cancela a task 03
 porque o email ficou fora do MVP"). O motivo é dele: sem motivo na conversa, pergunte antes de rodar.
@@ -375,4 +413,5 @@ da spec, como no Encerrar.
 Não commite (regra do `AGENTS.md`). Ao abrir ou atualizar, sugira o commit da task, ex.:
 `docs(cliente): Adiciona task de restringir o perfil do cliente` (escopo do domínio: guia `commits.md`). Ao
 fechar, escreva os commits da implementação (passo 3.6) e peça a revisão (passo 3.7); depois da aprovação, o
-[Encerrar](#5-encerrar) grava `concluída` e você entrega os textos com o caminho final.
+[Encerrar](#5-encerrar) grava `concluída` e você entrega os textos com o caminho final; depois do commit do
+usuário, o [Conferir](#6-conferir) compara os commits e só então você entrega o texto do merge.

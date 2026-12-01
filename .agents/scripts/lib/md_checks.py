@@ -636,7 +636,7 @@ def versioned_leftovers(pasta_spec: Path) -> list[Leftover]:
 
 # endregion
 
-# region Encerrar e cancelar a task (base do Andamento, "Commits entregues", item riscado no design)
+# region Encerrar, cancelar e conferir a task (base do Andamento, "Commits entregues", item riscado no design)
 
 ENTRADA_BASE = "base de achados da governança"
 _ENTRADA_BASE = re.compile(rf"^- \d{{4}}-\d{{2}}-\d{{2}} — {re.escape(ENTRADA_BASE)}(?:: (nenhum)|( \(\d+\)):)[ \t]*$",
@@ -666,20 +666,56 @@ ROTULO_COMMITS = "Commits entregues"
 _ITEM_ARQUIVO = re.compile(r"^([ \t]*[-*][ \t]+`?)([^`\s]+)(`?.*)$")
 
 
+def _commits_span(texto: str, secao: str) -> tuple[int, int] | None:
+    """(início, fim) do rótulo "Commits entregues" da seção `secao` (até o próximo rótulo ou o fim da seção)."""
+    corpo = section_body(texto, secao)
+    if corpo is None:
+        return None
+    conteudo, inicio = corpo
+    rotulos = list(_ROTULO.finditer(mask_code_and_comments(conteudo)))
+    for i, rotulo in enumerate(rotulos):
+        if rotulo.group(1) == ROTULO_COMMITS:
+            return inicio + rotulo.start(), inicio + (rotulos[i + 1].start() if i + 1 < len(rotulos) else len(conteudo))
+    return None
+
+
+@dataclass(frozen=True)
+class DeliveredCommit:
+    """Um commit de "Commits entregues": a primeira linha do bloco ```text e os caminhos da lista "Arquivos:"."""
+    titulo: str
+    arquivos: tuple[str, ...]
+
+
+_BLOCO_COMMIT = re.compile(r"^[ \t]*```text[ \t]*\n([\s\S]*?)^[ \t]*```[ \t]*$", re.MULTILINE)
+_LISTA_ARQUIVOS = re.compile(r"\A\s*(?:\*\*)?Arquivos:(?:\*\*)?[ \t]*\n(?:[ \t]*\n)?((?:[ \t]*[-*][ \t]+\S.*(?:\n|\Z))+)")
+
+
+def delivered_commits(texto: str, secao: str) -> list[DeliveredCommit]:
+    """Os commits de "Commits entregues" da seção `secao` (o fechamento), na ordem do texto. Cada caminho é o
+    item da lista "Arquivos:" sem crases e sem o comentário depois dele (como no `rewrite_commit_paths`); bloco
+    sem a lista vem com a tupla vazia. Sem o rótulo, []."""
+    span = _commits_span(texto, secao)
+    if span is None:
+        return []
+    trecho = texto[span[0]:span[1]]
+    blocos = list(_BLOCO_COMMIT.finditer(trecho))
+    commits = []
+    for i, bloco in enumerate(blocos):
+        titulo = next((l.strip() for l in bloco.group(1).splitlines() if l.strip()), "")
+        depois = trecho[bloco.end():blocos[i + 1].start() if i + 1 < len(blocos) else len(trecho)]
+        lista = _LISTA_ARQUIVOS.match(depois)
+        itens = [_ITEM_ARQUIVO.match(l) for l in lista.group(1).splitlines()] if lista else []
+        commits.append(DeliveredCommit(titulo, tuple(item.group(2) for item in itens if item)))
+    return commits
+
+
 def rewrite_commit_paths(texto: str, secao: str, antigo: str, novo: str) -> tuple[str, int]:
     """Troca o caminho `antigo` por `novo` nos itens das listas "Arquivos:" do rótulo "Commits entregues" da
     seção `secao` (o fechamento). Só o item que é exatamente o caminho (com ou sem crases) muda. Devolve o texto
     e quantos itens mudaram; sem o rótulo, o texto como veio e 0."""
-    corpo = section_body(texto, secao)
-    if corpo is None:
-        return texto, 0
-    conteudo, inicio = corpo
-    rotulos = list(_ROTULO.finditer(mask_code_and_comments(conteudo)))
-    for i, rotulo in enumerate(rotulos):
-        if rotulo.group(1) != ROTULO_COMMITS:
-            continue
-        de = inicio + rotulo.start()
-        ate = inicio + (rotulos[i + 1].start() if i + 1 < len(rotulos) else len(conteudo))
+    span = _commits_span(texto, secao)
+    if span is not None:
+        de, ate = span
         linhas = texto[de:ate].split("\n")
         trocas = 0
         na_lista = False  # depois de "Arquivos:", até a primeira linha que não é item (vazia logo depois vale)
@@ -868,7 +904,7 @@ __all__ = [
     "check_ca_refs_exist", "check_links", "check_paths_exist", "check_placeholders", "check_sections", "check_status",
     "check_updated_at", "closing_labels", "erro", "find_paths", "format_preview", "format_spec_warning", "open_items",
     "possible_spec_criteria", "progress_base", "read_metadata", "read_status", "refusal_lines",
-    "rewrite_commit_paths", "section_body", "section_titles", "strike_task_item", "ENTRADA_BASE", "ROTULO_COMMITS",
+    "rewrite_commit_paths", "DeliveredCommit", "delivered_commits", "section_body", "section_titles", "strike_task_item", "ENTRADA_BASE", "ROTULO_COMMITS",
     "set_metadata", "set_updated_at", "spec_task_status", "spec_tasks", "status_of", "Leftover", "SpecTask",
     "TASK_INICIADA", "pending_tasks", "spec_task_states", "task_list_items", "task_list_notes", "versioned_leftovers",
 ]
