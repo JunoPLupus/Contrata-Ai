@@ -1,8 +1,8 @@
 # Task: Exigir subcategoria no serviço e na solicitação
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-11-30
-- **Atualizado em:** 2026-11-30 — criação
+- **Atualizado em:** 2026-11-30 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -125,14 +125,57 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-11-30 — iniciar: aprovada pelo Juno; branch `feat/juno/exigir-subcategoria` criada a partir da `main` no commit de base `12c1e4c1`.
+- 2026-11-30 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-11-30 — antes: `tsc` ok; unitários 81 suítes / 440 testes; integração 10 suítes / 109 testes (Docker `node:22`).
+- 2026-11-30 — implementados `ehSubcategoria()`, a checagem nos três use-cases, os testes dos CAs e os exemplos de 422 no Swagger.
+- 2026-11-30 — mutação manual: 5 mutantes, 5 mortos.
+- 2026-11-30 — checagem manual na API com o Mongo de dev: pai → 422 nas três rotas; subcategoria → 201; o serviço manteve a categoria depois do PATCH recusado; o spec gerado tem o exemplo `categoriaPai` nas três rotas.
+- 2026-11-30 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `Categoria.ehSubcategoria()` (tem `idCategoriaPai`); `cadastrar-servico`, `atualizar-servico` (quando troca a categoria) e `cadastrar-solicitacao` lançam `OperacaoNaoPermitidaError` (422) com categoria pai, antes de gravar; Swagger com o exemplo `categoriaPai` nas três rotas.
+- **Arquivos alterados:** os 9 previstos e a própria task; nenhum fora da lista.
+- **Decisões tomadas no caminho:** os 422 das rotas passaram de `example` a `examples` (o que já havia + `categoriaPai`), como em `avaliacao.routes.ts`; os mocks de sucesso usam `CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' })`, sem mexer no mother.
+- **Testes antes de começar:** `tsc` ok; unitários 81 suítes / 440 testes; integração 10 suítes / 109 testes.
+- **Testes no fim:** `tsc` ok; unitários 81 suítes / 443 testes (3 novos, um por CA); integração 10 suítes / 109 testes. Mutação: 5 mutantes, 5 mortos — `ehSubcategoria()` sempre `true` (CA-01, CA-02, CA-03); checagem removida de cada use-case (o CA de cada um); no `atualizar-servico`, trocar a categoria antes de checar (CA-02).
+- **Evidência por critério:** CA-01 → teste "deve recusar categoria pai sem inserir o serviço (CA-01)" passando; CA-02 → teste "deve recusar troca para categoria pai sem atualizar (CA-02)" passando; CA-03 → teste "deve recusar categoria pai sem inserir a solicitação (CA-03)" passando.
+- **Checagens não feitas:** nenhuma.
+- **Ficou para depois:** quem recebe a solicitação do "Outros" e busca por categoria pai (estacionamento). A checagem manual deixou no Mongo de dev 2 usuários de teste (`checagem*@exemplo.com`), 1 serviço e 1 solicitação; somem com `docker compose down -v` + `npm run seed`.
 - **Commits entregues:**
+
+```text
+feat(categoria): Exige subcategoria no serviço e na solicitação
+
+- Categoria.ehSubcategoria(): só a categoria com pai é folha;
+- cadastrar e atualizar serviço e cadastrar solicitação recusam
+  categoria pai com 422, antes de gravar;
+- Swagger com o exemplo do 422 nas três rotas.
+
+Task: 2026-11-30-exigir-subcategoria.md
+```
+
+Arquivos:
+- `api/src/domain/entities/categoria/categoria.entity.ts`
+- `api/src/domain/use-cases/servico/cadastrar-servico/cadastrar-servico.use-case.ts`
+- `api/src/domain/use-cases/servico/cadastrar-servico/cadastrar-servico.use-case.unit.spec.ts`
+- `api/src/domain/use-cases/servico/atualizar-servico/atualizar-servico.use-case.ts`
+- `api/src/domain/use-cases/servico/atualizar-servico/atualizar-servico.use-case.unit.spec.ts`
+- `api/src/domain/use-cases/solicitacao/cadastrar-solicitacao/cadastrar-solicitacao.use-case.ts`
+- `api/src/domain/use-cases/solicitacao/cadastrar-solicitacao/cadastrar-solicitacao.use-case.unit.spec.ts`
+- `api/src/http/routes/servico/servico.routes.ts`
+- `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+
+```text
+docs(categoria): Fecha a task de exigir subcategoria
+
+Task: 2026-11-30-exigir-subcategoria.md
+```
+
+Arquivos:
+- `.agents/docs/tasks/done/2026-11-30-exigir-subcategoria.md`
