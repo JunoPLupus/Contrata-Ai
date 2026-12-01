@@ -1,8 +1,8 @@
 # Task: Semear as categorias no banco de desenvolvimento
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-11-30
-- **Atualizado em:** 2026-11-30 — seed por upsert em vez de apagar e recriar
+- **Atualizado em:** 2026-11-30 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -112,14 +112,54 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-11-30 — iniciar: aprovada pelo Juno; branch `feat/juno/seed-categorias` criada a partir da `main` no commit de base `5c1d914f`.
+- 2026-11-30 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-11-30 — antes: `tsc` ok; suítes de categoria 5/17 passando (Docker `node:22`, sem Node na máquina).
+- 2026-11-30 — implementado o seed (upsert por nome + pai), o script `npm run seed` e o teste de integração.
+- 2026-11-30 — mutação manual: 5 mutantes, 4 mortos e 1 equivalente (detalhes no fechamento).
+- 2026-11-30 — checagem manual: `docker compose up -d`, `npm run seed` duas vezes (54 documentos nas duas rodadas, 9 pais e 9 `Outros`), `GET /contrataai-api/categorias` com os 9 pais e as filhas.
+- 2026-11-30 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `semearCategorias()` faz o upsert dos 9 pais e das 45 subcategorias por (nome, pai), sem apagar nada; `npm run seed` roda o seed no banco do `MONGODB_URI`.
+- **Arquivos alterados:** os 5 previstos (`categorias.seed.ts`, `seed-categorias.ts`, `categorias.seed.integration.spec.ts`, `api/package.json`, `README.md`); nenhum fora da lista.
+- **Decisões tomadas no caminho:** o script usa `process.exitCode = 1` e desconecta no `finally`, em vez de `process.exit(1)`, para não cortar a desconexão.
+- **Testes antes de começar:** `tsc` ok; suítes de categoria 5 suítes / 17 testes passando.
+- **Testes no fim:** `tsc` ok; unitários 81 suítes / 440 testes; integração (`--runInBand`) 10 suítes / 107 testes, com o seed incluído. Mutação: 5 mutantes, 4 mortos — filhas com `create` em vez de upsert (CA-02), pais com `create` (CA-02), `Outros` todos no primeiro pai (CA-01 e CA-02), filhas sem o pai no filtro (CA-01 e CA-02); 1 equivalente: tirar o `categoria_pai_id` só do `$setOnInsert` (o upsert já copia do filtro os campos de igualdade).
+- **Evidência por critério:** CA-01 → teste "deve criar os pais e as subcategorias ligadas ao seu pai (CA-01)" passando; CA-02 → teste "deve manter os ids sem duplicar nem apagar ao rodar de novo (CA-02)" passando.
+- **Checagens não feitas:** nenhuma.
+- **Ficou para depois:** rename `categoria_pai_id` → `id_categoria_pai` e validação de folha (item 6), task própria; o seed não remove categorias que saírem da lista (de propósito).
 - **Commits entregues:**
+
+```text
+feat(categoria): Adiciona o seed das categorias
+
+- cria a lista fixa de 9 categorias pai com as subcategorias e um "Outros" em cada;
+- faz upsert por nome e pai, sem apagar nem trocar ids;
+- adiciona o script npm run seed.
+
+Task: 2026-11-30-seed-categorias.md
+```
+
+Arquivos:
+- `api/src/infra/seed/categorias.seed.ts`
+- `api/src/infra/seed/seed-categorias.ts`
+- `api/src/infra/seed/categorias.seed.integration.spec.ts`
+- `api/package.json`
+
+```text
+docs(categoria): Fecha a task do seed de categorias
+
+- documenta o npm run seed no README.
+
+Task: 2026-11-30-seed-categorias.md
+```
+
+Arquivos:
+- `README.md`
+- `.agents/docs/tasks/done/2026-11-30-seed-categorias.md`
