@@ -126,6 +126,16 @@ ng serve
 
 As variáveis de ambiente necessárias estão documentadas em [`api/.env.example`](./api/.env.example).
 
+### Dados da demo
+
+`npm run seed:demo` (em `api/`) volta o banco ao estado inicial da apresentação: as contas
+`cliente.demo@exemplo.com` (cliente) e `prestador.demo@exemplo.com` (prestador de "Pedreiro", com WhatsApp),
+uma solicitação aberta e um orçamento pendente, pronto para o aceite. Ele apaga e recria só os dados dessas duas
+contas; as outras não mudam. Pode rodar de novo depois de cada ensaio.
+
+- Só roda num `MONGODB_URI` cujo banco termina em `-dev` (ex.: `.../contrataai-dev`).
+- A senha das duas contas é a `DEMO_SENHA` do `.env` (obrigatória).
+
 ---
 
 ## 🤖 Desenvolvimento com agentes de IA
