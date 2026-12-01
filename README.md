@@ -115,6 +115,7 @@ git clone https://github.com/seu-usuario/plataforma-prestadores.git
 cd api
 npm install
 cp .env.example .env   # preencha as variáveis de ambiente
+npm run seed           # cria as categorias que faltam (pode rodar de novo)
 npm run dev
 
 # Frontend
