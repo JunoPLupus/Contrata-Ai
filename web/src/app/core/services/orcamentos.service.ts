@@ -2,16 +2,25 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Orcamento } from '../models/orcamento.model';
+
+/** Corpo de `POST /orcamentos` (`OrcamentoCadastroRequest` do Swagger). */
+export interface OrcamentoCadastro {
+  idSolicitacao: string;
+  valorEstimado: number;
+  prazoEstimadoHoras: number;
+  descricao?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class OrcamentosService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
 
-  criar(dados: { id_solicitacao: string; valor: number; prazo_dias?: number }): Observable<unknown> {
+  criar(dados: OrcamentoCadastro): Observable<Orcamento> {
     const raw = localStorage.getItem('token') ?? '';
     const token = raw.replace(/^"|"$/g, '');
     const headers = { Authorization: `Bearer ${token}` };
-    return this.http.post<unknown>(`${this.baseUrl}/orcamentos`, dados, { headers });
+    return this.http.post<Orcamento>(`${this.baseUrl}/orcamentos`, dados, { headers });
   }
 }

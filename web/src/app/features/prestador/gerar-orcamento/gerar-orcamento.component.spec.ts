@@ -1,0 +1,172 @@
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+
+import { GerarOrcamentoComponent } from './gerar-orcamento.component';
+
+const SOLICITACAO = {
+  id: 'sol-1', idCliente: 'cli', idCategoria: 'sub-pedreiro',
+  descricao: 'Preciso construir um muro', status: 'aberta', dataSolicitacao: '2026-12-01T12:00:00.000Z',
+};
+
+// Sem detectChanges manual: o teste só vê o que o app zoneless agenda sozinho (signals).
+describe('GerarOrcamentoComponent', () => {
+  let fixture: ComponentFixture<GerarOrcamentoComponent>;
+  let http: HttpTestingController;
+  let router: Router;
+  let tela: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GerarOrcamentoComponent],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ idSolicitacao: 'sol-1' }) } } },
+      ],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(GerarOrcamentoComponent);
+    tela = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  async function carregarSolicitacao() {
+    http.expectOne(r => r.method === 'GET' && r.url.endsWith('/solicitacoes/sol-1')).flush(SOLICITACAO);
+    await fixture.whenStable();
+  }
+
+  async function digitar(id: string, valor: string) {
+    const el = tela.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!;
+    el.value = valor;
+    el.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function escolherUnidade(unidade: 'horas' | 'dias') {
+    const el = tela.querySelector<HTMLSelectElement>('#unidadePrazo')!;
+    el.value = unidade;
+    el.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  async function enviar() {
+    tela.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await fixture.whenStable();
+  }
+
+  const post = () => http.expectOne(r => r.method === 'POST' && r.url.endsWith('/orcamentos'));
+
+  it('deve mostrar a descrição e a data da solicitação (CA-01)', async () => {
+    await carregarSolicitacao();
+
+    const coluna = tela.querySelector('.solicitacao-card')!.textContent!;
+    expect(coluna).toContain('Preciso construir um muro');
+    expect(coluna).toContain('01/12/2026');
+    for (const inventado of ['Localização', 'Preferência de período', 'Fotos', '#001']) {
+      expect(coluna).not.toContain(inventado);
+    }
+  });
+
+  it('deve enviar no contrato da API e voltar para Pedidos (CA-02)', async () => {
+    await carregarSolicitacao();
+    await digitar('valorEstimado', '1500');
+    await digitar('prazo', '3');
+    await digitar('observacoes', 'Material por conta da cliente.');
+    await enviar();
+
+    const req = post();
+    expect(req.request.body).toEqual({
+      idSolicitacao: 'sol-1',
+      valorEstimado: 1500,
+      prazoEstimadoHoras: 72,
+      descricao: 'Material por conta da cliente.',
+    });
+    req.flush({ id: 'orc-1' });
+    await fixture.whenStable();
+    expect(router.navigate).toHaveBeenCalledWith(['/prestador/hub']);
+
+    // Sem observações, o corpo não leva `descricao`.
+    await digitar('observacoes', '');
+    await enviar();
+    const semObs = post();
+    expect(semObs.request.body).not.toHaveProperty('descricao');
+    semObs.flush({ id: 'orc-2' });
+  });
+
+  it('deve converter o prazo em dias ou horas para horas (CA-03)', async () => {
+    await carregarSolicitacao();
+    expect(tela.querySelector<HTMLSelectElement>('#unidadePrazo')!.value).toBe('dias');
+    await digitar('valorEstimado', '200');
+    await digitar('prazo', '3');
+    expect(tela.querySelector('#prazo-total')!.textContent).toContain('3 dias');
+
+    await escolherUnidade('horas');
+    await digitar('prazo', '5');
+    expect(tela.querySelector('#prazo-total')!.textContent).toContain('5 h');
+    await enviar();
+
+    const req = post();
+    expect(req.request.body.prazoEstimadoHoras).toBe(5);
+    req.flush({ id: 'orc-1' });
+  });
+
+  it('deve barrar valor, prazo e observações inválidos (CA-04)', async () => {
+    await carregarSolicitacao();
+    const casos: [string, string, string][] = [
+      ['valorEstimado', '', 'Valor é obrigatório.'],
+      ['valorEstimado', '0.5', 'O valor mínimo é R$ 1,00.'],
+      ['prazo', '', 'Informe um prazo inteiro, a partir de 1.'],
+      ['prazo', '0', 'Informe um prazo inteiro, a partir de 1.'],
+      ['prazo', '1.5', 'Informe um prazo inteiro, a partir de 1.'],
+      ['observacoes', 'abc', 'Use de 5 a 500 caracteres, ou deixe em branco.'],
+      ['observacoes', 'x'.repeat(501), 'Use de 5 a 500 caracteres, ou deixe em branco.'],
+    ];
+    for (const [campo, valor, mensagem] of casos) {
+      await digitar('valorEstimado', '200');
+      await digitar('prazo', '2');
+      await digitar('observacoes', '');
+      await digitar(campo, valor);
+      await enviar();
+      http.expectNone(r => r.method === 'POST');
+      expect(tela.textContent, `${campo}="${valor.slice(0, 10)}"`).toContain(mensagem);
+    }
+  });
+
+  it('deve mostrar a mensagem da API quando o envio falha (CA-05)', async () => {
+    await carregarSolicitacao();
+    await digitar('valorEstimado', '200');
+    await digitar('prazo', '2');
+    await enviar();
+    post().flush(
+      { message: "Só é possível enviar orçamento para solicitações com status 'aberta'." },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    );
+    await fixture.whenStable();
+    expect(tela.textContent).toContain("Só é possível enviar orçamento para solicitações com status 'aberta'.");
+
+    await enviar();
+    post().flush(null, { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+    expect(tela.textContent).toContain('Erro ao enviar orçamento. Tente novamente.');
+  });
+
+  it('deve mostrar só o que existe na tela (CA-06)', async () => {
+    await carregarSolicitacao();
+
+    expect(tela.querySelector('h1')!.textContent!.trim()).toBe('Fazer orçamento');
+    expect(tela.textContent).toContain('Voltar para Pedidos');
+    for (const inventado of ['Gerar Orçamento', 'Salvar Rascunho', 'ServiFlow', 'Amanhã', 'Próximos 2 dias', 'Data Prevista']) {
+      expect(tela.textContent).not.toContain(inventado);
+    }
+    expect(tela.querySelector('.page-header__breadcrumb')).toBeNull();
+
+    tela.querySelector<HTMLButtonElement>('.btn-back')!.click();
+    expect(router.navigate).toHaveBeenCalledWith(['/prestador/hub']);
+  });
+});
