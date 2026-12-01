@@ -1,11 +1,14 @@
-export type StatusOrcamento = 'pendente' | 'aceito' | 'encerrado';
+/** Formato de `OrcamentoResposta` da API (Swagger). */
+export type StatusOrcamento = 'pendente' | 'aceito' | 'encerrado' | 'cancelado';
 
 export interface Orcamento {
-  _id: string;
-  id_solicitacao: string;
-  id_prestador: string;
-  valor: number;
-  prazo_dias: number;
+  id: string;
+  idSolicitacao: string;
+  idPrestador: string;
+  valorEstimado: number;
+  descricao?: string | null;
+  prazoEstimadoHoras: number;
   status: StatusOrcamento;
-  data_resposta?: Date;
+  dataCriacao: string;
+  dataAceite?: string | null;
 }
