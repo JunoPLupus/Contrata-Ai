@@ -76,3 +76,22 @@ correto, mas viola uma regra de negócio do domínio (consistente com os demais 
 * A transição `aberta → encerrada` deve ser implementada pelo agregado Orçamento ao
   ser adicionado ao projeto, reutilizando diretamente o `AtualizarSolicitacaoUseCase`
   ou criando um use case de domínio dedicado ao aceite de orçamento.
+
+== Atualização (2026-11-30): cancelamento encerra os orçamentos pendentes
+
+Cancelar a solicitação deixava os orçamentos `pendente` pendentes para sempre: o aceite já era
+recusado (a solicitação precisa estar `aberta`), mas o prestador ainda podia editá-los. O
+`AtualizarSolicitacaoUseCase` passa a fazer a cascata na transição `aberta → cancelada`:
+
+* Os orçamentos `pendente` da solicitação passam a `encerrado` — o mesmo status da cascata do
+aceite (ADR-013). `cancelado` continua sendo só o orçamento retirado pelo prestador.
+* A cascata roda só na transição para `cancelada`. A transição para `encerrada`, disparada pelo
+aceite, não a repete: o aceite encerra os demais orçamentos por conta própria.
+* A solicitação é gravada *antes* dos orçamentos. Sem transação (ver a não-atomicidade do
+ADR-013), uma falha no meio deixa só orçamentos pendentes numa solicitação cancelada, que o
+aceite já recusa; a ordem inversa deixaria orçamentos encerrados numa solicitação ainda aberta.
+
+Consequências adicionais:
+
+* O `AtualizarSolicitacaoUseCase` passa a depender do `IOrcamentoRepository`.
+* O laço repete o da cascata do aceite; unificar os dois fica para quando houver transação.
