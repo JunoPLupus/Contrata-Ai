@@ -151,7 +151,8 @@ partir de `em andamento`, tem pelo menos uma entrada. O fechamento resume o que 
 - **Ficou para depois:** <pendências, riscos, ideias — com destino: nova task, estacionamento>
 - **Commits entregues:** <um bloco de código "text" por commit, com a mensagem completa, seguido da lista "Arquivos:">
 
-<!-- Formato de cada commit (o "encerrar" compara a primeira linha do bloco e a lista com o git log):
+<!-- Formato de cada commit (depois do commit do Juno, a conferência, `check_commits.py`, compara a primeira
+linha do bloco e a lista com o git log da branch):
 
   ```text
   tipo(escopo): Descrição

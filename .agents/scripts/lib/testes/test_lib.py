@@ -4,6 +4,7 @@ Rodar a partir da raiz do projeto:  python3 -m unittest discover -s <esta pasta>
 """
 
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from md_checks import (  # noqa: E402
     Finding,
     add_progress_entry,
+    delivered_commits,
     format_spec_warning,
     open_items,
     pending_tasks,
@@ -29,6 +31,7 @@ from md_checks import (  # noqa: E402
     task_list_items,
     versioned_leftovers,
 )
+from git_fluxo import BranchCommit, branch_commits  # noqa: E402
 from md_utils import mask_code  # noqa: E402
 from projeto import get_project_root, relative_to_root  # noqa: E402
 
@@ -381,6 +384,54 @@ class EncerrarECancelarTest(unittest.TestCase):
             strike_task_item(self.DESIGN, "09", date(2026, 11, 25), "x")
         with self.assertRaisesRegex(ValueError, "item 03 já está riscado"):
             strike_task_item(self.DESIGN, "03", date(2026, 11, 25), "x")
+
+
+class ConferirTest(unittest.TestCase):
+    """O que o check_commits.py usa da lib: os blocos de "Commits entregues" e os commits da branch (git real)."""
+
+    def test_le_os_commits_entregues(self):
+        """Commits entregues: o título é a primeira linha do bloco; os caminhos, os itens de Arquivos sem crases"""
+        commits = delivered_commits(EncerrarECancelarTest.FECHAMENTO, "5. Fechamento")
+        self.assertEqual([(c.titulo, c.arquivos) for c in commits], [
+            ("fix(x): Faz x", ("api/x.ts", ".agents/docs/tasks/2026-11-18-x.md")),
+            ("docs(x): Fecha a task", (".agents/docs/tasks/2026-11-18-x.md", ".agents/docs/tasks/2026-11-18-x.md.bak")),
+        ])
+        sem_lista = ("## 5. Fechamento\n\n- **Commits entregues:**\n\n  ```text\n  feat(x): X\n  ```\n\n"
+                     "- **Outro:** `a.md`\n")
+        self.assertEqual(delivered_commits(sem_lista, "5. Fechamento")[0].arquivos, ())
+        self.assertEqual(delivered_commits("## 5. Fechamento\n\n- **O que foi feito:** x\n", "5. Fechamento"), [])
+
+    def test_le_os_commits_da_branch(self):
+        """commits da branch: do mais antigo para o mais novo, com o hash curto e a mudança de pasta como D + A"""
+        repo = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, repo)
+
+        def git(*args: str) -> str:
+            return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+        git("init", "-q", "-b", "main")
+        git("config", "user.name", "Teste")
+        git("config", "user.email", "teste@example.com")
+        git("config", "commit.gpgsign", "false")
+        (repo / "tasks").mkdir()
+        (repo / "tasks" / "x.md").write_text("# x\n" * 20, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "inicial")
+        git("switch", "-q", "-c", "feat/juno/x")
+        (repo / "a çé.ts").write_text("a\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "feat(x): Primeiro")
+        (repo / "tasks" / "done").mkdir()
+        (repo / "tasks" / "x.md").rename(repo / "tasks" / "done" / "x.md")
+        git("add", "-A")
+        git("commit", "-q", "-m", "docs(x): Segundo")
+        shas = git("log", "--reverse", "--format=%h", "--abbrev=8", "main..HEAD").split()
+        self.assertEqual(branch_commits(repo), [
+            BranchCommit(shas[0], "feat(x): Primeiro", (("A", "a çé.ts"),)),
+            BranchCommit(shas[1], "docs(x): Segundo", (("A", "tasks/done/x.md"), ("D", "tasks/x.md"))),
+        ])
+        with self.assertRaises(RuntimeError):
+            branch_commits(repo, "nao-existe")
 
 
 class RelativeToRootTest(unittest.TestCase):
