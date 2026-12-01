@@ -3,14 +3,14 @@ import { Request, Response } from 'express';
 import { CategoriaController } from "./categoria.controller";
 import { BuscarTodasCategoriasUseCase } from "../../../domain/use-cases/categoria/buscar-todas-categorias/buscar-todas-categorias.use-case";
 import { BuscarCategoriaPorIdUseCase } from "../../../domain/use-cases/categoria/buscar-categoria-por-id/buscar-categoria-por-id.use-case";
-import { BuscarCategoriasPorCategoriaPaiIdUseCase } from "../../../domain/use-cases/categoria/buscar-categorias-por-categoria-pai-id/buscar-categorias-por-categoria-pai-id.use-case";
+import { BuscarCategoriasPorIdCategoriaPaiUseCase } from "../../../domain/use-cases/categoria/buscar-categorias-por-id-categoria-pai/buscar-categorias-por-id-categoria-pai.use-case";
 import { CategoriaMother } from "../../../test-helpers/categoria.mother";
 
 describe('CategoriaController', () => {
     let controller: CategoriaController
     let buscarTodasUseCaseMock: jest.Mocked<BuscarTodasCategoriasUseCase>
     let buscarPorIdUseCaseMock: jest.Mocked<BuscarCategoriaPorIdUseCase>
-    let buscarSubcategoriasUseCaseMock: jest.Mocked<BuscarCategoriasPorCategoriaPaiIdUseCase>
+    let buscarSubcategoriasUseCaseMock: jest.Mocked<BuscarCategoriasPorIdCategoriaPaiUseCase>
     let req: Partial<Request>
     let res: Partial<Response>
 
@@ -31,7 +31,7 @@ describe('CategoriaController', () => {
         it('deve retornar 200 com categorias raiz aninhadas com suas subcategorias', async () => {
             // Arrange
             const raiz = CategoriaMother.criarValido({ id: 'id-raiz' })
-            const filha = CategoriaMother.criarValido({ id: 'id-filha', categoriaPaiId: 'id-raiz' })
+            const filha = CategoriaMother.criarValido({ id: 'id-filha', idCategoriaPai: 'id-raiz' })
             const raizSemFilhas = CategoriaMother.criarValido({ id: 'id-raiz-2' })
             buscarTodasUseCaseMock.execute.mockResolvedValue([raiz, filha, raizSemFilhas])
             // Act
@@ -66,9 +66,9 @@ describe('CategoriaController', () => {
     })
 
     describe('buscarPorId', () => {
-        it('deve retornar 200 com a categoria encontrada incluindo categoriaPaiId', async () => {
+        it('deve retornar 200 com a categoria encontrada incluindo idCategoriaPai (CA-01)', async () => {
             // Arrange
-            const categoriaMock = CategoriaMother.criarValido({ categoriaPaiId: 'id-pai-mock' })
+            const categoriaMock = CategoriaMother.criarValido({ idCategoriaPai: 'id-pai-mock' })
             req = { params: { id: categoriaMock.id! } }
             buscarPorIdUseCaseMock.execute.mockResolvedValue(categoriaMock)
             // Act
@@ -79,7 +79,7 @@ describe('CategoriaController', () => {
                 id: categoriaMock.id,
                 nome: categoriaMock.nome,
                 descricao: categoriaMock.descricao,
-                categoriaPaiId: categoriaMock.categoriaPaiId
+                idCategoriaPai: categoriaMock.idCategoriaPai
             })
         })
     })
@@ -88,7 +88,7 @@ describe('CategoriaController', () => {
         it('deve retornar 200 com as subcategorias da categoria pai', async () => {
             // Arrange
             const idPai = 'id-pai-mock'
-            const subcategoriasMock = CategoriaMother.criarLista(2, { categoriaPaiId: idPai })
+            const subcategoriasMock = CategoriaMother.criarLista(2, { idCategoriaPai: idPai })
             req = { params: { id: idPai } }
             buscarSubcategoriasUseCaseMock.execute.mockResolvedValue(subcategoriasMock)
             // Act

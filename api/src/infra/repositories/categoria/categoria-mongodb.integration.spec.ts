@@ -76,7 +76,7 @@ describe('Testes de Integração do Repository: Categoria MongoDB', () => {
         })
     })
 
-    describe('buscarPorCategoriaPaiId', () => {
+    describe('buscarPorIdCategoriaPai', () => {
 
         let docPai : any
 
@@ -86,30 +86,44 @@ describe('Testes de Integração do Repository: Categoria MongoDB', () => {
         it('deve retornar as categorias filhas de uma categoria pai existente', async () => {
             // Arrange
             const idPai = docPai.id.toString()
-            const filhasMock = CategoriaMother.criarLista(2, { categoriaPaiId: idPai })
+            const filhasMock = CategoriaMother.criarLista(2, { idCategoriaPai: idPai })
             for (const cat of filhasMock) {
                 await CategoriaModel.create(CategoriaMapper.paraDocumento(cat))
             }
             // Act
-            const resultado = await repository.buscarPorCategoriaPaiId(idPai)
+            const resultado = await repository.buscarPorIdCategoriaPai(idPai)
             // Assert
             expect(resultado).toHaveLength(2)
             expect(resultado[0]).toBeInstanceOf(Categoria)
-            expect(resultado.every(c => c.categoriaPaiId === idPai)).toBe(true)
+            expect(resultado.every(c => c.idCategoriaPai === idPai)).toBe(true)
+        })
+
+        it('deve gravar id_categoria_pai e buscar as filhas por ele (CA-02)', async () => {
+            // Arrange
+            const idPai = docPai.id.toString()
+            const filha = CategoriaMother.criarValido({ idCategoriaPai: idPai })
+            const docFilha = await CategoriaModel.create(CategoriaMapper.paraDocumento(filha))
+            // Act
+            const bruto = await CategoriaModel.collection.findOne({ _id: docFilha._id })
+            const resultado = await repository.buscarPorIdCategoriaPai(idPai)
+            // Assert
+            expect(bruto?.id_categoria_pai?.toString()).toBe(idPai)
+            expect(bruto).not.toHaveProperty('categoria_pai_id')
+            expect(resultado.map(c => c.id)).toEqual([docFilha.id])
         })
 
         it('deve retornar lista vazia quando categoria pai nao existir', async () => {
             // Arrange
             const idInexistente = new mongoose.Types.ObjectId().toString()
             // Act
-            const resultado = await repository.buscarPorCategoriaPaiId(idInexistente)
+            const resultado = await repository.buscarPorIdCategoriaPai(idInexistente)
             // Assert
             expect(resultado).toEqual([])
         })
 
         it('deve retornar lista vazia quando categoria pai existir mas nao tiver filhas', async () => {
             // Arrange & Act
-            const resultado = await repository.buscarPorCategoriaPaiId(docPai.id)
+            const resultado = await repository.buscarPorIdCategoriaPai(docPai.id)
             // Assert
             expect(resultado).toEqual([])
         })

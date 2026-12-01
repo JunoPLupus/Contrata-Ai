@@ -5,13 +5,13 @@ import { isStringVazia } from "../utils/value-objects.utils";
 export class CategoriaFactory {
     public static criar(dados : {
         id ?: string,
-        categoriaPaiId ?: string,
+        idCategoriaPai ?: string,
         nome : string,
         descricao ?: string
     }) : Categoria {
         return Categoria.criarCategoria({
             id : dados.id,
-            categoriaPaiId : dados.categoriaPaiId,
+            idCategoriaPai : dados.idCategoriaPai,
             nome : new StringValueObject('nome', dados.nome, 3, 150),
             descricao : isStringVazia(dados.descricao) ? undefined : new StringValueObject('descricao', dados.descricao, 5, 300)
         })

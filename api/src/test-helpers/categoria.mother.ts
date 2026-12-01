@@ -7,13 +7,13 @@ import { ICategoriaRepository } from "../domain/repositories/categoria.repositor
 export class CategoriaMother {
     public static criarValido(dados?: Partial<{
         id : string,
-        categoriaPaiId: string,
+        idCategoriaPai: string,
         nome: string,
         descricao: string
     }>): Categoria {
         return CategoriaFactory.criar({
             id: dados?.id ?? (new Types.ObjectId).toString(),
-            categoriaPaiId: dados?.categoriaPaiId,
+            idCategoriaPai: dados?.idCategoriaPai,
             nome: dados?.nome ?? 'Eletricidade',
             descricao: dados?.descricao
         })
@@ -22,7 +22,7 @@ export class CategoriaMother {
     public static criarLista(quantidade = 3,
                              dados?: Partial<{
                                  id : string,
-                                 categoriaPaiId: string,
+                                 idCategoriaPai: string,
                                  nome: string,
                                  descricao: string
                             }>): Categoria[] {
@@ -33,7 +33,7 @@ export class CategoriaMother {
         return {
             buscarTodas : jest.fn(),
             buscarPorId : jest.fn(),
-            buscarPorCategoriaPaiId : jest.fn()
+            buscarPorIdCategoriaPai : jest.fn()
         }
     }
 }
