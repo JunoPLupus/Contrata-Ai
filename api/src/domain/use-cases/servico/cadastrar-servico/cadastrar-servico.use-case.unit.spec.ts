@@ -5,6 +5,7 @@ import { Servico } from "../../../entities/servico/servico.entity";
 import { ServicoMother } from "../../../../test-helpers/servico.mother";
 import { CategoriaMother } from "../../../../test-helpers/categoria.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
+import { OperacaoNaoPermitidaError } from "../../../errors/operacao-nao-permitida.error";
 import { FormatoInvalidoError } from "../../../errors/formato-invalido.error";
 import { ValorLimiteError } from "../../../errors/valor-limite.error";
 import { CampoObrigatorioVazioError } from "../../../errors/campo-obrigatorio-vazio.error";
@@ -24,7 +25,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO()
         const servicoMock: Servico = ServicoMother.criarValido(dtoMock)
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.inserir.mockResolvedValue(servicoMock)
         // Act
         const servicoCadastrado = await cadastrarServicoUseCase.execute(dtoMock)
@@ -49,11 +50,21 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
         expect(servicoRepositoryMock.inserir).not.toHaveBeenCalled()
     })
 
+    it('deve recusar categoria pai sem inserir o serviço (CA-01)', async () => {
+        // Arrange
+        const dtoMock = ServicoMother.criarDTO()
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        // Act & Assert
+        await expect(cadastrarServicoUseCase.execute(dtoMock))
+            .rejects.toThrow(new OperacaoNaoPermitidaError('Escolha uma subcategoria: as categorias principais só agrupam outras.'))
+        expect(servicoRepositoryMock.inserir).not.toHaveBeenCalled()
+    })
+
     it('deve cadastrar sem descricao, já que ela é opcional', async () => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO()
         delete dtoMock.descricao
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.inserir.mockImplementation(async servico => servico)
         // Act
         const servicoCadastrado = await cadastrarServicoUseCase.execute(dtoMock)
@@ -69,7 +80,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     ])('deve lançar erro de domínio quando titulo estiver %s', async (_, tituloInvalido, erroEsperado) => {
         // Arrange
         const dtoMock = { ...ServicoMother.criarDTO(), titulo: tituloInvalido as any }
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         // Act & Assert
         await expect(cadastrarServicoUseCase.execute(dtoMock)).rejects.toThrow(erroEsperado)
         expect(servicoRepositoryMock.inserir).not.toHaveBeenCalled()
@@ -78,7 +89,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     it('deve lançar ValorLimiteError quando descricao enviada tiver menos de 5 caracteres', async () => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO({ descricao: 'abc' })
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         // Act & Assert
         await expect(cadastrarServicoUseCase.execute(dtoMock)).rejects.toThrow(ValorLimiteError)
     })
@@ -86,7 +97,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     it('deve cadastrar com prazoMedioHoras inteiro', async () => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO({ prazoMedioHoras: 72 })
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.inserir.mockImplementation(async servico => servico)
         // Act
         const servicoCadastrado = await cadastrarServicoUseCase.execute(dtoMock)
@@ -100,7 +111,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     ])('deve lançar erro de domínio quando prazoMedioHoras for %s', async (_, prazoInvalido, erroEsperado) => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO({ prazoMedioHoras: prazoInvalido })
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         // Act & Assert
         await expect(cadastrarServicoUseCase.execute(dtoMock)).rejects.toThrow(erroEsperado)
         expect(servicoRepositoryMock.inserir).not.toHaveBeenCalled()
@@ -109,7 +120,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     it('deve cadastrar com atendimentoDomiciliar = false quando não for enviado', async () => {
         // Arrange
         const dtoMock = ServicoMother.criarDTO()
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.inserir.mockImplementation(async servico => servico)
         // Act
         const servicoCadastrado = await cadastrarServicoUseCase.execute(dtoMock)
@@ -120,7 +131,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     it('deve cadastrar com atendimentoDomiciliar = true quando enviado', async () => {
         // Arrange
         const dtoMock = { ...ServicoMother.criarDTO(), atendimentoDomiciliar: true }
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.inserir.mockImplementation(async servico => servico)
         // Act
         const servicoCadastrado = await cadastrarServicoUseCase.execute(dtoMock)
@@ -131,7 +142,7 @@ describe('Testes unitários do Use-Case: Cadastrar Serviço', () => {
     it('deve lançar FormatoInvalidoError quando atendimentoDomiciliar não for boolean', async () => {
         // Arrange
         const dtoMock = { ...ServicoMother.criarDTO(), atendimentoDomiciliar: 'sim' as any }
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         // Act & Assert
         await expect(cadastrarServicoUseCase.execute(dtoMock)).rejects.toThrow(FormatoInvalidoError)
         expect(servicoRepositoryMock.inserir).not.toHaveBeenCalled()
