@@ -5,6 +5,7 @@ import { IPrestadorRepository } from "../../../repositories/prestador.repository
 import { SolicitacaoFactory } from "../../../factories/solicitacao.factory";
 import { SolicitacaoCadastroDTO } from "../../../dto/solicitacao/solicitacao-cadastro.dto";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
+import { OperacaoNaoPermitidaError } from "../../../errors/operacao-nao-permitida.error";
 
 export class CadastrarSolicitacaoUseCase {
     constructor(
@@ -19,6 +20,7 @@ export class CadastrarSolicitacaoUseCase {
      * @param dto - Dados necessários para o cadastro da solicitação.
      * @returns A solicitacao persistida com o `id` preenchido pelo banco.
      * @throws {RecursoNaoEncontradoError} Se a categoria nao for encontrada.
+     * @throws {OperacaoNaoPermitidaError} Se a categoria informada não for uma subcategoria.
      * @throws {RecursoNaoEncontradoError} Se o prestador direto nao for encontrado (quando informado).
      * @throws {CampoObrigatorioVazioError} Se algum campo obrigatorio estiver vazio.
      * @throws {FormatoInvalidoError} Se algum campo receber um tipo invalido.
@@ -34,6 +36,7 @@ export class CadastrarSolicitacaoUseCase {
 
         const categoria = await this.categoriaRepository.buscarPorId(dto.idCategoria)
         if (!categoria) throw new RecursoNaoEncontradoError('Categoria')
+        if (!categoria.ehSubcategoria()) throw new OperacaoNaoPermitidaError('Escolha uma subcategoria: as categorias principais só agrupam outras.')
 
         if (dto.idPrestadorDireto !== undefined) {
             const prestador = await this.prestadorRepository.buscarPorId(dto.idPrestadorDireto)

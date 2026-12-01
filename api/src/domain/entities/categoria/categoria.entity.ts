@@ -23,4 +23,9 @@ export class Categoria {
     get descricao() : string | undefined {
         return this.props.descricao?.valor;
     }
+
+    /** Com 2 níveis fixos, só a subcategoria (folha) tem pai; serviço e solicitação usam sempre uma. */
+    public ehSubcategoria() : boolean {
+        return this.idCategoriaPai !== undefined;
+    }
 }

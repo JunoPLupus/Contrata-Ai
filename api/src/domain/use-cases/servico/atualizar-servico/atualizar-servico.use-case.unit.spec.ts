@@ -11,6 +11,7 @@ import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrad
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
 import { ValorLimiteError } from "../../../errors/valor-limite.error";
 import { FormatoInvalidoError } from "../../../errors/formato-invalido.error";
+import { OperacaoNaoPermitidaError } from "../../../errors/operacao-nao-permitida.error";
 
 describe('Testes unitários do Use-Case: Atualizar Serviço', () => {
     let atualizarServicoUseCase: AtualizarServicoUseCase
@@ -73,7 +74,7 @@ describe('Testes unitários do Use-Case: Atualizar Serviço', () => {
         const dtoAtualizacao: ServicoAtualizacaoDTO = { idCategoria: novoIdCategoria }
         const servicoAtualizado: Servico = ServicoMother.criarValido({ idPrestador, idCategoria: novoIdCategoria })
         servicoRepositoryMock.buscarPorId.mockResolvedValue(servicoMock)
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         servicoRepositoryMock.atualizar.mockResolvedValue(servicoAtualizado)
         // Act
         const resultado = await atualizarServicoUseCase.execute('qualquer-id', idPrestador, dtoAtualizacao)
@@ -81,6 +82,21 @@ describe('Testes unitários do Use-Case: Atualizar Serviço', () => {
         expect(categoriaRepositoryMock.buscarPorId).toHaveBeenCalledWith(novoIdCategoria)
         expect(servicoRepositoryMock.atualizar).toHaveBeenCalled()
         expect(resultado.idCategoria).toBe(novoIdCategoria)
+    })
+
+    it('deve recusar troca para categoria pai sem atualizar (CA-02)', async () => {
+        // Arrange
+        const idPrestador = new Types.ObjectId().toString()
+        const servicoMock: Servico = ServicoMother.criarValido({ idPrestador })
+        const idCategoriaOriginal = servicoMock.idCategoria
+        const dtoAtualizacao: ServicoAtualizacaoDTO = { idCategoria: new Types.ObjectId().toString() }
+        servicoRepositoryMock.buscarPorId.mockResolvedValue(servicoMock)
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        // Act & Assert
+        await expect(atualizarServicoUseCase.execute('qualquer-id', idPrestador, dtoAtualizacao))
+            .rejects.toThrow(new OperacaoNaoPermitidaError('Escolha uma subcategoria: as categorias principais só agrupam outras.'))
+        expect(servicoRepositoryMock.atualizar).not.toHaveBeenCalled()
+        expect(servicoMock.idCategoria).toBe(idCategoriaOriginal)
     })
 
     it('deve lançar RecursoNaoEncontradoError quando idCategoria não existir', async () => {

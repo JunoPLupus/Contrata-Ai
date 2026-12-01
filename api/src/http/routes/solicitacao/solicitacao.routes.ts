@@ -95,13 +95,20 @@ solicitacaoRouter.get('/solicitacoes/disponiveis', exigeAutenticacao, exigePerfi
  *       404:
  *         $ref: '#/components/responses/Erro404Categoria'
  *       422:
- *         description: Campo obrigatório vazio.
+ *         description: Dados inválidos ou categoria pai.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErroResposta'
- *             example:
- *               message: "O campo 'descricao' é obrigatório."
+ *             examples:
+ *               campoVazio:
+ *                 summary: Campo obrigatório vazio
+ *                 value:
+ *                   message: "O campo 'descricao' é obrigatório."
+ *               categoriaPai:
+ *                 summary: Categoria pai no lugar de uma subcategoria
+ *                 value:
+ *                   message: "Escolha uma subcategoria: as categorias principais só agrupam outras."
  *       500:
  *         $ref: '#/components/responses/Erro500'
  */

@@ -34,13 +34,20 @@ const servicoRouter = Router()
  *       404:
  *         $ref: '#/components/responses/Erro404Categoria'
  *       422:
- *         description: Campo obrigatório vazio.
+ *         description: Dados inválidos ou categoria pai.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErroResposta'
- *             example:
- *               message: "O campo 'titulo' é obrigatório."
+ *             examples:
+ *               campoVazio:
+ *                 summary: Campo obrigatório vazio
+ *                 value:
+ *                   message: "O campo 'titulo' é obrigatório."
+ *               categoriaPai:
+ *                 summary: Categoria pai no lugar de uma subcategoria
+ *                 value:
+ *                   message: "Escolha uma subcategoria: as categorias principais só agrupam outras."
  *       500:
  *         $ref: '#/components/responses/Erro500'
  */
@@ -143,13 +150,20 @@ servicoRouter.get('/servicos/:id', exigeAutenticacao, exigePerfilPrestador, (req
  *       404:
  *         $ref: '#/components/responses/Erro404Servico'
  *       422:
- *         description: Valor fora do limite.
+ *         description: Dados inválidos ou categoria pai.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErroResposta'
- *             example:
- *               message: "O campo 'descricao' deve conter no mínimo 5 caracteres."
+ *             examples:
+ *               valorForaDoLimite:
+ *                 summary: Valor fora do limite
+ *                 value:
+ *                   message: "O campo 'descricao' deve conter no mínimo 5 caracteres."
+ *               categoriaPai:
+ *                 summary: Categoria pai no lugar de uma subcategoria
+ *                 value:
+ *                   message: "Escolha uma subcategoria: as categorias principais só agrupam outras."
  *       500:
  *         $ref: '#/components/responses/Erro500'
  */

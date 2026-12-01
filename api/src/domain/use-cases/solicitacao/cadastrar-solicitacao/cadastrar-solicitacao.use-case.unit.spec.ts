@@ -9,6 +9,7 @@ import { SolicitacaoMother } from "../../../../test-helpers/solicitacao.mother";
 import { CategoriaMother } from "../../../../test-helpers/categoria.mother";
 import { PrestadorMother } from "../../../../test-helpers/prestador.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
+import { OperacaoNaoPermitidaError } from "../../../errors/operacao-nao-permitida.error";
 
 describe('Testes unitários do Use-Case: Cadastrar Solicitação', () => {
     let useCase: CadastrarSolicitacaoUseCase
@@ -31,7 +32,7 @@ describe('Testes unitários do Use-Case: Cadastrar Solicitação', () => {
         // Arrange
         const dto = SolicitacaoMother.criarDTO()
         const solicitacaoMock = SolicitacaoMother.criarValido(dto)
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         solicitacaoRepositoryMock.inserir.mockResolvedValue(solicitacaoMock)
         // Act
         const resultado = await useCase.execute(dto)
@@ -48,7 +49,7 @@ describe('Testes unitários do Use-Case: Cadastrar Solicitação', () => {
         const idPrestadorDireto = new Types.ObjectId().toString()
         const dto = SolicitacaoMother.criarDTO({ idPrestadorDireto })
         const solicitacaoMock = SolicitacaoMother.criarValido({ ...dto, idPrestadorDireto })
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         prestadorRepositoryMock.buscarPorId.mockResolvedValue(PrestadorMother.criarValido())
         solicitacaoRepositoryMock.inserir.mockResolvedValue(solicitacaoMock)
         // Act
@@ -56,6 +57,16 @@ describe('Testes unitários do Use-Case: Cadastrar Solicitação', () => {
         // Assert
         expect(prestadorRepositoryMock.buscarPorId).toHaveBeenCalledWith(idPrestadorDireto)
         expect(resultado).toBeInstanceOf(Solicitacao)
+    })
+
+    it('deve recusar categoria pai sem inserir a solicitação (CA-03)', async () => {
+        // Arrange
+        const dto = SolicitacaoMother.criarDTO()
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        // Act & Assert
+        await expect(useCase.execute(dto))
+            .rejects.toThrow(new OperacaoNaoPermitidaError('Escolha uma subcategoria: as categorias principais só agrupam outras.'))
+        expect(solicitacaoRepositoryMock.inserir).not.toHaveBeenCalled()
     })
 
     it('deve lançar RecursoNaoEncontradoError quando categoria não existir', async () => {
@@ -70,7 +81,7 @@ describe('Testes unitários do Use-Case: Cadastrar Solicitação', () => {
     it('deve lançar RecursoNaoEncontradoError quando prestador direto não existir', async () => {
         // Arrange
         const dto = SolicitacaoMother.criarDTO({ idPrestadorDireto: new Types.ObjectId().toString() })
-        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido())
+        categoriaRepositoryMock.buscarPorId.mockResolvedValue(CategoriaMother.criarValido({ idCategoriaPai: 'id-categoria-pai' }))
         prestadorRepositoryMock.buscarPorId.mockResolvedValue(null)
         // Act & Assert
         await expect(useCase.execute(dto)).rejects.toThrow(RecursoNaoEncontradoError)
