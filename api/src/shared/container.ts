@@ -152,7 +152,7 @@ const cadastrarSolicitacaoUseCase = new CadastrarSolicitacaoUseCase(solicitacaoR
 const buscarSolicitacoesClienteLogadoUseCase = new BuscarSolicitacoesClienteLogadoUseCase(solicitacaoRepository)
 const buscarSolicitacoesDisponiveisPrestadorUseCase = new BuscarSolicitacoesDisponiveisPrestadorUseCase(solicitacaoRepository, servicoRepository)
 const buscarSolicitacaoPorIdUseCase = new BuscarSolicitacaoPorIdUseCase(solicitacaoRepository, servicoRepository, orcamentoRepository)
-const atualizarSolicitacaoUseCase = new AtualizarSolicitacaoUseCase(solicitacaoRepository)
+const atualizarSolicitacaoUseCase = new AtualizarSolicitacaoUseCase(solicitacaoRepository, orcamentoRepository)
 export const solicitacaoController = new SolicitacaoController(
     cadastrarSolicitacaoUseCase,
     buscarSolicitacoesClienteLogadoUseCase,
