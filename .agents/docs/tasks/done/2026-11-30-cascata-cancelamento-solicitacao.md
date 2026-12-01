@@ -1,8 +1,8 @@
 # Task: Encerrar os orçamentos pendentes ao cancelar a solicitação
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-11-30
-- **Atualizado em:** 2026-11-30 — criação
+- **Atualizado em:** 2026-11-30 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -118,14 +118,54 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-11-30 — iniciar: aprovada pelo Juno; branch `feat/juno/cascata-cancelamento-solicitacao` criada a partir da `main` no commit de base `32c3929e`.
+- 2026-11-30 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-11-30 — antes: `tsc` ok; unitários 81 suítes / 443 testes; integração 10 suítes / 109 testes (Docker `node:22`).
+- 2026-11-30 — implementada a cascata no `AtualizarSolicitacaoUseCase`, ligada no `container.ts`; testes dos CAs e dois testes de cerca; Swagger e ADR 012.
+- 2026-11-30 — mutação manual: 4 mutantes, 4 mortos.
+- 2026-11-30 — checagem manual na API com o Mongo de dev: orçamento de outro prestador `pendente` → `PATCH` com `status: 'cancelada'` → orçamento `encerrado` e solicitação `cancelada`.
+- 2026-11-30 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** na transição `aberta → cancelada`, o `AtualizarSolicitacaoUseCase` grava a solicitação e depois passa os orçamentos `pendente` dela a `encerrado` (recebe o `IOrcamentoRepository`, ligado no `container.ts`); Swagger do `PATCH /solicitacoes/{id}` e seção "Atualização" no ADR 012.
+- **Arquivos alterados:** os 5 previstos e a própria task; nenhum fora da lista.
+- **Decisões tomadas no caminho:** além dos CAs, dois testes de cerca: só mudar a descrição e a transição para `encerrada` (aceite) não buscam orçamentos.
+- **Testes antes de começar:** `tsc` ok; unitários 81 suítes / 443 testes; integração 10 suítes / 109 testes.
+- **Testes no fim:** `tsc` ok; unitários 81 suítes / 447 testes (4 novos); integração 10 suítes / 109 testes. Mutação: 4 mutantes, 4 mortos — encerrar também o `cancelado` (CA-01); cascata em qualquer mudança de status (teste da transição para `encerrada`); orçamentos antes da solicitação (CA-02); `cancelado` no lugar de `encerrado` (CA-01).
+- **Evidência por critério:** CA-01 → teste "deve encerrar só os orçamentos pendentes ao cancelar (CA-01)" passando; CA-02 → teste "deve gravar a solicitação cancelada antes dos orçamentos (CA-02)" passando.
+- **Checagens não feitas:** nenhuma.
+- **Ficou para depois:** transação com rollback (estacionamento "Transações", spec futura); unificar o laço com o do aceite. A checagem deixou no Mongo de dev mais 1 usuário de teste, 1 serviço, 1 solicitação e 1 orçamento; somem com `docker compose down -v` + `npm run seed`.
 - **Commits entregues:**
+
+```text
+feat(solicitacao): Encerra os orçamentos pendentes ao cancelar a solicitação
+
+- AtualizarSolicitacaoUseCase recebe o repositório de orçamento e, na
+  transição para cancelada, passa os pendentes a encerrado;
+- grava a solicitação antes dos orçamentos: sem transação, a falha no
+  meio só deixa pendentes que o aceite já recusa;
+- Swagger do PATCH /solicitacoes/{id} descreve a cascata.
+
+Task: 2026-11-30-cascata-cancelamento-solicitacao.md
+```
+
+Arquivos:
+- `api/src/domain/use-cases/solicitacao/atualizar-solicitacao/atualizar-solicitacao.use-case.ts`
+- `api/src/domain/use-cases/solicitacao/atualizar-solicitacao/atualizar-solicitacao.use-case.unit.spec.ts`
+- `api/src/shared/container.ts`
+- `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+
+```text
+docs(solicitacao): Registra a cascata do cancelamento no ADR 012 e fecha a task
+
+Task: 2026-11-30-cascata-cancelamento-solicitacao.md
+```
+
+Arquivos:
+- `api/docs/adr/012-patch-unificado-solicitacao.adoc`
+- `.agents/docs/tasks/done/2026-11-30-cascata-cancelamento-solicitacao.md`
