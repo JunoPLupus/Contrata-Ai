@@ -19,51 +19,51 @@
   <!-- Card do formulário -->
   <div class="form-card">
 
-    <!-- Toggle Geral / Direto -->
-    <div class="tipo-toggle" role="group" aria-label="Tipo de solicitação">
-      <button
-        type="button"
-        class="tipo-toggle__btn"
-        [class.active]="tipoControl.value === 'geral'"
-        (click)="selecionarTipo('geral')">
-        🌐 Geral
-      </button>
-      <button
-        type="button"
-        class="tipo-toggle__btn"
-        [class.active]="tipoControl.value === 'direto'"
-        (click)="selecionarTipo('direto')">
-        🎯 Direto
-      </button>
-    </div>
-
-    @if (tipoControl.value === 'geral') {
-      <p class="tipo-desc">Seu pedido será visível para todos os prestadores da categoria.</p>
-    }
-    @if (tipoControl.value === 'direto') {
-      <p class="tipo-desc">Seu pedido será enviado diretamente para o prestador escolhido.</p>
-    }
+    <p class="tipo-desc">Seu pedido será visível para todos os prestadores da subcategoria.</p>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-fields">
 
-      <!-- Categoria -->
+      <!-- Categoria (pai) -->
       <div class="field">
-        <label class="field__label" for="id_categoria">Categoria</label>
+        <label class="field__label" for="id_categoria_pai">Categoria</label>
+        <div class="field__wrapper"
+             [class.field__wrapper--error]="paiControl.invalid && (paiControl.dirty || submitted)">
+          <span class="field__icon">🏷️</span>
+          <select
+            class="field__select"
+            id="id_categoria_pai"
+            formControlName="id_categoria_pai">
+            <option value="">Selecione uma categoria...</option>
+            @for (cat of categorias(); track idDe(cat)) {
+              <option [value]="idDe(cat)">{{ cat.nome }}</option>
+            }
+          </select>
+        </div>
+        @if (erroCategorias()) {
+          <p class="field__error" role="alert">{{ erroCategorias() }}</p>
+        } @else if (paiControl.invalid && (paiControl.dirty || submitted)) {
+          <p class="field__error" role="alert">Selecione uma categoria.</p>
+        }
+      </div>
+
+      <!-- Subcategoria (vai para a API) -->
+      <div class="field">
+        <label class="field__label" for="id_categoria">Subcategoria</label>
         <div class="field__wrapper"
              [class.field__wrapper--error]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
-          <span class="field__icon">🏷️</span>
+          <span class="field__icon">🔖</span>
           <select
             class="field__select"
             id="id_categoria"
             formControlName="id_categoria">
-            <option value="">Selecione uma categoria...</option>
-            @for (cat of categorias; track cat._id) {
-              <option [value]="cat.id || cat._id">{{ cat.nome }}</option>
+            <option value="">{{ paiControl.value ? 'Selecione uma subcategoria...' : 'Escolha a categoria primeiro' }}</option>
+            @for (sub of subcategorias(); track sub.id) {
+              <option [value]="sub.id">{{ sub.nome }}</option>
             }
           </select>
         </div>
         @if (categoriaControl.invalid && (categoriaControl.dirty || submitted)) {
-          <p class="field__error" role="alert">Selecione uma categoria.</p>
+          <p class="field__error" role="alert">Selecione uma subcategoria.</p>
         }
       </div>
 
@@ -91,27 +91,8 @@
         }
       </div>
 
-      <!-- Prestador (somente quando tipo = 'direto') -->
-      @if (tipoControl.value === 'direto') {
-        <div class="field">
-          <label class="field__label" for="id_prestador_direto">Prestador</label>
-          <div class="field__wrapper"
-               [class.field__wrapper--error]="prestadorControl.invalid && (prestadorControl.dirty || submitted)">
-            <span class="field__icon">🔧</span>
-            <select
-              class="field__select"
-              id="id_prestador_direto"
-              formControlName="id_prestador_direto">
-              <option value="">Selecione um prestador...</option>
-              @for (p of prestadores; track p.id) {
-                <option [value]="p.id">{{ p.nome }}</option>
-              }
-            </select>
-          </div>
-          @if (prestadorControl.invalid && (prestadorControl.dirty || submitted)) {
-            <p class="field__error" role="alert">Selecione um prestador para envio direto.</p>
-          }
-        </div>
+      @if (erro()) {
+        <p class="field__error" role="alert">{{ erro() }}</p>
       }
 
       <!-- Botão de envio -->
