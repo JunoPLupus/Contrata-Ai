@@ -1,10 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
 import { Categoria } from '../../../core/models/categoria.model';
-import { TipoSolicitacao } from '../../../core/models/solicitacao.model';
+
 @Component({
   selector: 'app-solicitar-orcamento',
   standalone: true,
@@ -17,80 +19,60 @@ export class SolicitarOrcamentoComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly solicitacoesService = inject(SolicitacoesService);
   protected submitted = false;
-  protected categorias: Categoria[] = [
-    { _id: '', nome: 'Elétrica', descricao: 'Serviços elétricos' },
-    { _id: '', nome: 'Hidráulica', descricao: 'Encanamento e vazamentos' },
-    { _id: '', nome: 'Pintura', descricao: 'Pintura residencial e comercial' },
-    { _id: '', nome: 'Limpeza', descricao: 'Limpeza residencial e comercial' },
-    { _id: '', nome: 'Jardinagem', descricao: 'Manutenção de jardins' },
-    { _id: '', nome: 'TI & Tecnologia', descricao: 'Suporte técnico e redes' },
-  ];
-  protected prestadores: { id: string; nome: string }[] = [];
+
+  // O app é zoneless: tudo o que chega por subscribe e aparece na tela fica em signal.
+  protected readonly categorias = signal<Categoria[]>([]);
+  protected readonly erroCategorias = signal('');
   protected readonly loading = signal(false);
   protected readonly erro = signal('');
+
   protected readonly form = this.fb.group({
-    tipo: ['geral' as TipoSolicitacao],
-    id_categoria: ['', Validators.required],
+    // Só da tela: o pai agrupa; quem vai para a API é a subcategoria (id_categoria).
+    id_categoria_pai: ['', Validators.required],
+    id_categoria: [{ value: '', disabled: true }, Validators.required],
     descricao: ['', [Validators.required, Validators.minLength(10)]],
-    id_prestador_direto: [''],
   });
-  protected get tipoControl() { return this.form.controls.tipo; }
+  protected get paiControl() { return this.form.controls.id_categoria_pai; }
   protected get categoriaControl() { return this.form.controls.id_categoria; }
   protected get descricaoControl() { return this.form.controls.descricao; }
-  protected get prestadorControl() { return this.form.controls.id_prestador_direto; }
+
+  private readonly idPai = toSignal(this.paiControl.valueChanges, { initialValue: '' });
+  protected readonly subcategorias = computed(() =>
+    this.categorias().find(c => this.idDe(c) === this.idPai())?.subcategorias ?? []
+  );
+
+  protected idDe(categoria: Categoria): string {
+    return categoria.id ?? categoria._id;
+  }
+
   ngOnInit(): void {
     this.solicitacoesService.getCategorias().subscribe({
-      next: (cats) => {
-        if (cats?.length) {
-          this.categorias = cats.map(c => ({ _id: c.id || c._id, nome: c.nome, descricao: c.descricao }));
-        }
-      },
-      error: () => {},
+      next: (cats) => this.categorias.set(cats ?? []),
+      error: () => this.erroCategorias.set('Não foi possível carregar as categorias.'),
     });
-    this.categoriaControl.valueChanges.subscribe(idCategoria => {
-      if (idCategoria) {
-        this.solicitacoesService.buscarPrestadores(idCategoria).subscribe({
-          next: (prestadores) => this.prestadores = prestadores,
-          error: () => {},
-        });
-      } else {
-        this.prestadores = [];
-      }
+    this.paiControl.valueChanges.subscribe(idPai => {
+      // Trocar o pai invalida a subcategoria escolhida.
+      this.categoriaControl.setValue('');
+      if (idPai) this.categoriaControl.enable();
+      else this.categoriaControl.disable();
     });
-    this.tipoControl.valueChanges.subscribe(tipo => {
-      const prestadorCtrl = this.prestadorControl;
-      if (tipo === 'direto') {
-        prestadorCtrl.setValidators([Validators.required]);
-      } else {
-        prestadorCtrl.clearValidators();
-        prestadorCtrl.setValue('');
-      }
-      prestadorCtrl.updateValueAndValidity();
-    });
-  }
-  selecionarTipo(tipo: TipoSolicitacao): void {
-    this.tipoControl.setValue(tipo);
   }
   onSubmit(): void {
     this.submitted = true;
-    console.log('form válido?', this.form.valid, this.form.value);
     if (this.form.invalid) return;
-    const v = this.form.value;
-    const tipo = v.tipo as TipoSolicitacao;
+    const v = this.form.getRawValue();
     this.loading.set(true);
     this.erro.set('');
+    // Só pedido geral: o pedido direto vai nascer no perfil do prestador.
     this.solicitacoesService.criar({
       idCategoria: v.id_categoria!,
-      tipo,
+      tipo: 'geral',
       descricao: v.descricao!,
-      ...(tipo === 'direto' && v.id_prestador_direto
-        ? { idPrestadorDireto: v.id_prestador_direto }
-        : {}),
     }).subscribe({
       next: () => this.router.navigate(['/cliente/home']),
-      error: () => {
+      error: (e: HttpErrorResponse) => {
         this.loading.set(false);
-        this.erro.set('Erro ao enviar solicitação. Tente novamente.');
+        this.erro.set(e.error?.message || 'Erro ao enviar solicitação. Tente novamente.');
       },
     });
   }
