@@ -118,4 +118,34 @@ describe('HubPrestadorComponent', () => {
     expect(icones()).toContain('calendar-days');
     expect(temEmoji()).toBe(false);
   });
+
+  // Classes globais de src/styles/: as telas não redefinem botão, card e etiqueta no próprio SCSS.
+  it('usa as classes globais de página, botão, card e etiqueta (CA-15)', async () => {
+    // Um pedido orçado e um não orçado em cada seção: os dois ramos do botão aparecem nas duas.
+    await responder(
+      [
+        solicitacao('s-geral', 'Levantar um muro'),
+        solicitacao('s-geral-orcada', 'Rebocar a parede'),
+        solicitacao('s-direta', 'Trocar o piso da varanda', 'eu'),
+        solicitacao('s-direta-orcada', 'Pintar o portão', 'eu'),
+      ],
+      [orcamento('o1', 's-geral-orcada', 'pendente'), orcamento('o2', 's-direta-orcada', 'pendente')],
+    );
+
+    expect(tela.querySelector('h1')!.classList).toContain('pagina__titulo');
+    for (const card of [...cards('gerais-titulo'), ...cards('diretas-titulo')]) {
+      expect(card.classList).toContain('card');
+      expect(card.querySelector('button')!.className).toBe('btn btn--primario');
+      expect(card.querySelector('.etiqueta.etiqueta--sucesso')!.textContent!.trim()).toBe('aberta');
+    }
+    expect(secao('diretas-titulo').querySelector('.section-header .etiqueta--info')).not.toBeNull();
+  });
+
+  it('usa o botão global no erro de carregamento (CA-15)', async () => {
+    orcamentos();
+    disponiveis().flush(null, { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+
+    expect(tela.querySelector('.error-state button')!.className).toBe('btn btn--primario');
+  });
 });

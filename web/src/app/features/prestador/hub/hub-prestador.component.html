@@ -9,16 +9,16 @@
   @if (erro()) {
     <div class="error-state">
       <p>{{ erro() }}</p>
-      <button type="button" class="btn-primary" (click)="carregarDados()">Tentar novamente</button>
+      <button type="button" class="btn btn--primario" (click)="carregarDados()">Tentar novamente</button>
     </div>
   }
 
   @if (!loading() && !erro()) {
 
   <!-- ── Cabeçalho ── -->
-  <header class="page-header">
-    <h1 class="page-header__title">Pedidos</h1>
-    <p class="page-header__subtitle">Pedidos abertos nas categorias dos seus serviços.</p>
+  <header class="pagina__cabecalho">
+    <h1 class="pagina__titulo">Pedidos</h1>
+    <p class="pagina__subtitulo">Pedidos abertos nas categorias dos seus serviços.</p>
   </header>
 
   <!-- ══════════════════════════════════════════════════════
@@ -27,7 +27,7 @@
   <section class="hub-section" aria-labelledby="gerais-titulo">
     <div class="section-header">
       <div class="section-header__left">
-        <span class="section-badge section-badge--geral">Abertas</span>
+        <span class="etiqueta etiqueta--sucesso">Abertas</span>
         <h2 class="section-title" id="gerais-titulo">Pedidos gerais</h2>
       </div>
       <p class="section-subtitle">Serviços gerais que qualquer prestador pode orçar.</p>
@@ -35,10 +35,8 @@
 
     <div class="cards-grid">
       @for (sol of solicitacoesGerais(); track sol.id) {
-        <article class="sol-card" [class.sol-card--orcada]="jaOrcada(sol.id)" aria-label="Solicitação disponível">
-          <div class="sol-card__top">
-            <span class="sol-card__status sol-card__status--aberta">{{ sol.status }}</span>
-          </div>
+        <article class="card card--interativo sol-card" aria-label="Solicitação disponível">
+          <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
 
           <p class="sol-card__desc">{{ sol.descricao }}</p>
 
@@ -50,11 +48,11 @@
           </div>
 
           @if (jaOrcada(sol.id)) {
-            <button type="button" class="btn-primary" disabled>Orçamento enviado</button>
+            <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
           } @else {
             <button
               type="button"
-              class="btn-primary"
+              class="btn btn--primario"
               (click)="navegarParaGerarOrcamento(sol.id)"
             >
               Fazer orçamento
@@ -73,7 +71,7 @@
   <section class="hub-section" aria-labelledby="diretas-titulo">
     <div class="section-header">
       <div class="section-header__left">
-        <span class="section-badge section-badge--direto">Direto para você</span>
+        <span class="etiqueta etiqueta--info">Direto para você</span>
         <h2 class="section-title" id="diretas-titulo">Pedidos diretos</h2>
       </div>
       <p class="section-subtitle">Clientes que escolheram especificamente você para realizar o serviço.</p>
@@ -81,10 +79,8 @@
 
     <div class="cards-grid">
       @for (sol of solicitacoesDiretas(); track sol.id) {
-        <article class="sol-card sol-card--direto" [class.sol-card--orcada]="jaOrcada(sol.id)" aria-label="Solicitação direta">
-          <div class="sol-card__top">
-            <span class="sol-card__status sol-card__status--aberta">{{ sol.status }}</span>
-          </div>
+        <article class="card card--interativo sol-card sol-card--direto" aria-label="Solicitação direta">
+          <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
 
           <p class="sol-card__desc">{{ sol.descricao }}</p>
 
@@ -96,11 +92,11 @@
           </div>
 
           @if (jaOrcada(sol.id)) {
-            <button type="button" class="btn-primary" disabled>Orçamento enviado</button>
+            <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
           } @else {
             <button
               type="button"
-              class="btn-primary"
+              class="btn btn--primario"
               (click)="navegarParaGerarOrcamento(sol.id)"
             >
               Fazer orçamento

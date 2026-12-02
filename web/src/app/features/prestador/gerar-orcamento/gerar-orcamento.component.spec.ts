@@ -166,7 +166,7 @@ describe('GerarOrcamentoComponent', () => {
     }
     expect(tela.querySelector('.page-header__breadcrumb')).toBeNull();
 
-    tela.querySelector<HTMLButtonElement>('.btn-back')!.click();
+    tela.querySelector<HTMLButtonElement>('.btn--voltar')!.click();
     expect(router.navigate).toHaveBeenCalledWith(['/prestador/hub']);
   });
 
@@ -179,5 +179,17 @@ describe('GerarOrcamentoComponent', () => {
 
     expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'file-lines', 'calendar-days', 'clock']));
     expect(temEmoji()).toBe(false);
+  });
+
+  // Classes globais de src/styles/: as telas não redefinem botão, campo e card no próprio SCSS.
+  it('usa as classes globais de página, botão, campo e card (CA-15)', async () => {
+    await carregarSolicitacao();
+
+    expect(tela.querySelector('h1')!.classList).toContain('pagina__titulo');
+    expect(tela.querySelector('.btn.btn--voltar')).not.toBeNull();
+    expect(tela.querySelector('button[type="submit"]')!.className).toBe('btn btn--primario btn--bloco');
+    expect(tela.querySelectorAll('.card')).toHaveLength(2);
+    expect(tela.querySelectorAll('.campo')).toHaveLength(3);
+    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(4);
   });
 });

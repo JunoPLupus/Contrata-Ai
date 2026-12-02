@@ -1,0 +1,6 @@
+// Breakpoints: variáveis Sass, porque var(--…) não funciona dentro de @media.
+// Uso no SCSS de uma tela: @use 'breakpoints' as bp;  →  @media (max-width: bp.$celular) { … }
+
+// Em `em` (base 16px do navegador): a troca de layout acompanha a fonte que a pessoa escolheu.
+$celular: 47.9375em;  //  767px
+$tablet: 63.9375em;   // 1023px

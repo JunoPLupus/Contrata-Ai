@@ -1,0 +1,128 @@
+// Formulários.
+//
+// <form class="formulario">
+//   <div class="campo">
+//     <label class="campo__rotulo" for="x">Rótulo <span class="campo__dica">(opcional)</span></label>
+//     <div class="campo__caixa" [class.campo__caixa--erro]="…">
+//       <fa-icon class="campo__icone" … />          (ou <span class="campo__prefixo">R$</span>)
+//       <input class="campo__controle" id="x" />    (ou <select>, ou <textarea> com campo__caixa--texto-longo)
+//     </div>
+//     <p class="campo__erro" role="alert">…</p>      (ou <p class="campo__ajuda">…</p>)
+//   </div>
+// </form>
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.campo__rotulo {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.campo__obrigatorio {
+  color: var(--color-error);
+}
+
+.campo__dica {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.campo__caixa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  background: var(--color-input-bg);
+  border: var(--border-width-strong) solid transparent;
+  border-radius: var(--radius-input);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: var(--focus-ring);
+  }
+
+  &--erro {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px var(--color-error-soft);
+  }
+
+  &--texto-longo {
+    height: auto;
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+.campo__icone {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.campo__prefixo {
+  flex-shrink: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.campo__controle {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+
+  &::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.7;
+  }
+}
+
+select.campo__controle {
+  appearance: none;
+  cursor: pointer;
+  padding-right: var(--space-5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%236b7280'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right center;
+}
+
+textarea.campo__controle {
+  height: auto;
+  min-height: var(--textarea-min-height);
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.campo__erro {
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+  line-height: 1.4;
+}
+
+.campo__ajuda {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}

@@ -1,0 +1,132 @@
+# Front: estilos e componentes visuais
+
+Para quem: agente ou pessoa que cria ou mexe numa tela em `web/` (Angular).
+
+O objetivo é que toda tela pareça parte do mesmo sistema. Para isso, os valores visuais (cor, espaçamento,
+raio, fonte, sombra) moram num lugar só, e as peças que se repetem (botão, campo, card…) também. A tela só
+escreve o que é dela: a grade e a disposição dos blocos.
+
+Inspiração: o modo "Operate" do [impeccable](https://github.com/pbakaus/impeccable) (em app e formulário,
+legibilidade e consistência valem mais que expressão) e o "piso" do [hallmark](https://github.com/Nutlope/hallmark)
+(tokens, foco visível, movimento reduzido).
+
+## 1. Onde fica cada coisa
+
+| Arquivo (`web/src/styles/`) | Conteúdo |
+|---|---|
+| `_variaveis.scss` | variáveis CSS (`:root`): cores, raios, espaçamento, tipografia, sombras, foco |
+| `_breakpoints.scss` | breakpoints como variáveis **Sass** (`$celular`, `$tablet`) |
+| `_base.scss` | reset, elementos nativos e `prefers-reduced-motion` |
+| `_pagina.scss` | cabeçalho da página (`.pagina__…`) |
+| `_botoes.scss` | `.btn` e variantes |
+| `_formularios.scss` | `.formulario`, `.campo` e partes |
+| `_cards.scss` | `.card` e partes |
+| `_etiquetas.scss` | `.etiqueta` (status) |
+
+`web/src/styles.scss` **só importa** esses arquivos. Assunto novo (ex.: tabelas) vira um arquivo novo,
+importado ali.
+
+Abas, menu suspenso e estado vazio **não** são classes: são componentes standalone em `shared/components/`,
+porque têm comportamento (estado, eventos).
+
+## 2. Regras
+
+1. **Nenhuma cor, espaçamento, raio, tamanho de fonte ou sombra escrito à mão** no SCSS da tela: use
+   `var(--…)`. Faltou uma variável? Acrescente em `_variaveis.scss`, com nome no padrão dela, e use.
+   Unidades: **rem** no que cresce com o texto (espaçamento, fonte, raio, altura de controle), **em** nos
+   breakpoints e **px** só em borda e sombra, que ficam borradas se engrossarem. Assim, quem aumenta a fonte
+   do navegador vê tudo crescer junto.
+2. **Variável Sass só para breakpoint**, porque `var(--…)` não funciona dentro de `@media`:
+
+   ```scss
+   @use 'breakpoints' as bp;
+
+   @media (max-width: bp.$celular) { … }
+   ```
+
+   O `@use 'breakpoints'` funciona de qualquer pasta por causa do `includePaths` no `angular.json`. Mudou o
+   `angular.json`? Reinicie o `ng serve` (o container `contrataai-web-dev`).
+3. **Não redefina uma classe global no SCSS da tela.** Precisa de outro visual? Crie uma variante global
+   (`.btn--secundario`) e use-a. Ajuste de posição numa tela (margem, `flex`) pode ficar na tela, numa classe
+   da própria tela.
+4. **Larguras e grades são da tela** (`max-width`, `grid-template-columns`): não são espaçamento, podem ficar
+   com valor próprio. O recuo e a largura do conteúdo vão para o layout (task do layout único).
+5. **Classes em português, no BEM:** `bloco__elemento--variante` (`.campo__caixa--erro`). Variáveis no padrão
+   do `:root` (`--color-…`, `--space-…`, `--font-size-…`).
+6. **Ícones são do Font Awesome**, importados um a um no componente (`<fa-icon [icon]="icones.data" />`).
+   Herdam a cor e o tamanho do texto ao redor; só o ícone de campo (`.campo__icone`) tem cor própria.
+7. **Piso de acessibilidade:** todo controle tem rótulo (`<label for>` ou `aria-label`), o foco aparece
+   (`:focus-visible`, já nas classes globais), mensagens de erro levam `role="alert"`, e nada de card dentro
+   de card.
+
+## 3. Peças prontas
+
+### Cabeçalho da página
+
+```html
+<header class="pagina__cabecalho">
+  <button type="button" class="btn btn--voltar" (click)="voltar()"><fa-icon [icon]="icones.voltar" /> Voltar</button>
+  <span class="pagina__sobretitulo">NOVO PEDIDO</span>   <!-- opcional -->
+  <h1 class="pagina__titulo">Solicite um orçamento</h1>
+  <p class="pagina__subtitulo">Descreva o que você precisa.</p>
+</header>
+```
+
+### Botões
+
+| Classe | Uso |
+|---|---|
+| `.btn .btn--primario` | ação principal da tela ou do card; desabilitado fica cinza |
+| `.btn .btn--voltar` | "Voltar", sem fundo |
+| `.btn--bloco` | junto de outra variante: largura toda (botão de envio do formulário) |
+
+### Formulário
+
+```html
+<form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <div class="campo">
+    <label class="campo__rotulo" for="valor">
+      Valor <span class="campo__obrigatorio" aria-hidden="true">*</span>
+    </label>
+    <div class="campo__caixa" [class.campo__caixa--erro]="invalido">
+      <span class="campo__prefixo">R$</span>          <!-- ou <fa-icon class="campo__icone" … /> -->
+      <input class="campo__controle" id="valor" formControlName="valor" />
+    </div>
+    <p class="campo__erro" role="alert">Valor é obrigatório.</p>   <!-- ou <p class="campo__ajuda"> -->
+  </div>
+  <button type="submit" class="btn btn--primario btn--bloco">Enviar</button>
+</form>
+```
+
+- `<select>` e `<textarea>` usam o mesmo `.campo__controle`; a caixa de um `<textarea>` leva
+  `.campo__caixa--texto-longo`.
+- Texto ao lado do rótulo ("(opcional)", uma dica): `.campo__dica`.
+
+### Card e etiqueta
+
+```html
+<article class="card card--interativo">          <!-- --interativo: destaque no hover (card clicável ou com ação) -->
+  <h2 class="card__titulo">Pedido do cliente</h2>
+  <span class="etiqueta etiqueta--sucesso">aberta</span>
+  …
+</article>
+```
+
+Tons da etiqueta: `--sucesso` (aberto, ativo), `--info` (destaque, ex.: "Direto para você"), `--neutra`
+(encerrado, cancelado).
+
+## 4. Como conferir
+
+Depois de mexer numa tela, a busca abaixo (da raiz do projeto, trocando a pasta) deve sair vazia:
+
+```bash
+rtk grep -rnE "#[0-9a-fA-F]{3,6}\b|rgba?\(|(padding|margin|gap|radius|font-size|box-shadow|border)[^;]*[0-9](px|rem|em)" web/src/app/features/<area>/<tela> --include="*.scss"
+```
+
+Nos testes da tela (`HttpTestingController`, sem `detectChanges()` manual), um teste confere que a tela usa
+as classes globais (ex.: o botão de envio tem `btn btn--primario btn--bloco`), com o nome terminando no
+critério da spec. Modelo: `hub-prestador.component.spec.ts`, "usa as classes globais de página, botão, card e
+etiqueta".
+
+Por fim, abra a tela no navegador (`http://localhost:4200`, contas de demo) no tamanho de desktop e de
+celular.

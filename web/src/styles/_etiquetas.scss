@@ -1,0 +1,30 @@
+// Etiquetas de status: <span class="etiqueta etiqueta--sucesso">Aberta</span>.
+// Tons: --sucesso (aberto, ativo), --info (destaque neutro, ex.: "Direto para você"), --neutra (encerrado).
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+
+  &--sucesso {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+
+  &--info {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+  }
+
+  &--neutra {
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    border: var(--border-width) solid var(--color-border);
+  }
+}
