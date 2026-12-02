@@ -1,0 +1,135 @@
+# Design: Fluxo principal da demo
+
+- **Spec:** [spec.md](spec.md)
+- **Criado em:** 2026-12-01
+- **Atualizado em:** 2026-12-01 — criação
+
+## Referências técnicas
+
+- **ADRs aplicáveis:** `api/docs/adr/006-dtos-como-type.adoc`, `api/docs/adr/008-dtos-camadas-distintas.adoc`,
+  `api/docs/adr/011-padronizacao-rotas-http.adoc`, `api/docs/adr/013-agregado-orcamento-e-aceite.adoc`
+- **Guias do projeto:** `.agents/docs/guides/testing.md`; novo `.agents/docs/guides/front.md` (task 03)
+- **Contratos existentes:** Swagger de `GET /solicitacoes/{id}/orcamentos`, `GET /contratos`, `GET /contratos/{id}`
+  e `PATCH /orcamentos/{id}/aceitar`
+- **Externas:** `@fortawesome/angular-fontawesome` (versão compatível com Angular 21, conferida na task 02);
+  link de conversa do WhatsApp (`https://wa.me/<número>?text=<mensagem>`)
+
+## 1. Decisões técnicas
+
+### Fechadas
+
+- Estilos com **variáveis CSS** (`var(--…)`), seguindo o `:root` atual; variável Sass só para breakpoints de
+  `@media`; nenhuma cor, espaçamento ou raio escrito à mão nas telas — descartado: variáveis Sass em tudo (um
+  `@use` por arquivo e valor fixo no build) — conversa de 2026-12-01.
+- Estilos globais **em arquivos por assunto** (`_variaveis`, `_botoes`, `_formularios`, `_cards`, `_navbar`…),
+  e o `styles.scss` só importa — descartado: um arquivo global único — conversa de 2026-12-01.
+- Botão, campo e card são **classes globais** nos elementos nativos; abas, menu suspenso e estado vazio são
+  **componentes** standalone — descartado: tudo como componente (campo exigiria `ControlValueAccessor`) —
+  conversa de 2026-12-01.
+- Nomes na API buscados **um por item** (orçamento/contrato → prestador → usuário), no padrão do
+  `BuscarContratoPorIdUseCase` — descartado: busca em lote (métodos novos nos repositórios; vai para o
+  estacionamento, junto do nome próprio do prestador) — conversa de 2026-12-01.
+- O front acha o contrato (depois do aceite e em "Ver contrato") **procurando em `GET /contratos`** pelo
+  orçamento ou pela solicitação — descartado: o aceite devolver o contrato (mudança de contrato; estacionada) —
+  conversa de 2026-12-01.
+- O front **filtra os contratos pelo perfil ativo** — descartado: filtro `?papel=` na API (estacionado) —
+  conversa de 2026-12-01.
+- **Perfil ativo = área da rota** (`/cliente/…` ou `/prestador/…`): as telas de contrato são as mesmas nas duas
+  áreas e recebem o perfil pela rota — descartado: guardar o perfil no `localStorage` (estado a mais para
+  sincronizar) — proposta do design, 2026-12-01.
+- Campos novos nas respostas da API são **opcionais e só acrescentados**, montados no use-case como o
+  `whatsappPrestador` (tipo `Entidade & { … }`) — descartado: DTO de leitura novo por rota — padrão vigente.
+- "Mudar perfil" fica **escondido** quando o token não tem `idPrestador` (o menu suspenso mostra só "Sair") —
+  descartado: mostrar desabilitado com dica (opção que não leva a lugar nenhum) — conversa de 2026-12-01.
+
+### Em aberto
+
+nada
+
+### ADR novo?
+
+não
+
+## 2. Mudanças no modelo e na API (antes → depois)
+
+### Domínio (`api/src/domain/`)
+
+| Item | Antes | Depois |
+|---|---|---|
+| `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` | devolve cada orçamento com `nomePrestador?` |
+| `BuscarContratosDoUsuarioUseCase` | devolve `Contrato[]` | devolve cada contrato com `descricaoSolicitacao?`, `valorEstimado?`, `nomeCliente?`, `nomePrestador?` |
+| `BuscarContratoPorIdUseCase` | contrato + `whatsappPrestador?` | + os mesmos campos de resumo |
+
+### Infra (`api/src/infra/`)
+
+| Item | Antes | Depois |
+|---|---|---|
+| seed de demo | solicitação aberta + orçamento pendente | + solicitação `encerrada`, orçamento `aceito` e contrato `concluido` entre a cliente e o prestador de demo |
+
+### HTTP (`api/src/http/`)
+
+| Rota | Antes | Depois | Compatível? |
+|---|---|---|---|
+| `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` | + `nomePrestador` | sim (só acrescenta campo opcional) |
+| `GET /contratos` | `ContratoResposta[]` | + `descricaoSolicitacao`, `valorEstimado`, `nomeCliente`, `nomePrestador` | sim (só acrescenta campos opcionais) |
+| `GET /contratos/:id` | `ContratoResposta` | + os mesmos campos | sim (só acrescenta campos opcionais) |
+
+## 3. Impacto
+
+**Quem usa o que muda:**
+
+| Item alterado | Quem usa | O que acontece com quem usa |
+|---|---|---|
+| retorno dos três use-cases | controllers de orçamento e contrato, mappers de resposta | mappers passam a copiar os campos novos; testes dos mappers ganham os campos |
+| layouts `logado` e `prestador` | todas as rotas logadas do `web/` | trocados por um layout único (task 04) |
+| telas Finanças e Mensagens | rotas e menu do prestador | removidas (task 01) |
+| home da cliente (`pedidos.mock.ts`) | só a própria home | reescrita com dados reais (task 10) |
+
+### Impacto
+
+- **Contrato da API:** sim — três respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
+- **Banco:** não — só o seed de demo cria documentos novos; nenhum campo ou índice muda.
+- **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, 4 telas novas
+  e remoção de 2.
+- **Permissões e segurança:** não — as rotas mantêm as checagens atuais (dono da solicitação; parte do contrato).
+- **Testes existentes que mudam de propósito:** sim — specs das 3 telas consertadas (migração de estilo e
+  ícones, comportamento igual) e dos layouts removidos.
+- **Documentação:** sim — guia `.agents/docs/guides/front.md` (novo), Swagger e `Rotas.md`.
+
+## 4. Riscos
+
+| Risco | Como evitar |
+|---|---|
+| Migração de estilos quebrar as 3 telas prontas (CA-15) | specs atuais dessas telas rodam verdes antes e depois; conferência manual no navegador |
+| Prestador ou usuário apagado deixa o nome sem resolver | campos opcionais: o item vem sem o nome, a tela mostra o restante |
+| Prazo: 14 tasks em 9 dias | tasks de API (07–09) independentes do front, podem andar junto da base visual |
+
+## 5. Estratégia de testes
+
+- **Unitários (API):** os três use-cases (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
+  os mappers de resposta.
+- **Integração (API):** as três rotas devolvendo os campos novos; seed de demo criando o contrato concluído.
+- **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
+  `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
+- **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
+  'pendente'.`), mensagem mostrada como veio; demais critérios são 200.
+- **Mutação manual:** filtro das abas (status de cada aba), filtro de contratos por perfil, bloqueio do aceite
+  sem ciência, link do WhatsApp ausente sem número.
+- Valores esperados escritos à mão; nunca comparar a saída com o mesmo mapper que a gera.
+
+## 6. Tasks
+
+- 01 — Remover as telas Finanças e Mensagens — bloqueada por: nenhuma — cobre: nenhum
+- 02 — Font Awesome nas telas do fluxo — bloqueada por: 01 — cobre: CA-15
+- 03 — Estilos globais por assunto e guia de front — bloqueada por: 02 — cobre: CA-15
+- 04 — Layout único com menu superior e menu suspenso do avatar — bloqueada por: 03 — cobre: CA-13
+- 05 — Componente de estado vazio — bloqueada por: 03 — cobre: nenhum
+- 06 — Componente de abas — bloqueada por: 03 — cobre: nenhum
+- 07 — API: nome do prestador nos orçamentos do pedido — bloqueada por: nenhuma — cobre: CA-03
+- 08 — API: resumo nos contratos — bloqueada por: nenhuma — cobre: CA-11
+- 09 — Seed de demo com contrato concluído — bloqueada por: nenhuma — cobre: CA-14
+- 10 — Meus pedidos — bloqueada por: 04, 05, 06 — cobre: CA-01, CA-02, CA-16
+- 11 — Orçamentos do pedido — bloqueada por: 07, 10 — cobre: CA-03, CA-04
+- 12 — Aceite com aviso de pagamento — bloqueada por: 11 — cobre: CA-05, CA-07
+- 13 — Detalhe do contrato — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
+- 14 — Meus contratos — bloqueada por: 08, 13 — cobre: CA-11, CA-12
