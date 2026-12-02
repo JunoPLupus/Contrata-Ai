@@ -27,6 +27,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/cliente/solicitar-orcamento/solicitar-orcamento.component').then(m => m.SolicitarOrcamentoComponent),
       },
+      { path: '**', redirectTo: 'home' },
     ],
   },
   {
@@ -57,6 +58,8 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/prestador/servicos/servicos.component').then(m => m.ServicosComponent),
       },
+      { path: '**', redirectTo: 'hub' },
     ],
   },
+  { path: '**', redirectTo: 'login' },
 ];
