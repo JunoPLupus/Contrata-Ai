@@ -20,6 +20,7 @@ legibilidade e consistência valem mais que expressão) e o "piso" do [hallmark]
 | `_pagina.scss` | cabeçalho da página (`.pagina__…`) |
 | `_botoes.scss` | `.btn` e variantes |
 | `_formularios.scss` | `.formulario`, `.campo` e partes |
+| `_select.scss` | visual do campo de seleção (`ng-select`) dentro do `.campo__caixa` |
 | `_cards.scss` | `.card` e partes |
 | `_etiquetas.scss` | `.etiqueta` (status) |
 
@@ -55,6 +56,8 @@ porque têm comportamento (estado, eventos).
    do `:root` (`--color-…`, `--space-…`, `--font-size-…`).
 6. **Ícones são do Font Awesome**, importados um a um no componente (`<fa-icon [icon]="icones.data" />`).
    Herdam a cor e o tamanho do texto ao redor; só o ícone de campo (`.campo__icone`) tem cor própria.
+   Exceção: a seta do campo de seleção é o desenho do `faAngleDown` como máscara no `_select.scss`, porque o
+   `ng-select` não aceita template para ela.
 7. **Piso de acessibilidade:** todo controle tem rótulo (`<label for>` ou `aria-label`), o foco aparece
    (`:focus-visible`, já nas classes globais), mensagens de erro levam `role="alert"`, e nada de card dentro
    de card.
@@ -98,9 +101,32 @@ porque têm comportamento (estado, eventos).
 </form>
 ```
 
-- `<select>` e `<textarea>` usam o mesmo `.campo__controle`; a caixa de um `<textarea>` leva
-  `.campo__caixa--texto-longo`.
+- `<textarea>` usa o mesmo `.campo__controle`; a caixa dele leva `.campo__caixa--texto-longo`.
+- Para escolher de uma lista, use o campo de seleção abaixo, não o `<select>` nativo (a lista aberta dele é
+  do sistema e o CSS não alcança).
 - Texto ao lado do rótulo ("(opcional)", uma dica): `.campo__dica`.
+
+### Campo de seleção
+
+O `<ng-select>` da biblioteca `@ng-select/ng-select`, direto na tela (sem componente nosso em volta), dentro
+de um `.campo__caixa`. O visual vem do `_select.scss`; não importe o tema pronto da biblioteca.
+
+```html
+<div class="campo__caixa" [class.campo__caixa--erro]="invalido">
+  <fa-icon class="campo__icone" [icon]="icones.categoria" />   <!-- opcional -->
+  <ng-select labelForId="id_categoria" formControlName="id_categoria"
+             [items]="opcoes()" bindValue="id" bindLabel="nome"
+             [clearable]="false" placeholder="Selecione ou pesquise"
+             notFoundText="Nenhuma categoria encontrada" />
+</div>
+```
+
+- Sem pesquisa (poucas opções): `[searchable]="false"`. Com grupos: `groupBy` com o nome do grupo em cada
+  item (o título do grupo não é escolhível).
+- Pesquisa sem acento: `[searchFn]` com o `combinaComBusca` de `shared/utils/busca.ts`.
+- Valor inicial `null`, não `''`: com `''`, o campo procura um item de id vazio e mostra um rótulo em branco.
+- Sem `<label for>` (ex.: ao lado de outro campo): `ariaLabel="…"`.
+- Modelo: o campo de categoria de `solicitar-orcamento.component.html`.
 
 ### Card e etiqueta
 
