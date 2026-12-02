@@ -161,4 +161,16 @@ describe('SolicitarOrcamentoComponent', () => {
     expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'tag', 'tags', 'paper-plane']));
     expect(temEmoji()).toBe(false);
   });
+
+  // Classes globais de src/styles/: as telas não redefinem botão, campo e card no próprio SCSS.
+  it('usa as classes globais de página, botão, campo e card (CA-15)', async () => {
+    await responderCategorias();
+
+    expect(tela.querySelector('h1')!.classList).toContain('pagina__titulo');
+    expect(tela.querySelector('.btn.btn--voltar')).not.toBeNull();
+    expect(tela.querySelector('button[type="submit"]')!.className).toBe('btn btn--primario btn--bloco');
+    expect(tela.querySelector('.card form.formulario')).not.toBeNull();
+    expect(tela.querySelectorAll('.campo')).toHaveLength(3);
+    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(3);
+  });
 });

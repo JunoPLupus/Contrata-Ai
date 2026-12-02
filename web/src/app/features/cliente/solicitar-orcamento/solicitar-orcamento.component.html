@@ -1,33 +1,31 @@
 <div class="solicitar-page">
 
   <!-- Cabeçalho da página -->
-  <div class="page-header">
-    <button type="button" class="btn-back" (click)="voltar()" aria-label="Voltar">
+  <header class="pagina__cabecalho">
+    <button type="button" class="btn btn--voltar" (click)="voltar()" aria-label="Voltar">
       <fa-icon [icon]="icones.voltar" />
       Voltar
     </button>
-    <div class="page-header__text">
-      <span class="page-eyebrow">NOVO PEDIDO</span>
-      <h1 class="page-title">Solicite um orçamento</h1>
-      <p class="page-subtitle">Descreva o que você precisa e receba propostas de prestadores.</p>
-    </div>
-  </div>
+    <span class="pagina__sobretitulo">NOVO PEDIDO</span>
+    <h1 class="pagina__titulo">Solicite um orçamento</h1>
+    <p class="pagina__subtitulo">Descreva o que você precisa e receba propostas de prestadores.</p>
+  </header>
 
   <!-- Card do formulário -->
-  <div class="form-card">
+  <div class="card">
 
-    <p class="tipo-desc">Seu pedido será visível para todos os prestadores da subcategoria.</p>
+    <p class="solicitar-aviso">Seu pedido será visível para todos os prestadores da subcategoria.</p>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-fields">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="formulario">
 
       <!-- Categoria (pai) -->
-      <div class="field">
-        <label class="field__label" for="id_categoria_pai">Categoria</label>
-        <div class="field__wrapper"
-             [class.field__wrapper--error]="paiControl.invalid && (paiControl.dirty || submitted)">
-          <fa-icon class="field__icon" [icon]="icones.categoria" />
+      <div class="campo">
+        <label class="campo__rotulo" for="id_categoria_pai">Categoria</label>
+        <div class="campo__caixa"
+             [class.campo__caixa--erro]="paiControl.invalid && (paiControl.dirty || submitted)">
+          <fa-icon class="campo__icone" [icon]="icones.categoria" />
           <select
-            class="field__select"
+            class="campo__controle"
             id="id_categoria_pai"
             formControlName="id_categoria_pai">
             <option value="">Selecione uma categoria...</option>
@@ -37,20 +35,20 @@
           </select>
         </div>
         @if (erroCategorias()) {
-          <p class="field__error" role="alert">{{ erroCategorias() }}</p>
+          <p class="campo__erro" role="alert">{{ erroCategorias() }}</p>
         } @else if (paiControl.invalid && (paiControl.dirty || submitted)) {
-          <p class="field__error" role="alert">Selecione uma categoria.</p>
+          <p class="campo__erro" role="alert">Selecione uma categoria.</p>
         }
       </div>
 
       <!-- Subcategoria (vai para a API) -->
-      <div class="field">
-        <label class="field__label" for="id_categoria">Subcategoria</label>
-        <div class="field__wrapper"
-             [class.field__wrapper--error]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
-          <fa-icon class="field__icon" [icon]="icones.subcategoria" />
+      <div class="campo">
+        <label class="campo__rotulo" for="id_categoria">Subcategoria</label>
+        <div class="campo__caixa"
+             [class.campo__caixa--erro]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
+          <fa-icon class="campo__icone" [icon]="icones.subcategoria" />
           <select
-            class="field__select"
+            class="campo__controle"
             id="id_categoria"
             formControlName="id_categoria">
             <option value="">{{ paiControl.value ? 'Selecione uma subcategoria...' : 'Escolha a categoria primeiro' }}</option>
@@ -60,20 +58,20 @@
           </select>
         </div>
         @if (categoriaControl.invalid && (categoriaControl.dirty || submitted)) {
-          <p class="field__error" role="alert">Selecione uma subcategoria.</p>
+          <p class="campo__erro" role="alert">Selecione uma subcategoria.</p>
         }
       </div>
 
       <!-- Descrição -->
-      <div class="field">
-        <label class="field__label" for="descricao">
+      <div class="campo">
+        <label class="campo__rotulo" for="descricao">
           Descrição do serviço
-          <span class="field__label-hint">Seja específico para atrair melhores propostas</span>
+          <span class="campo__dica">Seja específico para atrair melhores propostas</span>
         </label>
-        <div class="field__wrapper field__wrapper--textarea"
-             [class.field__wrapper--error]="descricaoControl.invalid && (descricaoControl.dirty || submitted)">
+        <div class="campo__caixa campo__caixa--texto-longo"
+             [class.campo__caixa--erro]="descricaoControl.invalid && (descricaoControl.dirty || submitted)">
           <textarea
-            class="field__textarea"
+            class="campo__controle"
             id="descricao"
             formControlName="descricao"
             rows="5"
@@ -81,7 +79,7 @@
           ></textarea>
         </div>
         @if (descricaoControl.invalid && (descricaoControl.dirty || submitted)) {
-          <p class="field__error" role="alert">
+          <p class="campo__erro" role="alert">
             @if (descricaoControl.errors?.['required']) { Descrição é obrigatória. }
             @else if (descricaoControl.errors?.['minlength']) { Descreva com pelo menos 10 caracteres. }
           </p>
@@ -89,13 +87,13 @@
       </div>
 
       @if (erro()) {
-        <p class="field__error" role="alert">{{ erro() }}</p>
+        <p class="campo__erro" role="alert">{{ erro() }}</p>
       }
 
       <!-- Botão de envio -->
       <button
         type="submit"
-        class="btn-enviar"
+        class="btn btn--primario btn--bloco"
         [disabled]="form.invalid && submitted">
         Enviar Solicitação
         <fa-icon [icon]="icones.enviar" />

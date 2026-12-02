@@ -1,13 +1,13 @@
 <div class="orcamento-page">
 
   <!-- ── Cabeçalho da página ── -->
-  <header class="page-header">
-    <button type="button" class="btn-back" (click)="voltar()">
+  <header class="pagina__cabecalho">
+    <button type="button" class="btn btn--voltar" (click)="voltar()">
       <fa-icon [icon]="icones.voltar" />
       Voltar para Pedidos
     </button>
-    <h1 class="page-header__title">Fazer orçamento</h1>
-    <p class="page-header__subtitle">Proponha um valor e um prazo para o pedido.</p>
+    <h1 class="pagina__titulo">Fazer orçamento</h1>
+    <p class="pagina__subtitulo">Proponha um valor e um prazo para o pedido.</p>
   </header>
 
   <!-- ── Layout 2 colunas ── -->
@@ -18,12 +18,10 @@
     ════════════════════════════════════════════════════════════════ -->
     <section class="card solicitacao-card" aria-label="Solicitação do cliente">
 
-      <div class="card__header">
-        <h2 class="card__title">Pedido do cliente</h2>
-      </div>
+      <h2 class="card__titulo">Pedido do cliente</h2>
 
       @if (erroSolicitacao()) {
-        <p class="field__error" role="alert">{{ erroSolicitacao() }}</p>
+        <p class="campo__erro" role="alert">{{ erroSolicitacao() }}</p>
       } @else if (solicitacao(); as sol) {
         <div class="solicitacao__section">
           <p class="solicitacao__section-label">
@@ -47,21 +45,21 @@
     <!-- ═══════════════════════════════════════════════════════════════
          COLUNA DIREITA — Formulário do orçamento
     ════════════════════════════════════════════════════════════════ -->
-    <section class="card form-card" aria-label="Formulário de orçamento">
+    <section class="card" aria-label="Formulário de orçamento">
 
-      <form class="form-fields" [formGroup]="form" (ngSubmit)="onEnviar()" novalidate>
+      <form class="formulario" [formGroup]="form" (ngSubmit)="onEnviar()" novalidate>
 
         <!-- VALOR -->
-        <div class="field">
-          <label class="field__label" for="valorEstimado">
+        <div class="campo">
+          <label class="campo__rotulo" for="valorEstimado">
             Valor total estimado
-            <span class="field__required" aria-hidden="true">*</span>
+            <span class="campo__obrigatorio" aria-hidden="true">*</span>
           </label>
-          <div class="field__wrapper"
-               [class.field__wrapper--error]="valorControl.invalid && (valorControl.dirty || submitted)">
-            <span class="field__prefix">R$</span>
+          <div class="campo__caixa"
+               [class.campo__caixa--erro]="valorControl.invalid && (valorControl.dirty || submitted)">
+            <span class="campo__prefixo">R$</span>
             <input
-              class="field__input"
+              class="campo__controle"
               id="valorEstimado"
               type="number"
               min="1"
@@ -71,7 +69,7 @@
             />
           </div>
           @if (valorControl.invalid && (valorControl.dirty || submitted)) {
-            <p class="field__error" role="alert">
+            <p class="campo__erro" role="alert">
               @if (valorControl.errors?.['required']) { Valor é obrigatório. }
               @else { O valor mínimo é R$ 1,00. }
             </p>
@@ -79,17 +77,17 @@
         </div>
 
         <!-- PRAZO: número + unidade; a API guarda em horas -->
-        <div class="field">
-          <label class="field__label" for="prazo">
+        <div class="campo">
+          <label class="campo__rotulo" for="prazo">
             Prazo de execução
-            <span class="field__required" aria-hidden="true">*</span>
+            <span class="campo__obrigatorio" aria-hidden="true">*</span>
           </label>
           <div class="prazo-row">
-            <div class="field__wrapper prazo-row__numero"
-                 [class.field__wrapper--error]="prazoControl.invalid && (prazoControl.dirty || submitted)">
-              <fa-icon class="field__icon" [icon]="icones.prazo" />
+            <div class="campo__caixa prazo-row__numero"
+                 [class.campo__caixa--erro]="prazoControl.invalid && (prazoControl.dirty || submitted)">
+              <fa-icon class="campo__icone" [icon]="icones.prazo" />
               <input
-                class="field__input"
+                class="campo__controle"
                 id="prazo"
                 type="number"
                 min="1"
@@ -98,30 +96,30 @@
                 placeholder="Ex.: 3"
               />
             </div>
-            <div class="field__wrapper prazo-row__unidade">
-              <select class="field__input" id="unidadePrazo" formControlName="unidadePrazo" aria-label="Unidade do prazo">
+            <div class="campo__caixa prazo-row__unidade">
+              <select class="campo__controle" id="unidadePrazo" formControlName="unidadePrazo" aria-label="Unidade do prazo">
                 <option value="dias">dias</option>
                 <option value="horas">horas</option>
               </select>
             </div>
           </div>
           @if (prazoControl.invalid && (prazoControl.dirty || submitted)) {
-            <p class="field__error" role="alert">Informe um prazo inteiro, a partir de 1.</p>
+            <p class="campo__erro" role="alert">Informe um prazo inteiro, a partir de 1.</p>
           } @else if (prazoEmHoras(); as horas) {
-            <p class="field__hint-text" id="prazo-total">Total: {{ horas | prazoHoras }}</p>
+            <p class="campo__ajuda" id="prazo-total">Total: {{ horas | prazoHoras }}</p>
           }
         </div>
 
         <!-- OBSERVAÇÕES: vai como `descricao` do orçamento -->
-        <div class="field">
-          <label class="field__label" for="observacoes">
+        <div class="campo">
+          <label class="campo__rotulo" for="observacoes">
             Observações e Detalhes
-            <span class="field__hint">(opcional)</span>
+            <span class="campo__dica">(opcional)</span>
           </label>
-          <div class="field__wrapper field__wrapper--textarea"
-               [class.field__wrapper--error]="observacoesControl.invalid && (observacoesControl.dirty || submitted)">
+          <div class="campo__caixa campo__caixa--texto-longo"
+               [class.campo__caixa--erro]="observacoesControl.invalid && (observacoesControl.dirty || submitted)">
             <textarea
-              class="field__input field__textarea"
+              class="campo__controle"
               id="observacoes"
               rows="4"
               formControlName="observacoes"
@@ -129,19 +127,17 @@
             ></textarea>
           </div>
           @if (observacoesControl.invalid && (observacoesControl.dirty || submitted)) {
-            <p class="field__error" role="alert">Use de 5 a 500 caracteres, ou deixe em branco.</p>
+            <p class="campo__erro" role="alert">Use de 5 a 500 caracteres, ou deixe em branco.</p>
           }
         </div>
 
         @if (erro()) {
-          <p class="field__error" role="alert">{{ erro() }}</p>
+          <p class="campo__erro" role="alert">{{ erro() }}</p>
         }
 
-        <div class="form-actions">
-          <button type="submit" class="btn-primary" [disabled]="loading()">
-            Enviar orçamento
-          </button>
-        </div>
+        <button type="submit" class="btn btn--primario btn--bloco" [disabled]="loading()">
+          Enviar orçamento
+        </button>
 
       </form>
 
