@@ -48,10 +48,16 @@ describe('GerarOrcamentoComponent', () => {
     await fixture.whenStable();
   }
 
+  // Unidade do prazo (ng-select sem pesquisa): abre com mousedown e escolhe clicando no item.
+  const campoUnidade = () => tela.querySelector<HTMLElement>('.prazo-row__unidade ng-select')!;
+  const unidadeEscolhida = () => campoUnidade().querySelector('.ng-value-label')?.textContent!.trim() ?? '';
+
   async function escolherUnidade(unidade: 'horas' | 'dias') {
-    const el = tela.querySelector<HTMLSelectElement>('#unidadePrazo')!;
-    el.value = unidade;
-    el.dispatchEvent(new Event('change'));
+    campoUnidade().querySelector('.ng-select-container')!
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await fixture.whenStable();
+    Array.from(tela.querySelectorAll<HTMLElement>('.ng-dropdown-panel .ng-option'))
+      .find(el => el.textContent!.trim() === unidade)!.click();
     await fixture.whenStable();
   }
 
@@ -101,7 +107,7 @@ describe('GerarOrcamentoComponent', () => {
 
   it('deve converter o prazo em dias ou horas para horas (CA-03)', async () => {
     await carregarSolicitacao();
-    expect(tela.querySelector<HTMLSelectElement>('#unidadePrazo')!.value).toBe('dias');
+    expect(unidadeEscolhida()).toBe('dias');
     await digitar('valorEstimado', '200');
     await digitar('prazo', '3');
     expect(tela.querySelector('#prazo-total')!.textContent).toContain('3 dias');
@@ -190,6 +196,25 @@ describe('GerarOrcamentoComponent', () => {
     expect(tela.querySelector('button[type="submit"]')!.className).toBe('btn btn--primario btn--bloco');
     expect(tela.querySelectorAll('.card')).toHaveLength(2);
     expect(tela.querySelectorAll('.campo')).toHaveLength(3);
-    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(4);
+    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(3);
+    expect(tela.querySelectorAll('.campo__caixa ng-select')).toHaveLength(1);
+  });
+
+  it('deve escolher a unidade do prazo no campo de seleção e enviar em horas (CA-15)', async () => {
+    await carregarSolicitacao();
+    await digitar('valorEstimado', '200');
+    await digitar('prazo', '2');
+
+    // Sem pesquisa: o campo não tem onde digitar, só a lista.
+    expect(campoUnidade().querySelector<HTMLInputElement>('input')?.readOnly ?? true).toBe(true);
+    await escolherUnidade('horas');
+    expect(unidadeEscolhida()).toBe('horas');
+    await escolherUnidade('dias');
+    expect(unidadeEscolhida()).toBe('dias');
+    await enviar();
+
+    const req = post();
+    expect(req.request.body.prazoEstimadoHoras).toBe(48);
+    req.flush({ id: 'orc-1' });
   });
 });

@@ -2,24 +2,34 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { NgSelectComponent, NgLabelTemplateDirective, NgOptgroupTemplateDirective } from '@ng-select/ng-select';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowLeft, faPaperPlane, faTag, faTags } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faPaperPlane, faTag } from '@fortawesome/free-solid-svg-icons';
 import { Router } from '@angular/router';
 import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
 import { Categoria } from '../../../core/models/categoria.model';
+import { combinaComBusca } from '../../../shared/utils/busca';
+
+/** Item do campo de categoria: uma subcategoria, com o nome da categoria (pai) que a agrupa. */
+interface OpcaoCategoria {
+  id: string;
+  nome: string;
+  categoria: string;
+}
 
 @Component({
   selector: 'app-solicitar-orcamento',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FaIconComponent],
+  imports: [
+    CommonModule, ReactiveFormsModule, FaIconComponent,
+    NgSelectComponent, NgLabelTemplateDirective, NgOptgroupTemplateDirective,
+  ],
   templateUrl: './solicitar-orcamento.component.html',
   styleUrl: './solicitar-orcamento.component.scss',
 })
 export class SolicitarOrcamentoComponent implements OnInit {
   readonly icones = {
     categoria: faTag,
-    subcategoria: faTags,
     voltar: faArrowLeft,
     enviar: faPaperPlane,
   };
@@ -36,34 +46,29 @@ export class SolicitarOrcamentoComponent implements OnInit {
   protected readonly erro = signal('');
 
   protected readonly form = this.fb.group({
-    // Só da tela: o pai agrupa; quem vai para a API é a subcategoria (id_categoria).
-    id_categoria_pai: ['', Validators.required],
-    id_categoria: [{ value: '', disabled: true }, Validators.required],
+    // Só a subcategoria vai para a API (id_categoria); a categoria (pai) só agrupa a lista.
+    // null, não '': com '' o ng-select procura um item de id vazio e mostra um rótulo em branco.
+    id_categoria: [null as string | null, Validators.required],
     descricao: ['', [Validators.required, Validators.minLength(10)]],
   });
-  protected get paiControl() { return this.form.controls.id_categoria_pai; }
   protected get categoriaControl() { return this.form.controls.id_categoria; }
   protected get descricaoControl() { return this.form.controls.descricao; }
 
-  private readonly idPai = toSignal(this.paiControl.valueChanges, { initialValue: '' });
-  protected readonly subcategorias = computed(() =>
-    this.categorias().find(c => this.idDe(c) === this.idPai())?.subcategorias ?? []
+  // As categorias vêm com as subcategorias aninhadas; o campo quer uma lista só, agrupada pelo nome do pai.
+  protected readonly opcoes = computed<OpcaoCategoria[]>(() =>
+    this.categorias().flatMap(cat =>
+      (cat.subcategorias ?? []).map(sub => ({ id: sub.id, nome: sub.nome, categoria: cat.nome }))
+    )
   );
 
-  protected idDe(categoria: Categoria): string {
-    return categoria.id ?? categoria._id;
-  }
+  // A pesquisa acha pela subcategoria ou pela categoria, sem diferenciar acento nem maiúscula.
+  protected readonly buscar = (termo: string, opcao: OpcaoCategoria) =>
+    combinaComBusca(termo, opcao.nome, opcao.categoria);
 
   ngOnInit(): void {
     this.solicitacoesService.getCategorias().subscribe({
       next: (cats) => this.categorias.set(cats ?? []),
       error: () => this.erroCategorias.set('Não foi possível carregar as categorias.'),
-    });
-    this.paiControl.valueChanges.subscribe(idPai => {
-      // Trocar o pai invalida a subcategoria escolhida.
-      this.categoriaControl.setValue('');
-      if (idPai) this.categoriaControl.enable();
-      else this.categoriaControl.disable();
     });
   }
   onSubmit(): void {

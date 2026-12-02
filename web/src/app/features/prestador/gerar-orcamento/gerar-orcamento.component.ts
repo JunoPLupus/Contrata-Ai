@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { faArrowLeft, faCalendarDays, faClock, faFileLines } from '@fortawesome/free-solid-svg-icons';
 import { OrcamentosService } from '../../../core/services/orcamentos.service';
 import { Solicitacao } from '../../../core/models/solicitacao.model';
@@ -15,10 +16,12 @@ export type UnidadePrazo = 'horas' | 'dias';
 
 const HORAS_POR_UNIDADE: Record<UnidadePrazo, number> = { horas: 1, dias: 24 };
 
+const UNIDADES: UnidadePrazo[] = ['dias', 'horas'];
+
 @Component({
   selector: 'app-gerar-orcamento',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PrazoHorasPipe, FaIconComponent],
+  imports: [CommonModule, ReactiveFormsModule, PrazoHorasPipe, FaIconComponent, NgSelectComponent],
   templateUrl: './gerar-orcamento.component.html',
   styleUrl: './gerar-orcamento.component.scss',
 })
@@ -44,6 +47,7 @@ export class GerarOrcamentoComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly erro = signal('');
   protected submitted = false;
+  protected readonly unidades = UNIDADES;
 
   protected readonly form = this.fb.group({
     valorEstimado: [null as number | null, [Validators.required, Validators.min(1)]],
