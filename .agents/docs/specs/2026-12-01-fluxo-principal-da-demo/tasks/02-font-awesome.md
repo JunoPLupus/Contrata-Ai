@@ -1,8 +1,8 @@
 # Task: Font Awesome nas telas do fluxo
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-02
-- **Atualizado em:** 2026-12-02 — criação
+- **Atualizado em:** 2026-12-02 — concluída (aprovada pelo Juno)
 - **Tipo:** `refactor`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -113,14 +113,93 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-02 — iniciar: aprovada pelo Juno; branch `refactor/juno/fluxo-principal-da-demo-02` criada a partir da `main` no commit de base `7b994074`.
+- 2026-12-02 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-02 — antes: `ng test` 5 arquivos / 22 testes passando, 1 falha já existente (`app.spec.ts`, "should
+  render title"); `ng build` ok.
+- 2026-12-02 — instalados `@fortawesome/angular-fontawesome` 4.0.0, `fontawesome-svg-core` e
+  `free-solid-svg-icons` 7.3.1; 7 emojis e 4 SVGs trocados por `<fa-icon>` nas três telas.
+- 2026-12-02 — depois: `ng test` 5 arquivos / 25 testes passando, a mesma falha já existente; `ng build` ok.
+  Mutação: 3 mutantes (um emoji de volta em cada tela), 3 mortos.
+- 2026-12-02 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** Font Awesome instalado; solicitar orçamento, hub do prestador e fazer orçamento usam só
+  ícones dele (troca da tabela de Decisões), com um teste por tela.
+- **Arquivos alterados:** os previstos: `package.json`, `package-lock.json` e `.ts`, `.html` e `.spec.ts` das
+  três telas; nenhum `.scss` precisou mudar (`.field__icon` vale para o `<fa-icon>`); esta task.
+- **Decisões tomadas no caminho:** guard da área `/prestador` registrado no design para a task 04 (a cliente
+  de demo caía no 403 do hub pelo "Mudar para Prestador"); nada muda nesta task.
+- **Testes antes de começar:** `ng test` 5 arquivos / 22 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 5 arquivos / 25 testes passando (eram 22), a mesma falha já existente;
+  `ng build` ok. Mutação: 3 mutantes, 3 mortos.
+- **Evidência por critério:** CA-15 → "usa os ícones do Font Awesome, sem emoji (CA-15)" passando nas três
+  specs; os testes antigos das três telas passando sem mudança.
+- **Checagens não feitas:** as três telas no navegador (tamanho e alinhamento dos ícones), que ficam para a
+  revisão do Juno.
+- **Ficou para depois:** tamanho e cor dos ícones padronizados na `03-estilos-globais.md`.
 - **Commits entregues:**
+
+  ```text
+  chore(web): Adiciona o Font Awesome
+
+  - angular-fontawesome 4.0.0 (a 5.x exige Angular 22), svg-core e
+    free-solid-svg-icons 7.3.1.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/02-font-awesome.md
+  ```
+
+  Arquivos:
+  - `web/package.json`
+  - `web/package-lock.json`
+
+  ```text
+  refactor(web): Troca emojis e SVGs pelo Font Awesome nas telas do fluxo
+
+  - solicitar orçamento, hub do prestador e fazer orçamento usam só
+    ícones da biblioteca, importados um a um;
+  - um teste por tela confere os ícones e que não sobra emoji.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/02-font-awesome.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.html`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.ts`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.spec.ts`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.html`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.ts`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.spec.ts`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.html`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.ts`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.spec.ts`
+
+  ```text
+  docs(web): Fecha a task do Font Awesome nas telas do fluxo
+
+  - fechamento da task 02 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/02-font-awesome.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/02-font-awesome.md`
+
+  ```text
+  docs: Registra o guard da área do prestador no design da demo
+
+  - sem idPrestador no token, /prestador volta para /cliente/home;
+    achado na revisão da task 02 (a cliente caía no 403 do hub).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/02-font-awesome.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/design.md`
