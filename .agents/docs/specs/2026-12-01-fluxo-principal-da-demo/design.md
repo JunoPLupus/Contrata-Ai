@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — tasks 15 e 16 (limpeza do login e do cadastro) e notas da 04 e da 10
+- **Atualizado em:** 2026-12-02 — guard da área do prestador (task 04)
 
 ## Referências técnicas
 
@@ -41,6 +41,8 @@
   `whatsappPrestador` (tipo `Entidade & { … }`) — descartado: DTO de leitura novo por rota — padrão vigente.
 - "Mudar perfil" fica **escondido** quando o token não tem `idPrestador` (o menu suspenso mostra só "Sair") —
   descartado: mostrar desabilitado com dica (opção que não leva a lugar nenhum) — conversa de 2026-12-01.
+- A área `/prestador` ganha um guard: sem `idPrestador` no token, volta para `/cliente/home` — descartado:
+  só esconder o item (pela URL a cliente ainda caía no 403 do hub) — revisão da task 02, 2026-12-02.
 
 ### Em aberto
 
@@ -139,5 +141,6 @@ não
 Notas da lista:
 
 - **04:** o cabeçalho atual (`header-logado`) sai inteiro, com "Explorar", "Favoritos" e os botões de
-  notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente).
+  notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente);
+  guard da área `/prestador` (decisão fechada acima).
 - **10:** saem "Histórico", "Dica ServiFlow", "Conversas recentes", o id no card e o "6" no avatar do pedido.
