@@ -1,8 +1,8 @@
 # Task: Campo de seleção com pesquisa e grupos
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-02
-- **Atualizado em:** 2026-12-02 — criação
+- **Atualizado em:** 2026-12-02 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -154,14 +154,137 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-02 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-17` criada a partir da `main` no commit de base `5cd1457e`.
+- 2026-12-02 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-02 — antes: `ng test` 6 arquivos / 29 testes passando, 1 falha já existente (`app.spec.ts`, "should
+  render title"); `ng build` ok.
+- 2026-12-02 — `@ng-select/ng-select@21.8.2` instalado com `--save-exact` pelo Docker `node:22`. O pacote traz os
+  estilos estruturais no próprio componente (`ViewEncapsulation.None`); o tema pronto não foi importado.
+- 2026-12-02 — o dev server mostrou a tela em branco logo depois da instalação: o Vite reotimizou as
+  dependências e recarregou sozinho; depois disso abriu normal.
+- 2026-12-02 — navegador (conta de demo da cliente): três defeitos achados e corrigidos — a lista aberta
+  deslocada para a direita (faltava `left: 0` no painel), o marcador aparecendo junto do valor escolhido (a
+  classe `ng-has-value` fica no `.ng-select-container`) e um "›" solto no campo vazio (com valor inicial `''`,
+  o `ng-select` procura um item de id vazio; passou a `null`). Depois: pesquisa "tecno" e "eletri", escolha
+  pelo teclado (seta e Enter), "Tecnologia › Conserto de celular" no campo, aviso de nada encontrado; também no
+  celular (375px).
+- 2026-12-02 — mutação manual, 5 mutantes, 5 mortos: busca sem tirar acento; busca ignorando a categoria;
+  rótulo sem a categoria; grupo escolhível (`selectableGroup`); unidade do prazo sem `formControlName`.
+- 2026-12-02 — depois: `ng test` 7 arquivos / 36 testes passando, a mesma falha já existente; `ng build` ok;
+  busca da seção 4 do guia vazia nas duas telas; governança 0 erros, 1 aviso (o mesmo da base).
+- 2026-12-02 — revisão do Juno: o título do grupo podia ser escolhido ("Tecnologia ›") e o envio dava 500.
+  Causa: o dev server continuou servindo os mutantes ("grupo escolhível" e "busca ignora a categoria") depois
+  que o script de mutação restaurou os arquivos (perdeu a última recompilação). Com `touch` nos arquivos, o
+  grupo voltou a ser desabilitado e o Enter escolhe a primeira subcategoria (conferido no navegador). Lição:
+  depois de mutação manual com o dev server ligado, forçar a recompilação e reabrir a tela.
+- 2026-12-02 — revisão do Juno: a seta ainda era o triângulo padrão. Virou o desenho do `faAngleDown` do Font
+  Awesome como máscara no `_select.scss`, girado para cima com a lista aberta (Juno, Q1 B). Conferido no
+  navegador, fechado e aberto.
+- 2026-12-02 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** `@ng-select/ng-select` 21.8.2 com o visual da base num `_select.scss` (lista aberta com
+  raio, sombra e itens com espaço, ocupando a largura do campo); busca sem acento em `shared/utils/busca.ts`;
+  no pedido geral, categoria e subcategoria num campo só, pesquisável e agrupado, com "Categoria ›
+  Subcategoria" no campo fechado; a unidade do prazo de fazer orçamento no mesmo campo, sem pesquisa; guia de
+  front com o campo de seleção.
+- **Arquivos alterados:** os previstos, mais `web/src/styles/_variaveis.scss` (três variáveis novas, ver
+  decisões). O `.scss` de solicitar orçamento não precisou mudar; o arquivo da busca ficou
+  `shared/utils/busca.ts` (e `.spec.ts`).
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - variáveis novas em `_variaveis.scss`: `--color-hover-neutro` (item em foco na lista), `--shadow-lista` e
+    `--lista-altura-max` (regra 1 do guia: faltou variável, acrescenta);
+  - a lista aberta se posiciona pela caixa inteira (`position: static` no `ng-select`, `relative` na caixa
+    com `:has`), para ocupar a largura do campo, ícone incluído;
+  - seta do campo com o desenho do `faAngleDown` do Font Awesome como máscara no `_select.scss`, girada com a
+    lista aberta — descartado: `<fa-icon>` sobreposto em cada tela (o `ng-select` não aceita template para a
+    seta; duas linhas repetidas por campo) — Juno, na revisão; exceção à regra 6 registrada no guia;
+  - valor inicial `null` no campo de categoria (com `''` aparecia um rótulo em branco), registrado no guia;
+  - teste novo "deve barrar o envio sem categoria", no lugar da parte do antigo "(CA-01)" que conferia a
+    mensagem de campo obrigatório; o resto do antigo (trocar o pai limpa a subcategoria) deixou de existir
+    com o campo único.
+- **Testes antes de começar:** `ng test` 6 arquivos / 29 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 7 arquivos / 36 testes passando (eram 29: saiu 1, entraram 8), a mesma falha já
+  existente; `ng build` ok; busca do guia vazia nas duas telas. Mutação: 5 mutantes, 5 mortos.
+- **Evidência por critério:** CA-17 → "deve agrupar por categoria e pesquisar sem acento pela subcategoria ou
+  pela categoria (CA-17)", "deve mostrar Categoria › Subcategoria e enviar a subcategoria escolhida (CA-17)" e
+  "deve avisar quando a pesquisa não encontra categoria (CA-17)" passando, mais os dois de `busca.spec.ts`;
+  CA-15 → "deve escolher a unidade do prazo no campo de seleção e enviar em horas (CA-15)" e "usa as classes
+  globais de página, botão, campo e card (CA-15)" passando nas duas telas, e os testes antigos das duas telas
+  passando.
+- **Checagens não feitas:** fazer orçamento no navegador: a conta logada no painel é a da cliente de demo, e
+  a área do prestador redireciona; fica para a revisão do Juno (entrar como prestador de demo e abrir um
+  pedido). Envio real do pedido no navegador (os testes cobrem).
+- **Ficou para depois:** os selects fora do fluxo (Meus serviços, cadastro) continuam nativos; quando forem
+  migrados, avaliar o componente nosso em volta do `ng-select` (decisão desta task).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona o campo de seleção da base visual
+
+  - ng-select 21.8.2, com o visual da base no _select.scss e sem
+    o tema pronto da biblioteca; seta com o angle-down do Font
+    Awesome;
+  - variáveis da lista aberta (sombra, altura, item em foco);
+  - busca sem acento e sem maiúscula em shared/utils.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/17-campo-de-selecao.md
+  ```
+
+  Arquivos:
+  - `web/package.json`
+  - `web/package-lock.json`
+  - `web/src/styles.scss`
+  - `web/src/styles/_select.scss`
+  - `web/src/styles/_variaveis.scss`
+  - `web/src/app/shared/utils/busca.ts`
+  - `web/src/app/shared/utils/busca.spec.ts`
+
+  ```text
+  feat(web): Usa o campo de seleção no pedido e no orçamento
+
+  - pedido geral com categoria e subcategoria num campo só,
+    pesquisável e agrupado, mostrando Categoria › Subcategoria;
+  - unidade do prazo no mesmo campo, sem pesquisa.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/17-campo-de-selecao.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.ts`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.html`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.spec.ts`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.ts`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.html`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.spec.ts`
+
+  ```text
+  docs(web): Adiciona o campo de seleção ao guia de front
+
+  - como usar o ng-select dentro do .campo__caixa, com e sem
+    pesquisa, e o valor inicial null;
+  - seta do campo como exceção à regra dos ícones.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/17-campo-de-selecao.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(web): Fecha a task do campo de seleção
+
+  - fechamento da task 17 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/17-campo-de-selecao.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/17-campo-de-selecao.md`

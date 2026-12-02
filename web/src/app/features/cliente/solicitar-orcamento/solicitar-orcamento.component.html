@@ -18,47 +18,31 @@
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="formulario">
 
-      <!-- Categoria (pai) -->
+      <!-- Categoria: um campo só, pesquisável; as categorias agrupam, só a subcategoria é escolhível -->
       <div class="campo">
-        <label class="campo__rotulo" for="id_categoria_pai">Categoria</label>
+        <label class="campo__rotulo" for="id_categoria">Categoria</label>
         <div class="campo__caixa"
-             [class.campo__caixa--erro]="paiControl.invalid && (paiControl.dirty || submitted)">
+             [class.campo__caixa--erro]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
           <fa-icon class="campo__icone" [icon]="icones.categoria" />
-          <select
-            class="campo__controle"
-            id="id_categoria_pai"
-            formControlName="id_categoria_pai">
-            <option value="">Selecione uma categoria...</option>
-            @for (cat of categorias(); track idDe(cat)) {
-              <option [value]="idDe(cat)">{{ cat.nome }}</option>
-            }
-          </select>
+          <ng-select
+            labelForId="id_categoria"
+            formControlName="id_categoria"
+            [items]="opcoes()"
+            bindValue="id"
+            bindLabel="nome"
+            groupBy="categoria"
+            [searchFn]="buscar"
+            [clearable]="false"
+            placeholder="Selecione ou pesquise"
+            notFoundText="Nenhuma categoria encontrada">
+            <ng-template ng-optgroup-tmp let-item="item">{{ item.categoria }}</ng-template>
+            <ng-template ng-label-tmp let-item="item">{{ item.categoria }} › {{ item.nome }}</ng-template>
+          </ng-select>
         </div>
         @if (erroCategorias()) {
           <p class="campo__erro" role="alert">{{ erroCategorias() }}</p>
-        } @else if (paiControl.invalid && (paiControl.dirty || submitted)) {
+        } @else if (categoriaControl.invalid && (categoriaControl.dirty || submitted)) {
           <p class="campo__erro" role="alert">Selecione uma categoria.</p>
-        }
-      </div>
-
-      <!-- Subcategoria (vai para a API) -->
-      <div class="campo">
-        <label class="campo__rotulo" for="id_categoria">Subcategoria</label>
-        <div class="campo__caixa"
-             [class.campo__caixa--erro]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
-          <fa-icon class="campo__icone" [icon]="icones.subcategoria" />
-          <select
-            class="campo__controle"
-            id="id_categoria"
-            formControlName="id_categoria">
-            <option value="">{{ paiControl.value ? 'Selecione uma subcategoria...' : 'Escolha a categoria primeiro' }}</option>
-            @for (sub of subcategorias(); track sub.id) {
-              <option [value]="sub.id">{{ sub.nome }}</option>
-            }
-          </select>
-        </div>
-        @if (categoriaControl.invalid && (categoriaControl.dirty || submitted)) {
-          <p class="campo__erro" role="alert">Selecione uma subcategoria.</p>
         }
       </div>
 

@@ -40,13 +40,34 @@ describe('SolicitarOrcamentoComponent', () => {
 
   afterEach(() => http.verify());
 
-  const select = (id: string) => tela.querySelector<HTMLSelectElement>(`#${id}`)!;
-  const opcoes = (id: string) => Array.from(select(id).options).slice(1).map(o => o.textContent!.trim());
+  // Campo de categoria (ng-select): abre com mousedown, pesquisa pelo <input> dele e escolhe clicando no item.
+  const campoCategoria = () => tela.querySelector<HTMLElement>('ng-select')!;
+  const textoDoCampo = () => campoCategoria().querySelector('.ng-value')?.textContent!.trim() ?? '';
 
-  async function escolher(id: string, valor: string) {
-    const el = select(id);
-    el.value = valor;
-    el.dispatchEvent(new Event('change'));
+  // Títulos de grupo aparecem com "# " na frente, para o teste ver o agrupamento. O aviso de nada
+  // encontrado também é um .ng-option (desabilitado) e fica de fora.
+  const itensDaLista = () =>
+    Array.from(tela.querySelectorAll('.ng-dropdown-panel .ng-optgroup, .ng-dropdown-panel .ng-option:not(.ng-option-disabled)'))
+      .map(el => (el.classList.contains('ng-optgroup') ? '# ' : '') + el.textContent!.trim());
+
+  async function abrirCategorias() {
+    campoCategoria().querySelector('.ng-select-container')!
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await fixture.whenStable();
+  }
+
+  async function pesquisar(termo: string) {
+    const input = campoCategoria().querySelector('input')!;
+    input.value = termo;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function escolherCategoria(nome: string) {
+    await abrirCategorias();
+    const item = Array.from(tela.querySelectorAll<HTMLElement>('.ng-dropdown-panel .ng-option'))
+      .find(el => el.textContent!.trim() === nome)!;
+    item.click();
     await fixture.whenStable();
   }
 
@@ -64,8 +85,7 @@ describe('SolicitarOrcamentoComponent', () => {
 
   async function preencherValido() {
     await responderCategorias();
-    await escolher('id_categoria_pai', 'pai-reformas');
-    await escolher('id_categoria', 'sub-pedreiro');
+    await escolherCategoria('Pedreiro');
     await digitar('descricao', 'Preciso levantar um muro de 6 metros.');
   }
 
@@ -74,26 +94,56 @@ describe('SolicitarOrcamentoComponent', () => {
     await fixture.whenStable();
   }
 
-  it('deve mostrar os pais da API e as subcategorias do pai escolhido (CA-01)', async () => {
+  it('deve agrupar por categoria e pesquisar sem acento pela subcategoria ou pela categoria (CA-17)', async () => {
     await responderCategorias();
-    expect(opcoes('id_categoria_pai')).toEqual(['Reformas e construção', 'Pets']);
-    expect(select('id_categoria').disabled).toBe(true);
-    expect(opcoes('id_categoria')).toEqual([]);
+    await abrirCategorias();
+    expect(itensDaLista()).toEqual([
+      '# Reformas e construção', 'Pedreiro', 'Pintura',
+      '# Pets', 'Banho e tosa',
+    ]);
 
-    await escolher('id_categoria_pai', 'pai-reformas');
-    expect(select('id_categoria').disabled).toBe(false);
-    expect(opcoes('id_categoria')).toEqual(['Pedreiro', 'Pintura']);
+    await pesquisar('PINTURA');
+    expect(itensDaLista()).toEqual(['# Reformas e construção', 'Pintura']);
 
-    await escolher('id_categoria', 'sub-pintura');
-    await escolher('id_categoria_pai', 'pai-pets');
-    expect(opcoes('id_categoria')).toEqual(['Banho e tosa']);
-    expect(select('id_categoria').value).toBe('');
+    await pesquisar('construcao');   // nome da categoria, sem acento: mostra o grupo inteiro
+    expect(itensDaLista()).toEqual(['# Reformas e construção', 'Pedreiro', 'Pintura']);
+  });
 
-    // O valor velho não pode sobrar no formulário: sem subcategoria nova, o envio é barrado.
+  it('deve mostrar Categoria › Subcategoria e enviar a subcategoria escolhida (CA-17)', async () => {
+    await responderCategorias();
+    await escolherCategoria('Banho e tosa');
+    expect(textoDoCampo()).toBe('Pets › Banho e tosa');
+
+    // O título do grupo não é escolhível: clicar nele não muda a escolha.
+    await abrirCategorias();
+    tela.querySelector<HTMLElement>('.ng-dropdown-panel .ng-optgroup')!.click();
+    await fixture.whenStable();
+    expect(textoDoCampo()).toBe('Pets › Banho e tosa');
+
+    await digitar('descricao', 'Dar banho no cachorro grande.');
+    await enviar();
+    const req = http.expectOne(r => r.method === 'POST' && r.url.endsWith('/solicitacoes'));
+    expect(req.request.body).toEqual(expect.objectContaining({ idCategoria: 'sub-banho' }));
+    req.flush({ id: 'nova' });
+    await fixture.whenStable();
+  });
+
+  it('deve avisar quando a pesquisa não encontra categoria (CA-17)', async () => {
+    await responderCategorias();
+    await abrirCategorias();
+    await pesquisar('encanador');
+
+    expect(itensDaLista()).toEqual([]);
+    expect(tela.querySelector('.ng-dropdown-panel')!.textContent).toContain('Nenhuma categoria encontrada');
+  });
+
+  it('deve barrar o envio sem categoria', async () => {
+    await responderCategorias();
     await digitar('descricao', 'Preciso levantar um muro de 6 metros.');
     await enviar();
+
     http.expectNone(r => r.method === 'POST');
-    expect(tela.textContent).toContain('Selecione uma subcategoria.');
+    expect(tela.textContent).toContain('Selecione uma categoria.');
   });
 
   it('deve enviar o id da subcategoria e voltar para a home (CA-02)', async () => {
@@ -115,7 +165,8 @@ describe('SolicitarOrcamentoComponent', () => {
     await fixture.whenStable();
 
     expect(tela.textContent).toContain('Não foi possível carregar as categorias.');
-    expect(opcoes('id_categoria_pai')).toEqual([]);
+    await abrirCategorias();
+    expect(itensDaLista()).toEqual([]);
   });
 
   it('deve criar só pedido geral, sem escolha de prestador (CA-04)', async () => {
@@ -123,8 +174,7 @@ describe('SolicitarOrcamentoComponent', () => {
     expect(tela.querySelector('.tipo-toggle')).toBeNull();
     expect(tela.querySelector('#id_prestador_direto')).toBeNull();
 
-    await escolher('id_categoria_pai', 'pai-reformas');
-    await escolher('id_categoria', 'sub-pedreiro');
+    await escolherCategoria('Pedreiro');
     await digitar('descricao', 'Preciso levantar um muro de 6 metros.');
     await enviar();
 
@@ -158,7 +208,7 @@ describe('SolicitarOrcamentoComponent', () => {
   it('usa os ícones do Font Awesome, sem emoji (CA-15)', async () => {
     await responderCategorias();
 
-    expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'tag', 'tags', 'paper-plane']));
+    expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'tag', 'paper-plane']));
     expect(temEmoji()).toBe(false);
   });
 
@@ -170,7 +220,8 @@ describe('SolicitarOrcamentoComponent', () => {
     expect(tela.querySelector('.btn.btn--voltar')).not.toBeNull();
     expect(tela.querySelector('button[type="submit"]')!.className).toBe('btn btn--primario btn--bloco');
     expect(tela.querySelector('.card form.formulario')).not.toBeNull();
-    expect(tela.querySelectorAll('.campo')).toHaveLength(3);
-    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(3);
+    expect(tela.querySelectorAll('.campo')).toHaveLength(2);
+    expect(tela.querySelectorAll('.campo__caixa ng-select')).toHaveLength(1);
+    expect(tela.querySelectorAll('.campo__caixa .campo__controle')).toHaveLength(1);
   });
 });

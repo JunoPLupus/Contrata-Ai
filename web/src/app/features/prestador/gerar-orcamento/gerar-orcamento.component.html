@@ -97,10 +97,13 @@
               />
             </div>
             <div class="campo__caixa prazo-row__unidade">
-              <select class="campo__controle" id="unidadePrazo" formControlName="unidadePrazo" aria-label="Unidade do prazo">
-                <option value="dias">dias</option>
-                <option value="horas">horas</option>
-              </select>
+              <ng-select
+                labelForId="unidadePrazo"
+                formControlName="unidadePrazo"
+                [items]="unidades"
+                [searchable]="false"
+                [clearable]="false"
+                ariaLabel="Unidade do prazo" />
             </div>
           </div>
           @if (prazoControl.invalid && (prazoControl.dirty || submitted)) {
