@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
@@ -11,11 +13,15 @@ import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'app-hub-prestador',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FaIconComponent],
   templateUrl: './hub-prestador.component.html',
   styleUrl: './hub-prestador.component.scss',
 })
 export class HubPrestadorComponent implements OnInit {
+  readonly icones = {
+    data: faCalendarDays,
+  };
+
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;

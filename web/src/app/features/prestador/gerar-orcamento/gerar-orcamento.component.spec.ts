@@ -169,4 +169,15 @@ describe('GerarOrcamentoComponent', () => {
     tela.querySelector<HTMLButtonElement>('.btn-back')!.click();
     expect(router.navigate).toHaveBeenCalledWith(['/prestador/hub']);
   });
+
+  // Ícones do Font Awesome viram <svg data-icon="nome">; emoji não pode sobrar na tela.
+  const icones = () => Array.from(tela.querySelectorAll('fa-icon svg')).map(s => s.getAttribute('data-icon'));
+  const temEmoji = () => /\p{Extended_Pictographic}/u.test(tela.textContent ?? '');
+
+  it('usa os ícones do Font Awesome, sem emoji (CA-15)', async () => {
+    await carregarSolicitacao();
+
+    expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'file-lines', 'calendar-days', 'clock']));
+    expect(temEmoji()).toBe(false);
+  });
 });

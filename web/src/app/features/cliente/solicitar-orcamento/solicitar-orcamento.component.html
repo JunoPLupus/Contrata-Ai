@@ -3,10 +3,7 @@
   <!-- Cabeçalho da página -->
   <div class="page-header">
     <button type="button" class="btn-back" (click)="voltar()" aria-label="Voltar">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-           width="18" height="18" fill="currentColor" aria-hidden="true">
-        <path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/>
-      </svg>
+      <fa-icon [icon]="icones.voltar" />
       Voltar
     </button>
     <div class="page-header__text">
@@ -28,7 +25,7 @@
         <label class="field__label" for="id_categoria_pai">Categoria</label>
         <div class="field__wrapper"
              [class.field__wrapper--error]="paiControl.invalid && (paiControl.dirty || submitted)">
-          <span class="field__icon">🏷️</span>
+          <fa-icon class="field__icon" [icon]="icones.categoria" />
           <select
             class="field__select"
             id="id_categoria_pai"
@@ -51,7 +48,7 @@
         <label class="field__label" for="id_categoria">Subcategoria</label>
         <div class="field__wrapper"
              [class.field__wrapper--error]="categoriaControl.invalid && (categoriaControl.dirty || submitted)">
-          <span class="field__icon">🔖</span>
+          <fa-icon class="field__icon" [icon]="icones.subcategoria" />
           <select
             class="field__select"
             id="id_categoria"
@@ -101,10 +98,7 @@
         class="btn-enviar"
         [disabled]="form.invalid && submitted">
         Enviar Solicitação
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-             width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
-        </svg>
+        <fa-icon [icon]="icones.enviar" />
       </button>
 
     </form>

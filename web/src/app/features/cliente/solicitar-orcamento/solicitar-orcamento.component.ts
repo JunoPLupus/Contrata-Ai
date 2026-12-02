@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faPaperPlane, faTag, faTags } from '@fortawesome/free-solid-svg-icons';
 import { Router } from '@angular/router';
 import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
 import { Categoria } from '../../../core/models/categoria.model';
@@ -10,11 +12,18 @@ import { Categoria } from '../../../core/models/categoria.model';
 @Component({
   selector: 'app-solicitar-orcamento',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FaIconComponent],
   templateUrl: './solicitar-orcamento.component.html',
   styleUrl: './solicitar-orcamento.component.scss',
 })
 export class SolicitarOrcamentoComponent implements OnInit {
+  readonly icones = {
+    categoria: faTag,
+    subcategoria: faTags,
+    voltar: faArrowLeft,
+    enviar: faPaperPlane,
+  };
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly solicitacoesService = inject(SolicitacoesService);
