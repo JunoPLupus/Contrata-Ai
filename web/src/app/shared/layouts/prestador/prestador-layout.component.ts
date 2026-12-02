@@ -21,8 +21,6 @@ export class PrestadorLayoutComponent {
   readonly menuItems = [
     { label: 'Pedidos',        icon: '📋', rota: '/prestador/hub' },
     { label: 'Cadastrar Serviço',  icon: '🛠️', rota: '/prestador/servicos' },
-    { label: 'Mensagens',      icon: '💬', rota: '/prestador/mensagens' },
-    { label: 'Finanças',       icon: '💰', rota: '/prestador/financas' },
     { label: 'Configurações',  icon: '⚙️',  rota: '/prestador/configuracoes' },
   ];
 
