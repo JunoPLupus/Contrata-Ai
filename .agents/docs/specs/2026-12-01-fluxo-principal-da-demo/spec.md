@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — limpeza do que foi inventado no login e no cadastro
+- **Atualizado em:** 2026-12-02 — campo de seleção próprio, com categoria pesquisável e agrupada no pedido geral
 - **Aprovada em:** 2026-12-01, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -61,6 +61,10 @@ Ao final, isto é verdade:
   vazio), biblioteca de ícones única, layout único com menu superior, migração das três telas já consertadas
   (pedido geral, hub do prestador, fazer orçamento) e remoção dos estilos que ficarem sem uso nelas; um guia
   curto de front registrando esse padrão.
+- Campo de seleção próprio da base visual, com a lista aberta no visual do sistema (não a do navegador). No
+  pedido geral, categoria e subcategoria viram um campo só, pesquisável, com as categorias como títulos de
+  grupo e só as subcategorias escolhíveis; a unidade do prazo de fazer orçamento usa o mesmo campo, sem
+  pesquisa.
 - Menu da cliente: "Meus pedidos" e "Meus contratos". Menu do prestador: "Pedidos" e "Meus contratos". Nos
   dois, "Mudar perfil" e "Sair" ficam num menu suspenso que abre ao clicar no avatar (círculo com a inicial
   do nome).
@@ -88,7 +92,9 @@ Ao final, isto é verdade:
 - Consertar as telas Perfil e Meus serviços do prestador.
 - Defeitos de comportamento do cadastro (WhatsApp descartado; cadastro sempre como cliente e prestador): a
   limpeza do cadastro só remove o que foi inventado.
-- Redesenho visual (o desenho no Figma fica para o próximo semestre).
+- Redesenho completo a partir de um desenho no Figma (próximo semestre). Esta spec faz só um redesenho básico,
+  dentro da base visual: padronizar o visual das telas do fluxo e ajustes pontuais (campo de seleção,
+  espaçamento, altura do botão).
 - Skill de front (só o guia curto entra).
 - Liberar o WhatsApp da cliente para o prestador.
 
@@ -130,6 +136,15 @@ Ao final, isto é verdade:
 - O menu mostra só o fluxo; "Novo pedido" fica fora do menu, como atalho na tela "Meus pedidos"; Finanças e
   Mensagens são removidas; Perfil e Meus serviços saem do menu — descartados: manter as telas inventadas sem
   link, e manter todas no menu — conversa de 2026-12-01.
+- O pedido geral escolhe a subcategoria num campo só, pesquisável, com as categorias como títulos de grupo; a
+  pesquisa encontra o nome da subcategoria e o da categoria, sem diferenciar maiúscula nem acento; o campo
+  fechado mostra "Categoria › Subcategoria" — descartados: dois campos (categoria e depois subcategoria) só
+  com visual melhor (um passo a mais e nenhuma busca entre muitos itens); pesquisa só pela subcategoria (quem
+  pensa na área não acha nada); mostrar só a subcategoria ("Outros" se repete em várias categorias) —
+  conversa de 2026-12-02.
+- A lista aberta do campo de seleção tem o visual do sistema em todo o fluxo, inclusive na unidade do prazo e
+  no celular — descartados: a lista do navegador (o CSS não alcança e destoa da base); lista do navegador só
+  no celular (dois caminhos para testar) — conversa de 2026-12-02.
 - Login e cadastro entram só com a limpeza do que foi inventado, uma task para cada tela — descartado: deixar
   como estão (o login é a primeira tela da apresentação) — conversa de 2026-12-01.
 - "Meus contratos" separa ativos e encerrados em abas com ícone, rótulo e traço sob a aba ativa — descartado:
@@ -251,3 +266,14 @@ nada
 - **Dado** um pedido cancelado pela cliente
 - **Quando** ela abre a aba "Encerrados" de "Meus pedidos"
 - **Então** o pedido aparece com o status de cancelado e sem botão de ação
+
+### CA-17: categoria pesquisável no pedido geral
+
+- **Dado** a cliente na tela de pedido geral, com as categorias carregadas
+- **Quando** ela abre o campo de categoria e digita parte do nome de uma subcategoria ou de uma categoria,
+  com ou sem acento
+- **Então** a lista mostra só os grupos e as subcategorias que combinam, com o nome da categoria como título
+  não escolhível
+- **E** ao escolher uma subcategoria, o campo fechado mostra "Categoria › Subcategoria" e o pedido é enviado
+  com essa subcategoria
+- **E** sem nada que combine, a lista avisa "Nenhuma categoria encontrada"

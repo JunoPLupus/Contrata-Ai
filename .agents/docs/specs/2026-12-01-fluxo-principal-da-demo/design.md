@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-02 — guard da área do prestador (task 04)
+- **Atualizado em:** 2026-12-02 — campo de seleção com `ng-select` (task 17); senha do login (task 15)
 
 ## Referências técnicas
 
@@ -12,7 +12,7 @@
 - **Contratos existentes:** Swagger de `GET /solicitacoes/{id}/orcamentos`, `GET /contratos`, `GET /contratos/{id}`
   e `PATCH /orcamentos/{id}/aceitar`
 - **Externas:** `@fortawesome/angular-fontawesome` (versão compatível com Angular 21, conferida na task 02);
-  link de conversa do WhatsApp (`https://wa.me/<número>?text=<mensagem>`)
+  `@ng-select/ng-select` (versão compatível com Angular 21, conferida na task 17); link de conversa do WhatsApp (`https://wa.me/<número>?text=<mensagem>`)
 
 ## 1. Decisões técnicas
 
@@ -26,6 +26,12 @@
 - Botão, campo e card são **classes globais** nos elementos nativos; abas, menu suspenso e estado vazio são
   **componentes** standalone — descartado: tudo como componente (campo exigiria `ControlValueAccessor`) —
   conversa de 2026-12-01.
+- **Exceção ao campo como classe:** o campo de seleção é o componente do **`ng-select`**, com o tema
+  sobrescrito pelas variáveis num `_select.scss` global (o `.campo__caixa` em volta continua igual); grupos
+  pelo `groupBy` das subcategorias aninhadas que o `GET /categorias` já devolve, pesquisa sem acento por
+  função de busca própria, e só as subcategorias escolhíveis — descartados: componente próprio sobre o
+  Angular CDK (pesquisa, grupos e teclado por nossa conta) e `@angular/aria` (developer preview) — conversa
+  de 2026-12-02.
 - Nomes na API buscados **um por item** (orçamento/contrato → prestador → usuário), no padrão do
   `BuscarContratoPorIdUseCase` — descartado: busca em lote (métodos novos nos repositórios; vai para o
   estacionamento, junto do nome próprio do prestador) — conversa de 2026-12-01.
@@ -91,8 +97,8 @@ não
 
 - **Contrato da API:** sim — três respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
 - **Banco:** não — só o seed de demo cria documentos novos; nenhum campo ou índice muda.
-- **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, 4 telas novas
-  e remoção de 2.
+- **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, campo de
+  seleção (`ng-select`, dependência nova), 4 telas novas e remoção de 2.
 - **Permissões e segurança:** não — as rotas mantêm as checagens atuais (dono da solicitação; parte do contrato).
 - **Testes existentes que mudam de propósito:** sim — specs das 3 telas consertadas (migração de estilo e
   ícones, comportamento igual) e dos layouts removidos.
@@ -104,6 +110,7 @@ não
 |---|---|
 | Migração de estilos quebrar as 3 telas prontas (CA-15) | specs atuais dessas telas rodam verdes antes e depois; conferência manual no navegador |
 | Prestador ou usuário apagado deixa o nome sem resolver | campos opcionais: o item vem sem o nome, a tela mostra o restante |
+| `ng-select` sem versão para o Angular 21, ou difícil de testar no Vitest | a task 17 confere a versão e um teste de abrir, pesquisar e escolher antes de migrar as telas; se falhar, para e volta para decisão |
 | Prazo: 14 tasks em 9 dias | tasks de API (07–09) independentes do front, podem andar junto da base visual |
 
 ## 5. Estratégia de testes
@@ -115,7 +122,9 @@ não
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
 - **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
   'pendente'.`), mensagem mostrada como veio; demais critérios são 200.
-- **Mutação manual:** filtro das abas (status de cada aba), filtro de contratos por perfil, bloqueio do aceite
+- **Campo de seleção (CA-17):** abrir, digitar com e sem acento (subcategoria e categoria), escolher e enviar
+  o pedido com o `idCategoria` da subcategoria; título de grupo não escolhível; aviso de nada encontrado.
+- **Mutação manual:** função de busca (acento, nome da categoria), filtro das abas (status de cada aba), filtro de contratos por perfil, bloqueio do aceite
   sem ciência, link do WhatsApp ausente sem número.
 - Valores esperados escritos à mão; nunca comparar a saída com o mesmo mapper que a gera.
 
@@ -137,6 +146,7 @@ não
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
 - [15 — Limpar o que foi inventado no login](tasks/15-limpar-login.md) — bloqueada por: nenhuma — cobre: nenhum
 - [16 — Limpar o que foi inventado no cadastro](tasks/16-limpar-cadastro.md) — bloqueada por: nenhuma — cobre: nenhum
+- [17 — Campo de seleção com pesquisa e grupos](tasks/17-campo-de-selecao.md) — bloqueada por: 03 — cobre: CA-15, CA-17
 
 Notas da lista:
 
@@ -144,3 +154,7 @@ Notas da lista:
   notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente);
   guard da área `/prestador` (decisão fechada acima).
 - **10:** saem "Histórico", "Dica ServiFlow", "Conversas recentes", o id no card e o "6" no avatar do pedido.
+- **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
+  contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
+- **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
+  dois campos de categoria do pedido geral (viram um) e a unidade do prazo de fazer orçamento.
