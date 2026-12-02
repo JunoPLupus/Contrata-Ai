@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — links das tasks na lista
+- **Atualizado em:** 2026-12-01 — tasks 15 e 16 (limpeza do login e do cadastro) e notas da 04 e da 10
 
 ## Referências técnicas
 
@@ -133,3 +133,11 @@ não
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
 - [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
+- [15 — Limpar o que foi inventado no login](tasks/15-limpar-login.md) — bloqueada por: nenhuma — cobre: nenhum
+- [16 — Limpar o que foi inventado no cadastro](tasks/16-limpar-cadastro.md) — bloqueada por: nenhuma — cobre: nenhum
+
+Notas da lista:
+
+- **04:** o cabeçalho atual (`header-logado`) sai inteiro, com "Explorar", "Favoritos" e os botões de
+  notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente).
+- **10:** saem "Histórico", "Dica ServiFlow", "Conversas recentes", o id no card e o "6" no avatar do pedido.
