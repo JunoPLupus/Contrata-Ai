@@ -27,6 +27,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/cliente/solicitar-orcamento/solicitar-orcamento.component').then(m => m.SolicitarOrcamentoComponent),
       },
+      { path: '**', redirectTo: 'home' },
     ],
   },
   {
@@ -57,16 +58,8 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/prestador/servicos/servicos.component').then(m => m.ServicosComponent),
       },
-      {
-        path: 'financas',
-        loadComponent: () =>
-          import('./features/prestador/financas/financas.component').then(m => m.FinancasComponent),
-      },
-      {
-        path: 'mensagens',
-        loadComponent: () =>
-          import('./features/prestador/mensagens/mensagens.component').then(m => m.MensagensComponent),
-      },
+      { path: '**', redirectTo: 'hub' },
     ],
   },
+  { path: '**', redirectTo: 'login' },
 ];

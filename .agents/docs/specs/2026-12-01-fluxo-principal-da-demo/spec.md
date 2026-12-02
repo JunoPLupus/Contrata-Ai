@@ -1,8 +1,8 @@
 # Spec: Fluxo principal da demo
 
-- **Status:** `aprovada`
+- **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — aprovada pelo Juno
+- **Atualizado em:** 2026-12-01 — limpeza do que foi inventado no login e no cadastro
 - **Aprovada em:** 2026-12-01, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -76,6 +76,8 @@ Ao final, isto é verdade:
   da lista de contratos (descrição do pedido, nome da outra parte e valor do orçamento).
 - Os dados de demo passam a incluir também um contrato concluído.
 - Remoção das telas Finanças e Mensagens.
+- Limpeza do que foi inventado no login e no cadastro: botões de entrar com Google e Apple, o número de
+  prestadores ativos, e os textos e exemplos que citam outra marca ou e-mail corporativo.
 
 ### Fica fora
 
@@ -84,6 +86,8 @@ Ao final, isto é verdade:
 - Concluir, cancelar, atualizar status e pedir extensão de prazo do contrato.
 - Contagem de orçamentos e nome da categoria no card do pedido.
 - Consertar as telas Perfil e Meus serviços do prestador.
+- Defeitos de comportamento do cadastro (WhatsApp descartado; cadastro sempre como cliente e prestador): a
+  limpeza do cadastro só remove o que foi inventado.
 - Redesenho visual (o desenho no Figma fica para o próximo semestre).
 - Skill de front (só o guia curto entra).
 - Liberar o WhatsApp da cliente para o prestador.
@@ -126,6 +130,8 @@ Ao final, isto é verdade:
 - O menu mostra só o fluxo; "Novo pedido" fica fora do menu, como atalho na tela "Meus pedidos"; Finanças e
   Mensagens são removidas; Perfil e Meus serviços saem do menu — descartados: manter as telas inventadas sem
   link, e manter todas no menu — conversa de 2026-12-01.
+- Login e cadastro entram só com a limpeza do que foi inventado, uma task para cada tela — descartado: deixar
+  como estão (o login é a primeira tela da apresentação) — conversa de 2026-12-01.
 - "Meus contratos" separa ativos e encerrados em abas com ícone, rótulo e traço sob a aba ativa — descartado:
   duas seções na mesma página — conversa de 2026-12-01.
 - "Meus pedidos" usa as mesmas abas: "Abertos" (pedidos recebendo orçamentos) e "Encerrados" (com orçamento
