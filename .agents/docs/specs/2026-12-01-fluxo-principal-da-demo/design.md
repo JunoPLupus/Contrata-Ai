@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-01 — criação
+- **Atualizado em:** 2026-12-01 — links das tasks na lista
 
 ## Referências técnicas
 
@@ -119,17 +119,17 @@ não
 
 ## 6. Tasks
 
-- 01 — Remover as telas Finanças e Mensagens — bloqueada por: nenhuma — cobre: nenhum
-- 02 — Font Awesome nas telas do fluxo — bloqueada por: 01 — cobre: CA-15
-- 03 — Estilos globais por assunto e guia de front — bloqueada por: 02 — cobre: CA-15
-- 04 — Layout único com menu superior e menu suspenso do avatar — bloqueada por: 03 — cobre: CA-13
-- 05 — Componente de estado vazio — bloqueada por: 03 — cobre: nenhum
-- 06 — Componente de abas — bloqueada por: 03 — cobre: nenhum
-- 07 — API: nome do prestador nos orçamentos do pedido — bloqueada por: nenhuma — cobre: CA-03
-- 08 — API: resumo nos contratos — bloqueada por: nenhuma — cobre: CA-11
-- 09 — Seed de demo com contrato concluído — bloqueada por: nenhuma — cobre: CA-14
-- 10 — Meus pedidos — bloqueada por: 04, 05, 06 — cobre: CA-01, CA-02, CA-16
-- 11 — Orçamentos do pedido — bloqueada por: 07, 10 — cobre: CA-03, CA-04
-- 12 — Aceite com aviso de pagamento — bloqueada por: 11 — cobre: CA-05, CA-07
-- 13 — Detalhe do contrato — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
-- 14 — Meus contratos — bloqueada por: 08, 13 — cobre: CA-11, CA-12
+- [01 — Remover as telas Finanças e Mensagens](tasks/01-remover-telas-inventadas.md) — bloqueada por: nenhuma — cobre: nenhum
+- [02 — Font Awesome nas telas do fluxo](tasks/02-font-awesome.md) — bloqueada por: 01 — cobre: CA-15
+- [03 — Estilos globais por assunto e guia de front](tasks/03-estilos-globais.md) — bloqueada por: 02 — cobre: CA-15
+- [04 — Layout único com menu superior e menu suspenso do avatar](tasks/04-layout-unico.md) — bloqueada por: 03 — cobre: CA-13
+- [05 — Componente de estado vazio](tasks/05-estado-vazio.md) — bloqueada por: 03 — cobre: nenhum
+- [06 — Componente de abas](tasks/06-abas.md) — bloqueada por: 03 — cobre: nenhum
+- [07 — API: nome do prestador nos orçamentos do pedido](tasks/07-nome-prestador-orcamentos.md) — bloqueada por: nenhuma — cobre: CA-03
+- [08 — API: resumo nos contratos](tasks/08-resumo-contratos.md) — bloqueada por: nenhuma — cobre: CA-11
+- [09 — Seed de demo com contrato concluído](tasks/09-seed-contrato-concluido.md) — bloqueada por: nenhuma — cobre: CA-14
+- [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06 — cobre: CA-01, CA-02, CA-16
+- [11 — Orçamentos do pedido](tasks/11-orcamentos-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04
+- [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
+- [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
+- [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
