@@ -1,8 +1,8 @@
 # Task: Estilos globais por assunto e guia de front
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-02
-- **Atualizado em:** 2026-12-02 — criação
+- **Atualizado em:** 2026-12-02 — concluída (aprovada pelo Juno)
 - **Tipo:** `refactor`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -154,6 +154,7 @@ Teste que quebrar e não estiver no eixo de testes é regressão até prova em c
 |---|---|
 | CA-15 | `solicitar-orcamento.component.spec.ts` — "usa as classes globais de página, botão, campo e card (CA-15)" |
 | CA-15 | `hub-prestador.component.spec.ts` — "usa as classes globais de página, botão, card e etiqueta (CA-15)" |
+| CA-15 | `hub-prestador.component.spec.ts` — "usa o botão global no erro de carregamento (CA-15)" |
 | CA-15 | `gerar-orcamento.component.spec.ts` — "usa as classes globais de página, botão, campo e card (CA-15)" |
 
 Os testes que já existem nas três telas são a outra metade da prova: continuam passando, com mudança só de
@@ -164,8 +165,9 @@ Comandos (Docker `node:22`, da raiz do projeto):
 - `rtk docker run --rm -v "$PWD/web":/app -w /app node:22 npx ng build` (depois, apagar `web/dist` pelo
   Docker, porque ele é criado como root)
 - `rtk docker run --rm -v "$PWD/web":/app -w /app node:22 npx ng test --watch=false`
-- Busca de valores escritos à mão, que deve sair vazia (fora o `0` e o `1px` de borda, se o guia permitir):
-  `rtk grep -nE "#[0-9a-fA-F]{3,6}|rgba?\(|[0-9.]+(px|rem)" web/src/app/features/cliente/solicitar-orcamento web/src/app/features/prestador/hub web/src/app/features/prestador/gerar-orcamento --glob "*.scss"`
+- Busca de valores escritos à mão, que deve sair vazia (larguras e grades da tela ficam de fora, regra 4 do
+  guia):
+  `rtk grep -rnE "#[0-9a-fA-F]{3,6}\b|rgba?\(|(padding|margin|gap|radius|font-size|box-shadow|border)[^;]*[0-9](px|rem|em)" web/src/app/features/cliente/solicitar-orcamento web/src/app/features/prestador/hub web/src/app/features/prestador/gerar-orcamento --include="*.scss"`
 - **Mutação manual:** em cada tela, voltar a classe antiga do botão principal (3 mutantes; o teste novo
   da tela deve pegar).
 - **Checagem manual:** as três telas no navegador, com as contas de demo (envio do pedido, hub marcando o já
@@ -176,14 +178,158 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-02 — iniciar: aprovada pelo Juno; branch `refactor/juno/fluxo-principal-da-demo-03` criada a partir da `main` no commit de base `d9ebb2e7`.
+- 2026-12-02 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-02 — antes: `ng test` 6 arquivos / 25 testes passando, 1 falha já existente (`app.spec.ts`, "should
+  render title"); `ng build` ok.
+- 2026-12-02 — 8 parciais em `web/src/styles/`, `styles.scss` só com `@use`, `includePaths` no `angular.json`;
+  as três telas migradas (HTML, SCSS e specs).
+- 2026-12-02 — a busca de valores escritos à mão da seção 3 pegava `max-width` e `minmax(300px, …)`, que são
+  largura da tela e não espaçamento: busca restrita às propriedades de espaçamento, raio, fonte, sombra e borda.
+- 2026-12-02 — mutação: 6 mutantes (botão principal com a classe antiga: 1 em solicitar, 1 em fazer orçamento,
+  4 no hub). Na primeira rodada, o do hub sobreviveu (o teste só tinha pedido orçado nos diretos); o teste
+  passou a ter um orçado e um não orçado em cada seção, e ganhou um teste para o botão do estado de erro.
+  Depois: 6 mortos.
+- 2026-12-02 — o dev server falhou com `Can't find stylesheet to import` (`@use 'breakpoints'`): ele só lê o
+  `angular.json` ao subir. `docker restart contrataai-web-dev` resolveu; registrado no guia.
+- 2026-12-02 — navegador (conta de demo do prestador, que também é cliente): hub, fazer orçamento (com os erros
+  de campo) e solicitar orçamento com o visual unificado; Meus serviços sem quebra visível pelo `.card` global.
+- 2026-12-02 — depois: `ng test` 6 arquivos / 29 testes passando, a mesma falha já existente; `ng build` ok;
+  busca da seção 3 vazia; governança 0 erros, 1 aviso (o mesmo da base).
+- 2026-12-02 — na revisão, o Juno pediu mais espaço entre os campos e entre o rótulo e o campo (redesenho dele
+  de solicitar orçamento): `.formulario` de `--space-6` para `--space-8` e `.campo` de `--space-2` para
+  `--space-3`. O select personalizado (lista aberta com sombra, versão pesquisável e agrupada) não entra aqui:
+  vira a task 17 da spec. `ng test` 29 passando, a mesma falha já existente; fazer orçamento conferido no navegador.
+- 2026-12-02 — também na revisão: raios passaram de px para rem e breakpoints de px para em (crescem com a
+  fonte escolhida no navegador; borda e sombra seguem em px); regra de unidades no guia. Sem mudança visual
+  na fonte padrão: no celular (375px), o card de solicitar mantém raio de 24px e o recuo de celular. `ng test`
+  29 passando, a mesma falha já existente; `ng build` ok.
+- 2026-12-02 — a busca da seção 3 usava `--glob`, opção do ripgrep: o `rtk grep` é o GNU grep, que recusava a
+  opção com erro, e a saída sem resultado foi lida como "vazia". Trocada por `-r --include="*.scss"` (aqui e no
+  guia) e refeita: vazia de verdade (saída 1, sem linhas).
+- 2026-12-02 — também na revisão: o botão principal (43px) era mais baixo que os campos (48px); `.btn--primario`
+  ganhou `min-height: var(--control-height)`. Medido no navegador: 48px em solicitar e no estado de erro do
+  hub. `ng test` 29 passando, a mesma falha já existente.
+- 2026-12-02 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** estilos globais em 8 arquivos por assunto em `web/src/styles/` (variáveis novas de
+  erro, sucesso, informação, hover, escala de espaçamento, fontes, sombras e foco; breakpoints em Sass), com
+  `styles.scss` só importando; classes globais de página, botão, campo, card e etiqueta; solicitar orçamento,
+  hub do prestador e fazer orçamento migrados, sem SCSS duplicado e sem valor escrito à mão; guia
+  `.agents/docs/guides/front.md`.
+- **Arquivos alterados:** os previstos: os 8 parciais, `styles.scss`, `angular.json`, `.html`, `.scss` e
+  `.spec.ts` das três telas, o guia e esta task. O `AGENTS.md` não mudou (a governança não pediu o link do
+  guia). Os `.ts` das telas não mudaram.
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - busca da seção 3 restrita às propriedades de espaçamento, raio, fonte, sombra e borda: larguras e grades
+    são da tela (regra 4 do guia);
+  - `sol-card--orcada` removido do hub: só servia para deixar o botão desabilitado cinza, e o
+    `.btn--primario:disabled` global agora faz isso em todas as telas;
+  - classes mortas apagadas: `tipo-toggle`, `title-accent` (solicitar), `empty-state`, `sol-card__id`,
+    `sol-card__badge-orcada` (hub) e `field__suffix` (fazer orçamento);
+  - diferenças visuais aceitas pela Q3: título de solicitar orçamento de 2rem para o mesmo tamanho das outras
+    telas; card de formulário com borda e raio de 24px (era sombra e 16px em solicitar); recuo dos cards de 24px
+    (era 32px, 28px e 20–24px); botão principal com a mesma fonte e o mesmo recuo nas três; desabilitado cinza
+    (era laranja apagado em solicitar e fazer orçamento); dica do rótulo ao lado, quebrando linha só se não
+    couber (era sempre embaixo em solicitar); seta própria no seletor de unidade do prazo; mensagem de erro do
+    hub em vermelho (era laranja); etiqueta "Direto para você" em azul-marinho (era laranja sobre fundo azul);
+    sem o recuo extra de 80px no fim de solicitar no celular (não há barra fixa embaixo).
+  - espaço maior entre os campos (`--space-8`) e entre o rótulo e o campo (`--space-3`), pedido do Juno na
+    revisão;
+  - unidades: raio em rem e breakpoint em em (crescem com a fonte do navegador); px só em borda e sombra;
+    regra registrada no guia;
+  - botão principal com a mesma altura dos campos (`--control-height`), pedido do Juno na revisão;
+- **Testes antes de começar:** `ng test` 6 arquivos / 25 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 6 arquivos / 29 testes passando (eram 25), a mesma falha já existente;
+  `ng build` ok; busca da seção 3 vazia. Mutação: 6 mutantes, 6 mortos (1 vivo na primeira rodada, morto
+  depois de reforçar o teste do hub).
+- **Evidência por critério:** CA-15 → "usa as classes globais de página, botão, campo e card (CA-15)" passando
+  em solicitar orçamento e em fazer orçamento; "usa as classes globais de página, botão, card e etiqueta
+  (CA-15)" e "usa o botão global no erro de carregamento (CA-15)" passando no hub; os testes antigos das três
+  telas passando (só o seletor `.btn-back` → `.btn--voltar` mudou em fazer orçamento).
+- **Checagens não feitas:** envio real do pedido e do orçamento no navegador (os testes cobrem; o único pedido
+  de demo já estava orçado); telas no tamanho de celular, que ficam para a revisão do Juno.
+- **Ficou para depois:** stylelint no CI e o conserto de Meus serviços (estacionamento); componentes de abas,
+  menu suspenso e estado vazio nas tasks `04-layout-unico.md`, `05-estado-vazio.md` e `06-abas.md`; recuo e
+  largura das páginas no layout único (`04-layout-unico.md`); select personalizado na task 17 da spec.
 - **Commits entregues:**
+
+  ```text
+  refactor(web): Separa os estilos globais por assunto
+
+  - styles.scss só importa os arquivos de src/styles/: variáveis,
+    base, página, botões, formulários, cards e etiquetas;
+  - variáveis novas (erro, sucesso, hover, espaçamento, fontes,
+    sombras, foco) e breakpoints em Sass, com includePaths no
+    angular.json;
+  - espaço e raio em rem, breakpoints em em; px só em borda e
+    sombra;
+  - botão principal com a mesma altura dos campos.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/03-estilos-globais.md
+  ```
+
+  Arquivos:
+  - `web/angular.json`
+  - `web/src/styles.scss`
+  - `web/src/styles/_variaveis.scss`
+  - `web/src/styles/_breakpoints.scss`
+  - `web/src/styles/_base.scss`
+  - `web/src/styles/_pagina.scss`
+  - `web/src/styles/_botoes.scss`
+  - `web/src/styles/_formularios.scss`
+  - `web/src/styles/_cards.scss`
+  - `web/src/styles/_etiquetas.scss`
+
+  ```text
+  refactor(web): Migra as telas do fluxo para os estilos globais
+
+  - solicitar orçamento, hub do prestador e fazer orçamento usam as
+    classes globais e só variáveis, sem SCSS duplicado ou morto;
+  - um teste por tela confere as classes globais.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/03-estilos-globais.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.html`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.scss`
+  - `web/src/app/features/cliente/solicitar-orcamento/solicitar-orcamento.component.spec.ts`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.html`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.scss`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.spec.ts`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.html`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.scss`
+  - `web/src/app/features/prestador/gerar-orcamento/gerar-orcamento.component.spec.ts`
+
+  ```text
+  docs(web): Adiciona o guia de front
+
+  - onde fica cada estilo, regras (só variáveis, unidades, breakpoint
+    em Sass, sem redefinir classe global), peças prontas e como
+    conferir.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/03-estilos-globais.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(web): Fecha a task dos estilos globais
+
+  - fechamento da task 03 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/03-estilos-globais.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/03-estilos-globais.md`
