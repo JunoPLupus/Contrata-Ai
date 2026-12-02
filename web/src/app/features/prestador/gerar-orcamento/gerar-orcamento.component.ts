@@ -4,6 +4,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faCalendarDays, faClock, faFileLines } from '@fortawesome/free-solid-svg-icons';
 import { OrcamentosService } from '../../../core/services/orcamentos.service';
 import { Solicitacao } from '../../../core/models/solicitacao.model';
 import { PrazoHorasPipe } from '../../../shared/pipes/prazo-horas.pipe';
@@ -16,11 +18,18 @@ const HORAS_POR_UNIDADE: Record<UnidadePrazo, number> = { horas: 1, dias: 24 };
 @Component({
   selector: 'app-gerar-orcamento',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PrazoHorasPipe],
+  imports: [CommonModule, ReactiveFormsModule, PrazoHorasPipe, FaIconComponent],
   templateUrl: './gerar-orcamento.component.html',
   styleUrl: './gerar-orcamento.component.scss',
 })
 export class GerarOrcamentoComponent implements OnInit {
+  readonly icones = {
+    descricao: faFileLines,
+    data: faCalendarDays,
+    prazo: faClock,
+    voltar: faArrowLeft,
+  };
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

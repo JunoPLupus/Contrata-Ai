@@ -107,4 +107,15 @@ describe('HubPrestadorComponent', () => {
     expect(tela.textContent).toContain('Erro ao carregar dados. Tente novamente.');
     expect(tela.querySelector('.error-state button')!.textContent).toContain('Tentar novamente');
   });
+
+  // Ícones do Font Awesome viram <svg data-icon="nome">; emoji não pode sobrar na tela.
+  const icones = () => Array.from(tela.querySelectorAll('fa-icon svg')).map(s => s.getAttribute('data-icon'));
+  const temEmoji = () => /\p{Extended_Pictographic}/u.test(tela.textContent ?? '');
+
+  it('usa os ícones do Font Awesome, sem emoji (CA-15)', async () => {
+    await responder([solicitacao('s1', 'Levantar um muro')]);
+
+    expect(icones()).toContain('calendar-days');
+    expect(temEmoji()).toBe(false);
+  });
 });
