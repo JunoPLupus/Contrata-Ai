@@ -1,0 +1,130 @@
+// Campo de seleção: o <ng-select> (biblioteca @ng-select/ng-select), dentro de um .campo__caixa.
+// Sem o tema pronto da biblioteca: ela traz só a estrutura; o visual é este, com as variáveis.
+//
+// <div class="campo__caixa">
+//   <fa-icon class="campo__icone" … />
+//   <ng-select labelForId="x" [items]="…" [clearable]="false" formControlName="x" />
+// </div>
+//
+// A lista aberta se posiciona pela caixa inteira (não só pelo ng-select), para ocupar a largura do campo.
+
+.campo__caixa:has(.ng-select) {
+  position: relative;
+}
+
+.campo__caixa .ng-select {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+
+  .ng-select-container {
+    height: 100%;
+    align-items: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+
+  .ng-value-container {
+    height: 100%;
+    align-items: center;
+  }
+
+  .ng-placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.7;
+  }
+
+  .ng-input {
+    top: 50%;
+    transform: translateY(-50%);
+
+    > input {
+      font: inherit;
+      color: var(--color-text-primary);
+    }
+  }
+
+  // A classe ng-has-value fica no .ng-select-container, não no ng-select.
+  .ng-has-value .ng-placeholder {
+    display: none;
+  }
+
+  // Seta: o desenho do faAngleDown do Font Awesome (free-solid 7.3.1) como máscara, pintada com a cor do
+  // texto secundário; virada para cima (o "angle-up") quando a lista abre. O ng-select não aceita template
+  // para a seta, por isso o desenho mora aqui e não num <fa-icon> (exceção registrada no guia).
+  .ng-arrow-wrapper {
+    width: var(--space-5);
+    height: var(--space-5);
+    background-color: var(--color-text-secondary);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M169.4 374.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 306.7 54.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z'/%3E%3C/svg%3E")
+      center / var(--space-3) no-repeat;
+    transition: transform var(--transition-fast);
+
+    .ng-arrow {
+      display: none;
+    }
+  }
+
+  &.ng-select-opened .ng-arrow-wrapper {
+    transform: rotate(180deg);
+  }
+}
+
+// Lista aberta.
+.campo__caixa .ng-dropdown-panel {
+  left: 0;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  background: var(--color-white);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-lista);
+
+  &.ng-select-top {
+    margin-top: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  .ng-dropdown-panel-items {
+    max-height: var(--lista-altura-max);
+    padding: var(--space-2) 0;
+  }
+
+  // Título de grupo (categoria): não é escolhível.
+  .ng-optgroup {
+    padding: var(--space-3) var(--space-5) var(--space-1);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    cursor: default;
+    user-select: none;
+  }
+
+  .ng-option {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+
+    &.ng-option-child {
+      padding-left: var(--space-8);
+    }
+
+    &.ng-option-marked {
+      background: var(--color-hover-neutro);
+    }
+
+    &.ng-option-selected {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    &.ng-option-disabled {
+      color: var(--color-text-secondary);
+      cursor: default;
+    }
+  }
+}

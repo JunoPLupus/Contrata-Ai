@@ -15,6 +15,7 @@
   --color-border: #e5e7eb;
   --color-white: #ffffff;
   --color-surface: #f8f9fb;
+  --color-hover-neutro: #f3f4f6;
 
   --color-error: #ef4444;
   --color-error-soft: rgba(239, 68, 68, 0.1);
@@ -56,12 +57,14 @@
   --border-width-destaque: 3px;
   --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.07);
   --shadow-accent: 0 4px 16px var(--color-accent-muted);
+  --shadow-lista: 0 8px 24px rgba(15, 23, 42, 0.12);
   --focus-ring: 0 0 0 3px var(--color-accent-soft);
   --focus-outline: 2px solid var(--color-accent);
 
   // ── Medidas de controles ───────────────────────────────────────────────────
   --control-height: 3rem;
   --textarea-min-height: 7.5rem;
+  --lista-altura-max: 18rem;
 
   --transition-fast: 0.18s ease;
 }
