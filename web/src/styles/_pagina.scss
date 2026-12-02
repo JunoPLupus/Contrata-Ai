@@ -1,0 +1,35 @@
+// Cabeçalho da página: botão "Voltar" (opcional), sobretítulo (opcional), título e subtítulo.
+// A largura e o recuo do conteúdo são do layout.
+
+.pagina__cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+
+  > .btn--voltar {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.pagina__sobretitulo {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pagina__titulo {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.pagina__subtitulo {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
