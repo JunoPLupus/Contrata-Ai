@@ -1,0 +1,24 @@
+<div class="abas__lista" role="tablist" [attr.aria-label]="rotulo()">
+  @for (aba of abas(); track aba.id; let i = $index) {
+    <button
+      #aba
+      type="button"
+      role="tab"
+      class="abas__aba"
+      [class.abas__aba--ativa]="aba.id === ativa()"
+      [id]="idAba(aba.id)"
+      [attr.aria-selected]="aba.id === ativa()"
+      [attr.aria-controls]="idPainel"
+      [attr.tabindex]="aba.id === ativa() ? 0 : -1"
+      (click)="ativa.set(aba.id)"
+      (keydown)="aoApertarTecla($event, i)"
+    >
+      <fa-icon [icon]="aba.icone" aria-hidden="true" />
+      {{ aba.rotulo }}
+    </button>
+  }
+</div>
+
+<div class="abas__painel" role="tabpanel" tabindex="0" [id]="idPainel" [attr.aria-labelledby]="idAba(ativa())">
+  <ng-content />
+</div>
