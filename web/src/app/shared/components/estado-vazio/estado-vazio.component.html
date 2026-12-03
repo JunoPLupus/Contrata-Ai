@@ -1,0 +1,8 @@
+@if (icone(); as icone) {
+  <span class="estado-vazio__icone" aria-hidden="true"><fa-icon [icon]="icone" /></span>
+}
+<p class="estado-vazio__titulo">{{ titulo() }}</p>
+@if (texto()) {
+  <p class="estado-vazio__texto">{{ texto() }}</p>
+}
+<div class="estado-vazio__acoes"><ng-content /></div>
