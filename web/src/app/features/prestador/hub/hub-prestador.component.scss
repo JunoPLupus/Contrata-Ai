@@ -35,8 +35,7 @@
   letter-spacing: -0.02em;
 }
 
-.section-subtitle,
-.section-vazia {
+.section-subtitle {
   font-size: var(--font-size-md);
   color: var(--color-text-secondary);
   line-height: 1.5;
@@ -47,11 +46,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-4);
-}
-
-// Pedido direto: traço à esquerda na cor primária.
-.sol-card--direto {
-  border-left: var(--border-width-destaque) solid var(--color-primary);
 }
 
 .sol-card__desc {
@@ -79,7 +73,7 @@
   color: var(--color-text-secondary);
 }
 
-// ── Carregando e erro (o estado vazio vira componente na task 05) ─────────────
+// ── Carregando e erro (a lista vazia usa o <app-estado-vazio>) ───────────────
 .loading-state,
 .error-state {
   padding: var(--space-12) var(--space-4);

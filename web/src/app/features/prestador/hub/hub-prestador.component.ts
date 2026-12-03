@@ -1,25 +1,27 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
+import { faCalendarDays, faInbox } from '@fortawesome/free-solid-svg-icons';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { Solicitacao } from '../../../core/models/solicitacao.model';
 import { Orcamento } from '../../../core/models/orcamento.model';
 import { environment } from '../../../../environments/environment';
+import { EstadoVazioComponent } from '../../../shared/components/estado-vazio/estado-vazio.component';
 
 // `encerrado` vem do aceite de outro orçamento ou do cancelamento da solicitação: ninguém "recusa".
 @Component({
   selector: 'app-hub-prestador',
   standalone: true,
-  imports: [CommonModule, FaIconComponent],
+  imports: [CommonModule, FaIconComponent, EstadoVazioComponent],
   templateUrl: './hub-prestador.component.html',
   styleUrl: './hub-prestador.component.scss',
 })
 export class HubPrestadorComponent implements OnInit {
   readonly icones = {
     data: faCalendarDays,
+    vazio: faInbox,
   };
 
   private readonly router = inject(Router);
@@ -33,9 +35,9 @@ export class HubPrestadorComponent implements OnInit {
   readonly loading = signal(false);
   readonly erro = signal('');
 
-  // /disponiveis já traz só as gerais e as diretas para este prestador.
+  // /disponiveis traz as gerais e as diretas para este prestador; o hub mostra só as gerais, porque o pedido
+  // direto ficou fora da demo (task 05 da spec do fluxo).
   readonly solicitacoesGerais = computed(() => this.solicitacoes().filter(s => !s.idPrestadorDireto));
-  readonly solicitacoesDiretas = computed(() => this.solicitacoes().filter(s => !!s.idPrestadorDireto));
   private readonly idsOrcadas = computed(() => new Set(this.orcamentosEnviados().map(o => o.idSolicitacao)));
 
   private getHeaders(): HttpHeaders {
