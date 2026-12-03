@@ -21,9 +21,7 @@
     <p class="pagina__subtitulo">Pedidos abertos nas categorias dos seus serviços.</p>
   </header>
 
-  <!-- ══════════════════════════════════════════════════════
-       SEÇÃO 1 — Pedidos gerais
-  ══════════════════════════════════════════════════════ -->
+  <!-- Só os pedidos gerais: o pedido direto ficou fora da demo (task 05 da spec do fluxo). -->
   <section class="hub-section" aria-labelledby="gerais-titulo">
     <div class="section-header">
       <div class="section-header__left">
@@ -33,80 +31,42 @@
       <p class="section-subtitle">Serviços gerais que qualquer prestador pode orçar.</p>
     </div>
 
-    <div class="cards-grid">
-      @for (sol of solicitacoesGerais(); track sol.id) {
-        <article class="card card--interativo sol-card" aria-label="Solicitação disponível">
-          <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
+    @if (solicitacoesGerais().length === 0) {
+      <app-estado-vazio
+        [icone]="icones.vazio"
+        titulo="Nenhum pedido disponível"
+        texto="Nenhuma solicitação disponível nas suas categorias."
+      />
+    } @else {
+      <div class="cards-grid">
+        @for (sol of solicitacoesGerais(); track sol.id) {
+          <article class="card card--interativo sol-card" aria-label="Solicitação disponível">
+            <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
 
-          <p class="sol-card__desc">{{ sol.descricao }}</p>
+            <p class="sol-card__desc">{{ sol.descricao }}</p>
 
-          <div class="sol-card__meta">
-            <span class="sol-card__meta-item">
-              <fa-icon [icon]="icones.data" />
-              {{ sol.dataSolicitacao | date:'dd/MM/yyyy' }}
-            </span>
-          </div>
+            <div class="sol-card__meta">
+              <span class="sol-card__meta-item">
+                <fa-icon [icon]="icones.data" />
+                {{ sol.dataSolicitacao | date:'dd/MM/yyyy' }}
+              </span>
+            </div>
 
-          @if (jaOrcada(sol.id)) {
-            <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
-          } @else {
-            <button
-              type="button"
-              class="btn btn--primario"
-              (click)="navegarParaGerarOrcamento(sol.id)"
-            >
-              Fazer orçamento
-            </button>
-          }
-        </article>
-      } @empty {
-        <p class="section-vazia">Nenhuma solicitação disponível nas suas categorias.</p>
-      }
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════════
-       SEÇÃO 2 — Pedidos diretos
-  ══════════════════════════════════════════════════════ -->
-  <section class="hub-section" aria-labelledby="diretas-titulo">
-    <div class="section-header">
-      <div class="section-header__left">
-        <span class="etiqueta etiqueta--info">Direto para você</span>
-        <h2 class="section-title" id="diretas-titulo">Pedidos diretos</h2>
+            @if (jaOrcada(sol.id)) {
+              <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--primario"
+                (click)="navegarParaGerarOrcamento(sol.id)"
+              >
+                Fazer orçamento
+              </button>
+            }
+          </article>
+        }
       </div>
-      <p class="section-subtitle">Clientes que escolheram especificamente você para realizar o serviço.</p>
-    </div>
-
-    <div class="cards-grid">
-      @for (sol of solicitacoesDiretas(); track sol.id) {
-        <article class="card card--interativo sol-card sol-card--direto" aria-label="Solicitação direta">
-          <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
-
-          <p class="sol-card__desc">{{ sol.descricao }}</p>
-
-          <div class="sol-card__meta">
-            <span class="sol-card__meta-item">
-              <fa-icon [icon]="icones.data" />
-              {{ sol.dataSolicitacao | date:'dd/MM/yyyy' }}
-            </span>
-          </div>
-
-          @if (jaOrcada(sol.id)) {
-            <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
-          } @else {
-            <button
-              type="button"
-              class="btn btn--primario"
-              (click)="navegarParaGerarOrcamento(sol.id)"
-            >
-              Fazer orçamento
-            </button>
-          }
-        </article>
-      } @empty {
-        <p class="section-vazia">Nenhuma solicitação direta para você.</p>
-      }
-    </div>
+    }
   </section>
 
   } <!-- /!loading && !erro -->

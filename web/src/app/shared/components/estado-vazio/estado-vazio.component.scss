@@ -1,0 +1,53 @@
+// Estado vazio: bloco branco centralizado. Guia: .agents/docs/guides/front.md
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  background: var(--color-white);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+// Ícone médio, em laranja, num círculo laranja claro: o peso visual do emoji de antes, sem brigar com o botão.
+.estado-vazio__icone {
+  width: var(--circulo-icone-size);
+  height: var(--circulo-icone-size);
+  margin-bottom: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--font-size-xl);
+}
+
+.estado-vazio__titulo {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.estado-vazio__texto {
+  max-width: 32rem;
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.estado-vazio__acoes {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+
+  // Sem ação projetada, não ocupa espaço.
+  &:empty {
+    display: none;
+  }
+}

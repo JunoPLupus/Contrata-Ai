@@ -1,8 +1,8 @@
 # Task: Componente de estado vazio
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-03
-- **Atualizado em:** 2026-12-03 — criação
+- **Atualizado em:** 2026-12-03 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -152,14 +152,97 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-03 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-05` criada a partir da `main` no commit de base `f5adbab9`.
+- 2026-12-03 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-03 — antes: `ng test` 11 arquivos / 60 testes passando, 1 falha já existente (`app.spec.ts`,
+  "should render title"); `ng build` ok.
+- 2026-12-03 — componente `estado-vazio` (com `--circulo-icone-size` novo); hub só com os pedidos gerais e o
+  estado vazio; `.section-vazia` e `.sol-card--direto` apagados; testes do hub ajustados; guia de front.
+- 2026-12-03 — depois: `ng test` 12 arquivos / 64 testes passando, a mesma falha já existente; `ng build` ok;
+  busca de valores escritos à mão vazia no componente e no hub (saída 1, sem linhas).
+- 2026-12-03 — mutação: 4 mutantes (hub volta a mostrar as diretas; hub sem o estado vazio; texto sempre
+  aparece; círculo sem ícone), 4 mortos.
+- 2026-12-03 — navegador não conferido: o agente não entra com as contas de demo (sem `DEMO_SENHA` no
+  `api/.env`, como na `04-layout-unico.md`).
+- 2026-12-03 — revisão: o Juno conferiu o hub vazio no navegador com o único pedido aberto do banco de dev
+  cancelado direto no Mongo (`seed:demo` não roda sem `DEMO_SENHA`); depois, o pedido voltou para `aberta`.
+  Aprovada.
+- 2026-12-03 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** componente standalone `<app-estado-vazio>` (ícone opcional num círculo laranja claro,
+  título, texto opcional e a ação projetada pela tela) em `shared/components/estado-vazio/`; o hub do
+  prestador mostra só os pedidos gerais e usa o estado vazio quando não há nenhum; guia de front com a peça.
+- **Arquivos alterados:** os previstos: os 4 arquivos do componente, `.ts`, `.html`, `.scss` e `.spec.ts` do
+  hub, `_variaveis.scss` (`--circulo-icone-size`), o guia de front e esta task.
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - a área de ação do componente some quando a tela não coloca nada (`:empty`), para não sobrar espaço;
+  - o hub troca a grade inteira pelo estado vazio (antes o texto vazio ficava dentro da grade de cards);
+  - o título da seção "Pedidos gerais" e a etiqueta "Abertas" continuam, mesmo com uma seção só (Não deve
+    mudar).
+- **Testes antes de começar:** `ng test` 11 arquivos / 60 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 12 arquivos / 64 testes passando (eram 60), a mesma falha já existente;
+  `ng build` ok; busca de valores escritos à mão vazia. Mutação: 4 mutantes, 4 mortos.
+- **Evidência por critério:** nenhum critério nesta task. Passando: os 3 testes de
+  `estado-vazio.component.spec.ts`; no hub, "deve mostrar só as gerais vindas de /disponiveis, sem as diretas
+  (CA-01)", "deve mostrar o estado vazio quando não há pedido geral, mesmo com diretas (CA-02)", "não mostra o
+  estado vazio quando há pedido geral" e "usa as classes globais de página, botão, card e etiqueta (CA-15)"
+  sem as diretas (os CA desses nomes são da `2026-12-01-hub-prestador-dados-reais.md` e da spec do fluxo).
+- **Checagens não feitas:** o agente não viu o hub no navegador (não entra com as contas de demo); o Juno
+  conferiu na revisão, com e sem pedidos.
+- **Ficou para depois:** o estado vazio da home da cliente na `10-meus-pedidos.md`; das listas de orçamentos e
+  de contratos na `11-orcamentos-do-pedido.md` e na `14-meus-contratos.md`; redesenho simples do hub (sem o título
+  "Pedidos gerais" e o subtítulo da seção, com abas), pedido do Juno na revisão: task própria depois da
+  `06-abas.md` (estacionamento).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona o componente de estado vazio
+
+  - ícone opcional num círculo laranja claro, título, texto opcional
+    e a ação colocada pela tela;
+  - guia de front com o estado vazio nas peças prontas.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/05-estado-vazio.md
+  ```
+
+  Arquivos:
+  - `web/src/app/shared/components/estado-vazio/estado-vazio.component.ts`
+  - `web/src/app/shared/components/estado-vazio/estado-vazio.component.html`
+  - `web/src/app/shared/components/estado-vazio/estado-vazio.component.scss`
+  - `web/src/app/shared/components/estado-vazio/estado-vazio.component.spec.ts`
+  - `web/src/styles/_variaveis.scss`
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  feat(prestador): Mostra só os pedidos gerais no hub, com o estado vazio
+
+  - sai a seção "Pedidos diretos": o pedido direto ficou fora da demo;
+  - sem pedido geral, o hub mostra o estado vazio no lugar da grade.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/05-estado-vazio.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/prestador/hub/hub-prestador.component.ts`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.html`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.scss`
+  - `web/src/app/features/prestador/hub/hub-prestador.component.spec.ts`
+
+  ```text
+  docs(web): Fecha a task do componente de estado vazio
+
+  - fechamento da task 05 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/05-estado-vazio.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/05-estado-vazio.md`

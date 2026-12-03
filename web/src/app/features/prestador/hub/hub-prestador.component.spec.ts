@@ -50,23 +50,38 @@ describe('HubPrestadorComponent', () => {
   const secao = (idTitulo: string) => tela.querySelector(`#${idTitulo}`)!.closest('section')!;
   const cards = (idTitulo: string) => Array.from(secao(idTitulo).querySelectorAll('.sol-card'));
 
-  it('deve mostrar as gerais e as diretas vindas de /disponiveis (CA-01)', async () => {
+  // O pedido direto ficou fora da demo (task 05 da spec do fluxo): a direta que /disponiveis trouxer não aparece.
+  it('deve mostrar só as gerais vindas de /disponiveis, sem as diretas (CA-01)', async () => {
     await responder([
       solicitacao('s-geral', 'Levantar um muro'),
       solicitacao('s-direta', 'Trocar o piso da varanda', 'eu'),
     ]);
 
     expect(cards('gerais-titulo').map(c => c.querySelector('.sol-card__desc')!.textContent!.trim())).toEqual(['Levantar um muro']);
-    expect(cards('diretas-titulo').map(c => c.querySelector('.sol-card__desc')!.textContent!.trim())).toEqual(['Trocar o piso da varanda']);
+    expect(tela.querySelector('#diretas-titulo')).toBeNull();
+    expect(tela.textContent).not.toContain('Trocar o piso da varanda');
+    expect(tela.textContent).not.toContain('Direto para você');
     expect(tela.textContent).not.toContain('Exemplo');
     http.expectNone(r => r.url.includes('tipo=direto'));
   });
 
-  it('deve avisar quando não há solicitação direta (CA-02)', async () => {
+  it('deve mostrar o estado vazio quando não há pedido geral, mesmo com diretas (CA-02)', async () => {
+    await responder([solicitacao('s-direta', 'Trocar o piso da varanda', 'eu')]);
+
+    expect(cards('gerais-titulo')).toHaveLength(0);
+    expect(tela.querySelector('.cards-grid')).toBeNull();
+    const vazio = secao('gerais-titulo').querySelector('app-estado-vazio')!;
+    expect(vazio.querySelector('.estado-vazio__titulo')!.textContent!.trim()).toBe('Nenhum pedido disponível');
+    expect(vazio.querySelector('.estado-vazio__texto')!.textContent!.trim())
+      .toBe('Nenhuma solicitação disponível nas suas categorias.');
+    expect(vazio.querySelector('.estado-vazio__icone fa-icon')).not.toBeNull();
+    expect(vazio.querySelector('button')).toBeNull();
+  });
+
+  it('não mostra o estado vazio quando há pedido geral', async () => {
     await responder([solicitacao('s-geral', 'Levantar um muro')]);
 
-    expect(cards('diretas-titulo')).toHaveLength(0);
-    expect(secao('diretas-titulo').textContent).toContain('Nenhuma solicitação direta para você.');
+    expect(tela.querySelector('app-estado-vazio')).toBeNull();
   });
 
   it('deve marcar a solicitação já orçada e manter o link das outras (CA-03)', async () => {
@@ -121,24 +136,22 @@ describe('HubPrestadorComponent', () => {
 
   // Classes globais de src/styles/: as telas não redefinem botão, card e etiqueta no próprio SCSS.
   it('usa as classes globais de página, botão, card e etiqueta (CA-15)', async () => {
-    // Um pedido orçado e um não orçado em cada seção: os dois ramos do botão aparecem nas duas.
+    // Um pedido orçado e um não orçado: os dois ramos do botão aparecem.
     await responder(
       [
         solicitacao('s-geral', 'Levantar um muro'),
         solicitacao('s-geral-orcada', 'Rebocar a parede'),
-        solicitacao('s-direta', 'Trocar o piso da varanda', 'eu'),
-        solicitacao('s-direta-orcada', 'Pintar o portão', 'eu'),
       ],
-      [orcamento('o1', 's-geral-orcada', 'pendente'), orcamento('o2', 's-direta-orcada', 'pendente')],
+      [orcamento('o1', 's-geral-orcada', 'pendente')],
     );
 
     expect(tela.querySelector('h1')!.classList).toContain('pagina__titulo');
-    for (const card of [...cards('gerais-titulo'), ...cards('diretas-titulo')]) {
+    expect(cards('gerais-titulo')).toHaveLength(2);
+    for (const card of cards('gerais-titulo')) {
       expect(card.classList).toContain('card');
       expect(card.querySelector('button')!.className).toBe('btn btn--primario');
       expect(card.querySelector('.etiqueta.etiqueta--sucesso')!.textContent!.trim()).toBe('aberta');
     }
-    expect(secao('diretas-titulo').querySelector('.section-header .etiqueta--info')).not.toBeNull();
   });
 
   it('usa o botão global no erro de carregamento (CA-15)', async () => {

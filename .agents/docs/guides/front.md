@@ -147,6 +147,20 @@ atributo `gatilho`; o resto vai para o painel. Ele fecha ao escolher um item, co
 </app-menu-suspenso>
 ```
 
+### Estado vazio
+
+Lista vazia é o `<app-estado-vazio>` (`shared/components/estado-vazio/`): bloco branco centralizado com ícone
+num círculo laranja claro (opcional), título, texto (opcional) e a ação que a tela colocar dentro.
+
+```html
+<app-estado-vazio [icone]="icones.vazio" titulo="Nenhum pedido disponível"
+                  texto="Nenhuma solicitação disponível nas suas categorias.">
+  <a class="btn btn--primario" routerLink="/cliente/solicitar-orcamento">Solicitar orçamento</a>  <!-- opcional -->
+</app-estado-vazio>
+```
+
+O título é um `<p>` com destaque, não um heading. Modelo: a lista de pedidos de `hub-prestador.component.html`.
+
 ### Card e etiqueta
 
 ```html
