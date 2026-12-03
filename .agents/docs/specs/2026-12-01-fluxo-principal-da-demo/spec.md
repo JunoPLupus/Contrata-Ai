@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-03 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 17 (concluída))
+- **Atualizado em:** 2026-12-03 — cores: texto dos botões em azul escuro sobre o laranja e azul-índigo no título, na aba ativa, no item ativo do menu e no nome do logo (correção da leitura do desenho, na abertura da task 18)
 - **Aprovada em:** 2026-12-03, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -17,8 +17,9 @@
 - Conversa de 2026-12-03: prazo estendido de novo, até 2026-12-15; meta do Juno de terminar até 2026-12-13,
   para testar com algumas pessoas e não deixar o deploy para o último dia.
 - Desenho de "Meus pedidos" feito pelo Juno em 2026-12-03 (abas, card com a quantidade de orçamentos na cor
-  do status, estado vazio, botão flutuante) e as cores que ele testou: botões em azul escuro, título e aba
-  ativa em azul, por causa do contraste ruim do branco sobre o laranja.
+  do status, estado vazio, botão flutuante) e as cores que ele testou: texto e ícone dos botões em azul
+  escuro sobre o laranja, por causa do contraste ruim do branco sobre o laranja; título, aba ativa, item ativo
+  do menu e nome do logo em azul-índigo (#13136F).
 - Referência visual das abas de "Meus contratos": abas com ícone e rótulo e um traço sob a aba ativa (imagem
   enviada pelo Juno em 2026-12-01), no estilo visual do próprio ContrataAí.
 
@@ -68,8 +69,8 @@ Ao final, isto é verdade:
   vazio), biblioteca de ícones única, layout único com menu superior, migração das três telas já consertadas
   (pedido geral, hub do prestador, fazer orçamento) e remoção dos estilos que ficarem sem uso nelas; um guia
   curto de front registrando esse padrão.
-- Cores da base visual com contraste: botões em azul escuro (sem texto branco sobre o laranja), título da
-  página e aba ativa em azul; tons da etiqueta de status iguais em todas as telas: aberto em azul, aceito em
+- Cores da base visual com contraste: texto e ícone dos botões em azul escuro sobre o laranja (sem branco
+  sobre o laranja); título da página, aba ativa, item ativo do menu e nome do logo em azul-índigo; tons da etiqueta de status iguais em todas as telas: aberto em azul, aceito em
   verde e cancelado em vermelho.
 - Campo de seleção próprio da base visual, com a lista aberta no visual do sistema (não a do navegador). No
   pedido geral, categoria e subcategoria viram um campo só, pesquisável, com as categorias como títulos de
@@ -151,7 +152,8 @@ Ao final, isto é verdade:
   "Cancelado" em vermelho; os mesmos tons valem para o pedido aberto no hub do prestador — descartados:
   "Concluída" para o pedido com orçamento aceito (o serviço nem começou; quem conclui é o contrato) e
   "Encerrado" (não diz se foi aceito) — conversa de 2026-12-03.
-- Botões em azul escuro, título da página e aba ativa em azul, numa task própria de cores antes de "Meus
+- Texto e ícone dos botões em azul escuro sobre o laranja; título da página, aba ativa, item ativo do menu e
+  nome do logo em azul-índigo (#13136F), numa task própria de cores antes de "Meus
   pedidos" — descartados: mudar as cores dentro de "Meus pedidos" (a task passaria a mexer na base inteira) e
   depois da demo (o branco sobre o laranja fica com contraste ruim) — conversa de 2026-12-03.
 - Um layout único para os dois perfis, com menu superior — descartados: manter os dois layouts e só mover

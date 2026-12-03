@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-03 — quantidade de orçamentos em `GET /solicitacoes` (task 19), cores da base (task 18), tela do pedido na 11
+- **Atualizado em:** 2026-12-03 — cores da task 18 corrigidas (texto do botão em azul escuro, azul-índigo novo)
 
 ## Referências técnicas
 
@@ -36,7 +36,8 @@
   `buscarPorIdSolicitacao` que o repositório de orçamentos já tem (todos os status: no pedido encerrado ou
   cancelado, conta os que ele recebeu) — descartado: contagem em lote por agregação (método novo no
   repositório; vai junto da busca em lote do estacionamento) — conversa de 2026-12-03.
-- **Cores com contraste** por variáveis: botão primário em azul escuro, título da página e aba ativa em azul;
+- **Cores com contraste** por variáveis: texto do botão primário em `--color-navy` sobre o laranja; título da página, aba ativa, item ativo do menu
+  e nome do logo num azul-índigo novo (#13136F);
   etiqueta com tons por significado (`--info` aberto, `--sucesso` aceito, `--erro` cancelado, nova), aplicados
   também no hub — task 18, conversa de 2026-12-03.
 - A tela do pedido (11) busca o pedido em `GET /solicitacoes/:id`, que já existe, além dos orçamentos —
