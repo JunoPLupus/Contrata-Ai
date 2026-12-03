@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { LoginComponent } from './features/auth/login/login.component';
 import { authGuard } from './core/guards/auth.guard';
@@ -64,6 +65,13 @@ export const routes: Routes = [
       },
       { path: '**', redirectTo: 'hub' },
     ],
+  },
+  {
+    // Vitrine dos componentes, só em desenvolvimento: no build de produção não casa e cai no '**'.
+    path: 'vitrine',
+    canMatch: [() => isDevMode()],
+    loadComponent: () =>
+      import('./features/vitrine/vitrine.component').then(m => m.VitrineComponent),
   },
   { path: '**', redirectTo: 'login' },
 ];

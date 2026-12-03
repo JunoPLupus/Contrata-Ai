@@ -161,6 +161,38 @@ num círculo laranja claro (opcional), título, texto (opcional) e a ação que 
 
 O título é um `<p>` com destaque, não um heading. Modelo: a lista de pedidos de `hub-prestador.component.html`.
 
+### Abas
+
+Lista separada em situações (ex.: "Abertos" e "Encerrados") é o `<app-abas>` (`shared/components/abas/`):
+abas com ícone e rótulo, traço laranja sob a ativa e um painel com o conteúdo que a tela colocar dentro. A
+**tela guarda a aba ativa** (`[(ativa)]`) e filtra a lista com um `computed`; o componente só desenha e
+avisa a troca. O teclado segue o padrão ARIA de abas: só a ativa entra no Tab, ←/→ trocam de aba (dando a
+volta) e Home/End vão à primeira e à última.
+
+```html
+<app-abas rotulo="Situação dos pedidos" [abas]="abas" [(ativa)]="aba">   <!-- rotulo: nome acessível -->
+  @for (pedido of pedidosDaAba(); track pedido.id) { … }                  <!-- ou o estado vazio da aba -->
+</app-abas>
+```
+
+```ts
+readonly abas: Aba[] = [
+  { id: 'abertos', rotulo: 'Abertos', icone: faFolderOpen },
+  { id: 'encerrados', rotulo: 'Encerrados', icone: faBoxArchive },
+];
+readonly aba = signal('abertos');
+readonly pedidosDaAba = computed(() => /* filtra pela aba() */);
+```
+
+Modelo: `features/vitrine/vitrine.component.ts`.
+
+### Vitrine
+
+`http://localhost:4200/vitrine` mostra os componentes da base com dados de exemplo, sem login e sem API,
+para ver um componente antes de uma tela usá-lo. Só existe em desenvolvimento (`canMatch` com
+`isDevMode()` em `app.routes.ts`; no build de produção a URL cai no login). É temporária: quando não servir
+mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.spec.ts` e esta seção.
+
 ### Card e etiqueta
 
 ```html

@@ -38,6 +38,13 @@ describe('rotas do app', () => {
     expect(router.url).toBe('/login');
   });
 
+  it('a vitrine abre sem login em desenvolvimento', async () => {
+    localStorage.clear();
+
+    await router.navigateByUrl('/vitrine');
+    expect(router.url).toBe('/vitrine');
+  });
+
   it('área do prestador sem idPrestador no token volta para a home da cliente', async () => {
     localStorage.setItem('token', tokenDeTeste({ idCliente: 'c1' }));
 
