@@ -51,7 +51,8 @@ porque têm comportamento (estado, eventos).
    (`.btn--secundario`) e use-a. Ajuste de posição numa tela (margem, `flex`) pode ficar na tela, numa classe
    da própria tela.
 4. **Larguras e grades são da tela** (`max-width`, `grid-template-columns`): não são espaçamento, podem ficar
-   com valor próprio. O recuo e a largura do conteúdo vão para o layout (task do layout único).
+   com valor próprio. O recuo e a largura máxima do conteúdo são do layout (`.conteudo` do `logado-layout`):
+   tela nova não põe `padding` em volta da página.
 5. **Classes em português, no BEM:** `bloco__elemento--variante` (`.campo__caixa--erro`). Variáveis no padrão
    do `:root` (`--color-…`, `--space-…`, `--font-size-…`).
 6. **Ícones são do Font Awesome**, importados um a um no componente (`<fa-icon [icon]="icones.data" />`).
@@ -127,6 +128,24 @@ de um `.campo__caixa`. O visual vem do `_select.scss`; não importe o tema pront
 - Valor inicial `null`, não `''`: com `''`, o campo procura um item de id vazio e mostra um rótulo em branco.
 - Sem `<label for>` (ex.: ao lado de outro campo): `ariaLabel="…"`.
 - Modelo: o campo de categoria de `solicitar-orcamento.component.html`.
+
+### Layout e menu suspenso
+
+As duas áreas logadas (`/cliente` e `/prestador`) usam o mesmo `LogadoLayoutComponent`, que lê o perfil do
+`data: { perfil }` da rota em `app.routes.ts`. Os itens do menu de cada área ficam na constante `AREAS` do
+layout; tela nova de uma área entra como rota filha dela, e só vira item do menu se a spec pedir.
+
+O menu suspenso (`shared/components/menu-suspenso/`) é um botão que abre um painel. O conteúdo do botão leva o
+atributo `gatilho`; o resto vai para o painel. Ele fecha ao escolher um item, com Esc e com clique fora.
+
+```html
+<app-menu-suspenso rotulo="Menu da conta">        <!-- rotulo: nome acessível do botão -->
+  <span gatilho>…avatar…</span>
+  <div class="menu-suspenso__cabecalho">…texto…</div>   <!-- opcional -->
+  <a class="menu-suspenso__item" routerLink="…"><fa-icon [icon]="…" /> Mudar perfil</a>
+  <button type="button" class="menu-suspenso__item" (click)="…"><fa-icon [icon]="…" /> Sair</button>
+</app-menu-suspenso>
+```
 
 ### Card e etiqueta
 
