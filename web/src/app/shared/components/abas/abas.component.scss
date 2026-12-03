@@ -1,0 +1,63 @@
+// Abas: ícone e rótulo, traço laranja sob a ativa. Guia: .agents/docs/guides/front.md
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.abas__lista {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.abas__aba {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  // Traço transparente em todas: a ativa só muda a cor, sem mudar a altura. Sobrepõe a linha da lista.
+  margin-bottom: calc(-1 * var(--border-width));
+  border-bottom: var(--border-width-destaque) solid transparent;
+  border-radius: var(--radius-input) var(--radius-input) 0 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+
+  &:hover {
+    background: var(--color-hover-neutro);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: -2px;
+  }
+}
+
+.abas__aba--ativa {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.abas__painel {
+  padding-top: var(--space-6);
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+}
+
+// No celular, as abas dividem a largura.
+@media (max-width: bp.$celular) {
+  .abas__lista {
+    gap: 0;
+  }
+
+  .abas__aba {
+    flex: 1;
+    padding: var(--space-3) var(--space-2);
+  }
+}

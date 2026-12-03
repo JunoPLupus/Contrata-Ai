@@ -1,8 +1,8 @@
 # Task: Componente de abas
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-03
-- **Atualizado em:** 2026-12-03 — criação
+- **Atualizado em:** 2026-12-03 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -172,14 +172,97 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-03 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-06` criada a partir da `main` no commit de base `049b7fec`.
+- 2026-12-03 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-03 — antes: `ng test` 12 arquivos / 64 testes passando, 1 falha já existente (`app.spec.ts`,
+  "should render title"); `ng build` ok.
+- 2026-12-03 — componente `abas` (barra, painel, clique, setas, Home/End e ARIA) com 5 testes; vitrine
+  `/vitrine` com `canMatch` de desenvolvimento e o teste da rota; guia de front (abas e vitrine).
+- 2026-12-03 — depois: `ng test` 13 arquivos / 70 testes passando, a mesma falha já existente; `ng build`
+  ok; busca de valores escritos à mão vazia no componente e na vitrine (saída 1, sem linhas).
+- 2026-12-03 — mutação: 5 mutantes (clique sem atualizar a `ativa`; seta → sem volta; `tabindex` 0 em
+  todas; `aria-selected` sempre `true`; painel sem `aria-labelledby`), 5 mortos.
+- 2026-12-03 — navegador: `contrataai-web-dev` estava parado (saiu com erro havia 15 h); subi com
+  `docker start`. `/vitrine` sem login no desktop e no celular (375 px): clique, seta → com foco e traço na
+  aba nova, estado vazio em "Encerrados", abas dividindo a largura no celular. Ajuste: espaço entre o
+  cabeçalho da vitrine e a seção.
+- 2026-12-03 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** componente standalone `<app-abas>` em `shared/components/abas/` (ícone e rótulo, traço
+  laranja sob a ativa, um painel com o conteúdo projetado, padrão ARIA de abas com setas e Home/End, aba ativa
+  guardada pela tela com `[(ativa)]`); vitrine `/vitrine`, só em desenvolvimento e sem login, mostrando as
+  abas com pedidos de exemplo e o estado vazio; guia de front com as abas e a vitrine.
+- **Arquivos alterados:** os previstos: os 4 arquivos do componente, os 3 da vitrine, `app.routes.ts`,
+  `app.routes.spec.ts`, o guia de front e esta task. `_variaveis.scss` não mudou (nenhuma variável faltou).
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - a vitrine fica fora do layout logado, então faz o próprio recuo e largura, com os valores do `.conteudo`
+    do `logado-layout`;
+  - o traço transparente existe em todas as abas, para a ativa não mudar de altura, e sobrepõe a linha da
+    lista;
+  - o painel tem `tabindex="0"` (padrão ARIA, para o foco chegar ao conteúdo quando ele não tem nada focável).
+- **Testes antes de começar:** `ng test` 12 arquivos / 64 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 13 arquivos / 70 testes passando (eram 64), a mesma falha já existente;
+  `ng build` ok; busca de valores escritos à mão vazia. Mutação: 5 mutantes, 5 mortos.
+- **Evidência por critério:** nenhum critério nesta task. Passando: os 5 testes de `abas.component.spec.ts`
+  e "a vitrine abre sem login em desenvolvimento" em `app.routes.spec.ts`.
+- **Checagens não feitas:** o bloqueio da vitrine no build de produção não foi aberto no navegador: o
+  `ng build` gera o pedaço da vitrine (carga sob demanda), mas a rota só casa com `isDevMode()`, que é falso
+  em produção; conferido pela leitura do código. A aprovação do visual é do Juno, na vitrine.
+- **Ficou para depois:** usar as abas em "Meus pedidos" (`10-meus-pedidos.md`) e "Meus contratos"
+  (`14-meus-contratos.md`); apagar a vitrine quando não servir mais (estacionamento); redesenho do hub com
+  abas (estacionamento).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona o componente de abas
+
+  - abas com ícone e rótulo, traço sob a ativa e um painel com o conteúdo
+    da tela;
+  - teclado no padrão ARIA de abas: setas, Home e End;
+  - a tela guarda a aba ativa com [(ativa)].
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/06-abas.md
+  ```
+
+  Arquivos:
+  - `web/src/app/shared/components/abas/abas.component.ts`
+  - `web/src/app/shared/components/abas/abas.component.html`
+  - `web/src/app/shared/components/abas/abas.component.scss`
+  - `web/src/app/shared/components/abas/abas.component.spec.ts`
+
+  ```text
+  feat(web): Adiciona a vitrine dos componentes, só em desenvolvimento
+
+  - rota /vitrine sem login, liberada só com isDevMode();
+  - mostra as abas com pedidos de exemplo e o estado vazio;
+  - guia de front com as abas e a vitrine.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/06-abas.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/vitrine/vitrine.component.ts`
+  - `web/src/app/features/vitrine/vitrine.component.html`
+  - `web/src/app/features/vitrine/vitrine.component.scss`
+  - `web/src/app/app.routes.ts`
+  - `web/src/app/app.routes.spec.ts`
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(web): Fecha a task do componente de abas
+
+  - fechamento da task 06 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/06-abas.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/06-abas.md`
