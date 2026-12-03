@@ -1,0 +1,16 @@
+<button
+  #botao
+  type="button"
+  class="menu-suspenso__botao"
+  [attr.aria-label]="rotulo()"
+  [attr.aria-expanded]="aberto()"
+  [attr.aria-controls]="idPainel"
+  (click)="alternar()"
+>
+  <ng-content select="[gatilho]" />
+</button>
+
+<!-- Escondido com [hidden], não com @if: o conteúdo projetado só existe uma vez. -->
+<div class="menu-suspenso__painel" [id]="idPainel" [hidden]="!aberto()" (click)="aoClicarNoPainel($event)">
+  <ng-content />
+</div>

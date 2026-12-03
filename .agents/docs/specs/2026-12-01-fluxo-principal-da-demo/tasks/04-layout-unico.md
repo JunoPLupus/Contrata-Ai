@@ -1,8 +1,8 @@
 # Task: Layout único com menu superior e menu suspenso do avatar
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-02
-- **Atualizado em:** 2026-12-02 — criação
+- **Atualizado em:** 2026-12-03 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -129,8 +129,8 @@ nada
 
 - `web/src/app/app.routes.ts` e `web/src/app/app.routes.spec.ts`
 - `web/src/app/shared/layouts/logado/logado-layout.component.ts` (e `.html`, `.scss`)
-- `web/src/app/shared/layouts/prestador/prestador-layout.component.ts` (e `.html`)
-- `web/src/app/shared/components/header-logado/header-logado.component.html`
+- o `prestador-layout` e o `header-logado` antigos, apagados por esta task (versão no commit de base
+  `dc8e39bb`)
 - `web/src/app/core/services/auth.service.ts` e `web/src/app/core/guards/auth.guard.ts`
 - `web/src/app/features/prestador/hub/hub-prestador.component.spec.ts` (modelo de teste)
 - `.agents/docs/guides/front.md`
@@ -186,7 +186,7 @@ Teste que quebrar e não estiver no eixo de testes é regressão até prova em c
 | CA-13 | `logado-layout.component.spec.ts` — "mostra os itens do prestador no mesmo layout, com o avatar azul (CA-13)" |
 | CA-13 | `logado-layout.component.spec.ts` — "abre o menu suspenso do avatar com o nome, o perfil atual, Mudar perfil e Sair (CA-13)" |
 | CA-13 | `logado-layout.component.spec.ts` — "esconde Mudar perfil quando o token não tem idPrestador (CA-13)" |
-| CA-13 | `logado-layout.component.spec.ts` — "não mostra Finanças, Mensagens, Perfil nem Meus serviços (CA-13)" |
+| CA-13 | `logado-layout.component.spec.ts` — "não mostra Finanças, Mensagens, Perfil nem Meus serviços em %s (CA-13)" (as duas áreas) |
 | CA-13 | `logado-layout.component.spec.ts` — "Sair limpa a sessão e vai para o login (CA-13)" |
 
 Fora do critério, mas pedidos pelo design: `prestador.guard.spec.ts` (sem `idPrestador` → `/cliente/home`;
@@ -213,14 +213,151 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-02 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-04` criada a partir da `main` no commit de base `dc8e39bb`.
+- 2026-12-02 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-02 — antes: `ng test` 7 arquivos / 36 testes passando, 1 falha já existente (`app.spec.ts`, "should
+  render title"); `ng build` ok.
+- 2026-12-02 — serviço do nome (`usuario-logado.service.ts`), `prestadorGuard`, menu suspenso, `logado-layout`
+  reescrito para as duas áreas, rotas com `data: { perfil }`; `prestador-layout` e `header-logado` apagados.
+- 2026-12-02 — o `git rm` dos layouts antigos deixou as remoções no staging; desfeito com
+  `git restore --staged` (o staging é do Juno, pela IDE).
+- 2026-12-02 — depois: `ng test` 11 arquivos / 60 testes passando, a mesma falha já existente; `ng build` ok;
+  busca de valores escritos à mão vazia no layout e no menu suspenso (saída 1, sem linhas).
+- 2026-12-02 — mutação: 6 mutantes (sem o `@if` do "Mudar perfil"; guard sempre `true`; itens da cliente
+  trocados pelos do prestador; Esc não fecha; "Sair" não limpa o nome; avatar sem a cor do prestador), 6 mortos.
+- 2026-12-02 — governança: os dois caminhos de "Ler antes de começar" apagados por esta task davam erro;
+  trocados pela referência ao commit de base.
+- 2026-12-02 — navegador não conferido: não há `DEMO_SENHA` no `api/.env` para entrar com as contas de demo, e
+  gerar um token assinado com o segredo de dev foi bloqueado pela permissão do agente.
+- 2026-12-03 — revisão: o Juno redesenhou o topo do menu da conta (avatar grande, "Olá, Juno!" (primeiro nome) e o
+  perfil numa etiqueta, centralizados) e trocou o ícone do "Sair" por `faArrowRightFromBracket`. Aplicado;
+  `--avatar-size-grande` novo. `ng test` 60 passando, a mesma falha já existente; `ng build` ok; busca vazia.
+- 2026-12-03 — revisão no navegador do Juno: o avatar ficou sem nome ("Olá!" e ícone de usuário) porque o
+  token salvo tinha vencido: 403 em `GET /clientes` e também em `GET /solicitacoes` da home, que não é desta
+  task. Redirecionar para o login com o token vencido foi para o estacionamento. Menu aprovado para a demo.
+- 2026-12-03 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** um layout só (`logado-layout`) nas duas áreas, com menu superior (logo, "Meus Pedidos"
+  ou "Pedidos", "Meus Contratos", com ícones), avatar com a inicial na cor do perfil e a seta, e o menu
+  suspenso com avatar grande, "Olá, Juno!" (primeiro nome), o perfil numa etiqueta, "Mudar perfil" (só com `idPrestador`) e "Sair"; nome vindo de
+  `GET /clientes`, guardado em memória; `prestadorGuard` na área `/prestador`; componente de menu suspenso;
+  guia de front atualizado. Saem o menu lateral, o `header-logado`, os itens inventados e os emojis.
+- **Arquivos alterados:** os previstos: criados o menu suspenso (4), o `prestadorGuard` e o spec, o
+  `usuario-logado.service.ts` e o spec, e o `logado-layout.component.spec.ts`; alterados o `logado-layout`
+  (3), `app.routes.ts` e `.spec.ts`, `_variaveis.scss` (`--avatar-size`, `--avatar-size-grande` e `--shadow-item-ativo`) e o guia de
+  front; apagados `prestador-layout` (3) e `header-logado` (3); esta task. Nenhum arquivo das telas mudou.
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - menu suspenso no padrão "disclosure" (`aria-expanded` + `aria-controls`), sem o `aria-haspopup` previsto:
+    `aria-haspopup="menu"` promete `role="menu"` e navegação por setas, que um painel com dois itens não tem;
+  - painel escondido com `[hidden]`, não `@if`: o conteúdo projetado (`ng-content`) só existe uma vez; o
+    componente sem encapsulamento, para as classes `menu-suspenso__…` valerem no conteúdo projetado;
+  - Esc devolve o foco ao botão (piso de acessibilidade);
+  - o nome guardado fica preso ao token que o buscou: outro login sem "Sair" busca o nome da conta nova; uma
+    resposta que chega depois do "Sair" é descartada;
+  - no celular, a seta do avatar some (o avatar já é o botão), além do texto do logo;
+  - recuo e largura do conteúdo no layout (`.conteudo`: 80rem, `--space-6`, `--space-4` no celular). O hub e
+    fazer orçamento ainda têm recuo próprio, que soma ao do layout: fica para quando as telas forem mexidas
+    (Não deve mudar);
+  - topo do menu da conta redesenhado pelo Juno na revisão: avatar grande, "Olá, Juno!" (primeiro nome) ("Olá!"
+    sem nome) e o perfil na `.etiqueta--neutra` global, que deixa o texto em maiúsculas ("CLIENTE"), como as
+    outras etiquetas; ícone do "Sair" trocado por `faArrowRightFromBracket`, pedido do Juno;
+  - helper do token de teste repetido nos três specs que o usam (3 linhas), em vez de um arquivo novo fora
+    dos previstos.
+- **Testes antes de começar:** `ng test` 7 arquivos / 36 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 11 arquivos / 60 testes passando (eram 36), a mesma falha já existente;
+  `ng build` ok; busca de valores escritos à mão vazia. Mutação: 6 mutantes, 6 mortos.
+- **Evidência por critério:** CA-13 → em `logado-layout.component.spec.ts`, passando: "mostra os itens da
+  cliente e o avatar laranja com a inicial do nome (CA-13)", "mostra os itens do prestador no mesmo layout,
+  com o avatar azul (CA-13)", "abre o menu suspenso do avatar com o nome, o perfil atual, Mudar perfil e Sair
+  (CA-13)", "esconde Mudar perfil quando o token não tem idPrestador (CA-13)", "não mostra Finanças,
+  Mensagens, Perfil nem Meus serviços em %s (CA-13)" (as duas áreas) e "Sair limpa a sessão e vai para o
+  login (CA-13)". Fora do critério: guard (2), menu suspenso (5), serviço do nome (6) e a rota do prestador
+  sem `idPrestador` em `app.routes.spec.ts`.
+- **Checagens não feitas:** a checagem manual no navegador (desktop e celular, as duas contas de demo, as
+  três telas do fluxo dentro do layout novo e a home da cliente): sem `DEMO_SENHA` no `api/.env` o agente não
+  entra com as contas de demo. O Juno conferiu o menu no navegador na revisão (com o token vencido; o nome com
+  um login novo não foi visto).
+- **Ficou para depois:** recuo próprio do hub e de fazer orçamento (soma ao do layout); o menu "hambúrguer" e
+  os ícones contornados, se o Juno pedir depois de ver no navegador; as rotas `contratos` na
+  `14-meus-contratos.md`; token vencido mandar para o login (estacionamento).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Protege a área do prestador para quem tem esse perfil
+
+  - sem idPrestador no token, /prestador volta para /cliente/home
+    (antes a cliente caía no 403 do hub).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/04-layout-unico.md
+  ```
+
+  Arquivos:
+  - `web/src/app/core/guards/prestador.guard.ts`
+  - `web/src/app/core/guards/prestador.guard.spec.ts`
+
+  ```text
+  feat(web): Adiciona o layout único com menu superior e menu do avatar
+
+  - cliente e prestador usam o mesmo layout, com o perfil no data
+    da rota e os itens do perfil no menu superior;
+  - avatar com a inicial na cor do perfil; o menu suspenso tem a
+    saudação com o primeiro nome, o perfil atual, Mudar perfil (só
+    com idPrestador) e Sair;
+  - nome buscado em GET /clientes uma vez e guardado em memória;
+  - saem o menu lateral, o header-logado, os itens inventados e os
+    emojis.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/04-layout-unico.md
+  ```
+
+  Arquivos:
+  - `web/src/app/core/services/usuario-logado.service.ts`
+  - `web/src/app/core/services/usuario-logado.service.spec.ts`
+  - `web/src/app/shared/components/menu-suspenso/menu-suspenso.component.ts`
+  - `web/src/app/shared/components/menu-suspenso/menu-suspenso.component.html`
+  - `web/src/app/shared/components/menu-suspenso/menu-suspenso.component.scss`
+  - `web/src/app/shared/components/menu-suspenso/menu-suspenso.component.spec.ts`
+  - `web/src/app/shared/layouts/logado/logado-layout.component.ts`
+  - `web/src/app/shared/layouts/logado/logado-layout.component.html`
+  - `web/src/app/shared/layouts/logado/logado-layout.component.scss`
+  - `web/src/app/shared/layouts/logado/logado-layout.component.spec.ts`
+  - `web/src/app/shared/layouts/prestador/prestador-layout.component.ts`
+  - `web/src/app/shared/layouts/prestador/prestador-layout.component.html`
+  - `web/src/app/shared/layouts/prestador/prestador-layout.component.scss`
+  - `web/src/app/shared/components/header-logado/header-logado.component.ts`
+  - `web/src/app/shared/components/header-logado/header-logado.component.html`
+  - `web/src/app/shared/components/header-logado/header-logado.component.scss`
+  - `web/src/app/app.routes.ts`
+  - `web/src/app/app.routes.spec.ts`
+  - `web/src/styles/_variaveis.scss`
+
+  ```text
+  docs(web): Adiciona o layout e o menu suspenso ao guia de front
+
+  - layout único e menu suspenso nas peças prontas;
+  - recuo e largura do conteúdo são do layout.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/04-layout-unico.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(web): Fecha a task do layout único
+
+  - fechamento da task 04 com os testes de antes e depois.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/04-layout-unico.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/04-layout-unico.md`

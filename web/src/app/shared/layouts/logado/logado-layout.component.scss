@@ -1,5 +1,176 @@
-.logado-content {
-  max-width: 1280px;
+// Layout das áreas logadas: barra superior e o recuo/largura do conteúdo.
+@use 'breakpoints' as bp;
+
+// ── Barra superior ──────────────────────────────────────────────────────────
+// sticky, não fixed: o conteúdo começa logo abaixo, sem um padding-top igual à altura da barra.
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-white);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.topo__barra {
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 88px 24px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+}
+
+.topo__logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  border-radius: var(--radius-input);
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+}
+
+.topo__logo-icone {
+  color: var(--color-accent);
+}
+
+// ── Itens do menu ───────────────────────────────────────────────────────────
+.topo__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topo__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: -2px;
+    border-radius: var(--radius-input);
+  }
+}
+
+.topo__item--ativo {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-item-ativo);
+}
+
+// ── Avatar e menu da conta ──────────────────────────────────────────────────
+.topo__conta {
+  justify-self: end;
+}
+
+.topo__gatilho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// A cor do avatar diz em que área a pessoa está.
+.avatar {
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+// Inicial escura no laranja: branco sobre o laranja não tem contraste suficiente.
+.avatar--cliente {
+  background: var(--color-accent);
+  color: var(--color-text-primary);
+}
+
+.avatar--prestador {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+.topo__seta {
+  font-size: var(--font-size-sm);
+}
+
+.avatar--grande {
+  width: var(--avatar-size-grande);
+  height: var(--avatar-size-grande);
+  font-size: var(--font-size-xl);
+}
+
+// Cabeçalho do menu da conta: avatar grande, saudação e o perfil atual, centralizados.
+.conta {
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+}
+
+.conta__saudacao {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.conta__perfil {
+  align-self: center;
+}
+
+// ── Conteúdo ────────────────────────────────────────────────────────────────
+.conteudo {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+// ── Celular: logo só com o ícone, itens mais juntos ─────────────────────────
+@media (max-width: bp.$celular) {
+  .topo__barra {
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .topo__logo-texto {
+    display: none;
+  }
+
+  .topo__menu {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .topo__item {
+    padding: var(--space-3) var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .topo__seta {
+    display: none;
+  }
+
+  .conteudo {
+    padding: var(--space-4);
+  }
 }

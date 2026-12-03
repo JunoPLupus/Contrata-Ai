@@ -1,0 +1,80 @@
+// Menu suspenso: botão + painel. Sem encapsulamento (ver o .ts): tudo aqui leva o prefixo `menu-suspenso`.
+
+.menu-suspenso {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu-suspenso__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--color-hover-neutro);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+}
+
+.menu-suspenso__painel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 10;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  background: var(--color-white);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-lista);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Bloco de texto no topo do painel (ex.: nome e perfil), separado dos itens.
+.menu-suspenso__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  margin-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.menu-suspenso__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-input);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--color-hover-neutro);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: -2px;
+  }
+
+  fa-icon {
+    color: var(--color-text-secondary);
+  }
+}

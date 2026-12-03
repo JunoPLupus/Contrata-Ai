@@ -58,6 +58,7 @@
   --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.07);
   --shadow-accent: 0 4px 16px var(--color-accent-muted);
   --shadow-lista: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-item-ativo: inset 0 -2px 0 var(--color-accent);  // traço sob o item ativo do menu, sem mudar a altura
   --focus-ring: 0 0 0 3px var(--color-accent-soft);
   --focus-outline: 2px solid var(--color-accent);
 
@@ -65,6 +66,8 @@
   --control-height: 3rem;
   --textarea-min-height: 7.5rem;
   --lista-altura-max: 18rem;
+  --avatar-size: 2.5rem;
+  --avatar-size-grande: 3rem;
 
   --transition-fast: 0.18s ease;
 }
