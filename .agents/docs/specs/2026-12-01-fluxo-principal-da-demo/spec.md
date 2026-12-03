@@ -1,8 +1,8 @@
 # Spec: Fluxo principal da demo
 
-- **Status:** `em andamento`
+- **Status:** `rascunho`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-02 — campo de seleção próprio, com categoria pesquisável e agrupada no pedido geral
+- **Atualizado em:** 2026-12-03 — quantidade de orçamentos no card do pedido, card clicável que leva à tela do pedido com os orçamentos, cores da base visual e prazo até 2026-12-15
 - **Aprovada em:** 2026-12-01, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -14,6 +14,11 @@
   (aceitar orçamento), RF15 e UC15 (WhatsApp do prestador liberado no aceite).
 - Conversa de 2026-12-01: prazo estendido pelo professor até 2026-12-10 à noite; escopo cortado ao fluxo
   principal; as telas são implementadas direto no código, sem ferramenta de design.
+- Conversa de 2026-12-03: prazo estendido de novo, até 2026-12-15; meta do Juno de terminar até 2026-12-13,
+  para testar com algumas pessoas e não deixar o deploy para o último dia.
+- Desenho de "Meus pedidos" feito pelo Juno em 2026-12-03 (abas, card com a quantidade de orçamentos na cor
+  do status, estado vazio, botão flutuante) e as cores que ele testou: botões em azul escuro, título e aba
+  ativa em azul, por causa do contraste ruim do branco sobre o laranja.
 - Referência visual das abas de "Meus contratos": abas com ícone e rótulo e um traço sob a aba ativa (imagem
   enviada pelo Juno em 2026-12-01), no estilo visual do próprio ContrataAí.
 
@@ -29,7 +34,7 @@ tela a tela.
 
 ### Objetivo
 
-Um fluxo de ponta a ponta, com dados reais e visual consistente, para a apresentação de 2026-12-10: a cliente
+Um fluxo de ponta a ponta, com dados reais e visual consistente, para a apresentação de 2026-12-15: a cliente
 faz um pedido geral, prestadores orçam, a cliente aceita um orçamento confirmando o aviso de pagamento, o
 contrato mostra o WhatsApp do prestador, e os dois lados acompanham os contratos.
 
@@ -37,7 +42,8 @@ Ao final, isto é verdade:
 
 1. Os dois perfis usam o mesmo layout, com menu superior, ícones de uma biblioteca única e componentes
    visuais compartilhados.
-2. A cliente vê os pedidos dela e, em cada um, os orçamentos recebidos com o nome do prestador.
+2. A cliente vê os pedidos dela com a quantidade de orçamentos recebidos e, em cada pedido, a descrição
+   completa e os orçamentos com o nome do prestador.
 3. A cliente aceita um orçamento só depois de confirmar ciência do aviso de pagamento, e chega ao contrato
    com o WhatsApp do prestador em um link que abre a conversa.
 4. Cliente e prestador veem os próprios contratos, separados em ativos e encerrados.
@@ -48,7 +54,8 @@ Ao final, isto é verdade:
 | "Mudar perfil" e "Sair" | soltos no fim da página da cliente | menu suspenso do avatar, nos dois perfis |
 | Ícones | emojis e caracteres soltos | biblioteca de ícones única |
 | Home da cliente ("Meus pedidos") | dados de exemplo e blocos inventados (dica, conversas, histórico) | os pedidos reais da cliente |
-| Orçamentos do pedido | botão "Ver orçamentos" não faz nada | lista com nome do prestador, valor, prazo e descrição, e o aceite |
+| Quantidade de orçamentos | não aparece | no card de cada pedido |
+| Orçamentos do pedido | botão "Ver orçamentos" não faz nada | tela do pedido (descrição completa, status, data) com os orçamentos: nome do prestador, valor, prazo e descrição, e o aceite |
 | Contrato | não existe tela | detalhe do contrato e "Meus contratos" nos dois perfis |
 | Finanças e Mensagens (prestador) | telas inventadas no menu | removidas |
 | Perfil e Meus serviços (prestador) | no menu, com defeitos | fora do menu até serem consertadas |
@@ -61,6 +68,9 @@ Ao final, isto é verdade:
   vazio), biblioteca de ícones única, layout único com menu superior, migração das três telas já consertadas
   (pedido geral, hub do prestador, fazer orçamento) e remoção dos estilos que ficarem sem uso nelas; um guia
   curto de front registrando esse padrão.
+- Cores da base visual com contraste: botões em azul escuro (sem texto branco sobre o laranja), título da
+  página e aba ativa em azul; tons da etiqueta de status iguais em todas as telas: aberto em azul, aceito em
+  verde e cancelado em vermelho.
 - Campo de seleção próprio da base visual, com a lista aberta no visual do sistema (não a do navegador). No
   pedido geral, categoria e subcategoria viram um campo só, pesquisável, com as categorias como títulos de
   grupo e só as subcategorias escolhíveis; a unidade do prazo de fazer orçamento usa o mesmo campo, sem
@@ -69,15 +79,19 @@ Ao final, isto é verdade:
   dois, "Mudar perfil" e "Sair" ficam num menu suspenso que abre ao clicar no avatar (círculo com a inicial
   do nome).
 - "Meus pedidos" da cliente com os pedidos reais, nas abas "Abertos" e "Encerrados": descrição resumida,
-  status, data e o botão "Ver orçamentos" (pedido aberto) ou "Ver contrato" (pedido com orçamento aceito); o
-  atalho para um novo pedido continua na tela, fora do menu.
-- Orçamentos de um pedido: nome do prestador, valor, prazo e descrição de cada um; aceite com o aviso de
-  pagamento e confirmação de ciência; depois do aceite, a cliente vai direto ao contrato.
+  status, data e a quantidade de orçamentos recebidos; o card inteiro é clicável e leva à tela do pedido,
+  em qualquer status; o atalho para um novo pedido continua na tela, fora do menu.
+- Tela do pedido: a descrição completa, o status e a data do pedido e, abaixo, os orçamentos (nome do
+  prestador, valor, prazo e descrição de cada um); aceite com o aviso de pagamento e confirmação de ciência,
+  só no pedido aberto; depois do aceite, a cliente vai direto ao contrato; no pedido com orçamento aceito, o
+  aceito aparece destacado, com o link "Ver contrato"; no pedido cancelado, os orçamentos aparecem só para
+  leitura.
 - Detalhe do contrato: para a cliente, o WhatsApp do prestador como link que abre a conversa, com uma mensagem
   padrão curta; para o prestador, o aviso de que a cliente vai entrar em contato pelo WhatsApp.
 - "Meus contratos" nos dois perfis, com as abas "Ativos" e "Encerrados".
-- A API passa a informar o nome do prestador na lista de orçamentos de um pedido e um resumo em cada contrato
-  da lista de contratos (descrição do pedido, nome da outra parte e valor do orçamento).
+- A API passa a informar a quantidade de orçamentos em cada pedido da lista de pedidos da cliente, o nome do
+  prestador na lista de orçamentos de um pedido e um resumo em cada contrato da lista de contratos (descrição
+  do pedido, nome da outra parte e valor do orçamento).
 - Os dados de demo passam a incluir também um contrato concluído.
 - Remoção das telas Finanças e Mensagens.
 - Limpeza do que foi inventado no login e no cadastro: botões de entrar com Google e Apple, o número de
@@ -88,7 +102,7 @@ Ao final, isto é verdade:
 - Busca de prestadores e pedido direto.
 - Avaliação.
 - Concluir, cancelar, atualizar status e pedir extensão de prazo do contrato.
-- Contagem de orçamentos e nome da categoria no card do pedido.
+- Nome da categoria no card do pedido.
 - Consertar as telas Perfil e Meus serviços do prestador.
 - Defeitos de comportamento do cadastro (WhatsApp descartado; cadastro sempre como cliente e prestador): a
   limpeza do cadastro só remove o que foi inventado.
@@ -119,8 +133,27 @@ Ao final, isto é verdade:
   nome (a cliente escolheria sem saber de quem é cada orçamento) — conversa de 2026-12-01.
 - O prestador acompanha os aceites numa tela "Meus contratos", com ativos e encerrados — descartados: seção
   "Aceitos" no hub e nada novo para o prestador — conversa de 2026-12-01.
-- O card do pedido mostra descrição resumida, status, data e o botão de ação — descartado: contagem de
-  orçamentos e nome da categoria (várias chamadas por card ou mudança de API) — conversa de 2026-12-01.
+- O card do pedido mostra descrição resumida, status, data, a quantidade de orçamentos recebidos e o botão de
+  ação; a quantidade vem da API, na lista de pedidos — descartados: nome da categoria (mudança de API sem
+  ganho para a demo); sem a quantidade (decisão de 2026-12-01, reaberta: a cliente não saberia que recebeu
+  orçamentos sem abrir cada pedido); o front buscar os orçamentos de cada pedido (uma chamada por card) —
+  conversa de 2026-12-01, quantidade na conversa de 2026-12-03.
+- O card do pedido é clicável e leva à tela do pedido: a descrição completa, o status e a data no topo e os
+  orçamentos abaixo — descartados: botões "Ver orçamentos" e "Ver contrato" no card (o card inteiro já é o
+  caminho); só a lista de orçamentos (a descrição completa não apareceria em lugar nenhum, porque o card
+  mostra o resumo); uma tela de detalhe separada (um clique e uma task a mais) — conversa de 2026-12-03.
+- Todo card leva à tela do pedido, em qualquer status: no pedido com orçamento aceito, a tela mostra o aceito
+  destacado e o link "Ver contrato"; no cancelado, os orçamentos recebidos só para leitura — descartados: o
+  card do aceito levar direto ao contrato (o card faria coisas diferentes por status, e a descrição completa
+  do pedido aceito ficaria sem lugar) e o card do cancelado não ser clicável (parece clicável e não faz
+  nada) — conversa de 2026-12-03.
+- Etiqueta de status do pedido: "Aberto" em azul, "Orçamento aceito" em verde (verde lembra conclusão) e
+  "Cancelado" em vermelho; os mesmos tons valem para o pedido aberto no hub do prestador — descartados:
+  "Concluída" para o pedido com orçamento aceito (o serviço nem começou; quem conclui é o contrato) e
+  "Encerrado" (não diz se foi aceito) — conversa de 2026-12-03.
+- Botões em azul escuro, título da página e aba ativa em azul, numa task própria de cores antes de "Meus
+  pedidos" — descartados: mudar as cores dentro de "Meus pedidos" (a task passaria a mexer na base inteira) e
+  depois da demo (o branco sobre o laranja fica com contraste ruim) — conversa de 2026-12-03.
 - Um layout único para os dois perfis, com menu superior — descartados: manter os dois layouts e só mover
   "Mudar perfil"/"Sair" (mantém a inconsistência); menu lateral (ocupa espaço e precisa recolher no celular,
   com poucos itens no menu) — conversa de 2026-12-01.
@@ -165,9 +198,10 @@ nada
 
 - **Dado** uma cliente com pedidos abertos, com orçamento aceito e cancelados
 - **Quando** ela abre "Meus pedidos"
-- **Então** a aba "Abertos" lista os pedidos que recebem orçamentos, cada um com o botão "Ver orçamentos"
+- **Então** a aba "Abertos" lista os pedidos que recebem orçamentos
 - **E** a aba "Encerrados" lista os pedidos com orçamento aceito e os cancelados
-- **E** cada pedido mostra a descrição resumida, o status e a data
+- **E** cada pedido mostra a descrição resumida, o status, a data e a quantidade de orçamentos recebidos
+- **E** clicar no pedido leva à tela daquele pedido
 
 ### CA-02: aba sem pedidos
 
@@ -179,13 +213,14 @@ nada
 ### CA-03: orçamentos do pedido
 
 - **Dado** um pedido aberto com orçamentos pendentes
-- **Quando** a cliente abre "Ver orçamentos"
-- **Então** vê cada orçamento com o nome do prestador, o valor, o prazo e a descrição
+- **Quando** a cliente abre o pedido
+- **Então** vê o pedido com a descrição completa, o status e a data
+- **E** vê cada orçamento com o nome do prestador, o valor, o prazo e a descrição
 
 ### CA-04: pedido sem orçamentos
 
 - **Dado** um pedido aberto sem nenhum orçamento
-- **Quando** a cliente abre "Ver orçamentos"
+- **Quando** a cliente abre o pedido
 - **Então** vê a mensagem de que ainda não chegou nenhum orçamento
 
 ### CA-05: aceite exige ciência do aviso de pagamento
@@ -206,13 +241,13 @@ nada
 
 - **Dado** um orçamento que deixou de estar pendente
 - **Quando** a cliente confirma o aceite
-- **Então** continua na lista de orçamentos e vê a mensagem de erro devolvida pela API
+- **Então** continua na tela do pedido e vê a mensagem de erro devolvida pela API
 
 ### CA-08: pedido aceito leva ao contrato
 
 - **Dado** um pedido da cliente com um orçamento aceito
-- **Quando** ela abre a aba "Encerrados" de "Meus pedidos"
-- **Então** esse pedido mostra o botão "Ver contrato", que leva ao detalhe do contrato
+- **Quando** ela abre esse pedido
+- **Então** a tela do pedido mostra o link "Ver contrato", que leva ao detalhe do contrato gerado
 
 ### CA-09: prestador vê o contrato
 
@@ -265,7 +300,7 @@ nada
 
 - **Dado** um pedido cancelado pela cliente
 - **Quando** ela abre a aba "Encerrados" de "Meus pedidos"
-- **Então** o pedido aparece com o status de cancelado e sem botão de ação
+- **Então** o pedido aparece com o status de cancelado e a quantidade de orçamentos que recebeu
 
 ### CA-17: categoria pesquisável no pedido geral
 
@@ -277,3 +312,10 @@ nada
 - **E** ao escolher uma subcategoria, o campo fechado mostra "Categoria › Subcategoria" e o pedido é enviado
   com essa subcategoria
 - **E** sem nada que combine, a lista avisa "Nenhuma categoria encontrada"
+
+### CA-18: pedido encerrado sem aceite
+
+- **Dado** um pedido com orçamento aceito ou cancelado, com orçamentos recebidos
+- **Quando** a cliente abre esse pedido
+- **Então** vê os orçamentos recebidos, com o aceito destacado quando houver
+- **E** nenhum orçamento oferece a opção de aceitar

@@ -2,14 +2,14 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-02 — campo de seleção com `ng-select` (task 17); senha do login (task 15)
+- **Atualizado em:** 2026-12-03 — quantidade de orçamentos em `GET /solicitacoes` (task 19), cores da base (task 18), tela do pedido na 11
 
 ## Referências técnicas
 
 - **ADRs aplicáveis:** `api/docs/adr/006-dtos-como-type.adoc`, `api/docs/adr/008-dtos-camadas-distintas.adoc`,
   `api/docs/adr/011-padronizacao-rotas-http.adoc`, `api/docs/adr/013-agregado-orcamento-e-aceite.adoc`
 - **Guias do projeto:** `.agents/docs/guides/testing.md`; novo `.agents/docs/guides/front.md` (task 03)
-- **Contratos existentes:** Swagger de `GET /solicitacoes/{id}/orcamentos`, `GET /contratos`, `GET /contratos/{id}`
+- **Contratos existentes:** Swagger de `GET /solicitacoes`, `GET /solicitacoes/{id}`, `GET /solicitacoes/{id}/orcamentos`, `GET /contratos`, `GET /contratos/{id}`
   e `PATCH /orcamentos/{id}/aceitar`
 - **Externas:** `@fortawesome/angular-fontawesome` (versão compatível com Angular 21, conferida na task 02);
   `@ng-select/ng-select` (versão compatível com Angular 21, conferida na task 17); link de conversa do WhatsApp (`https://wa.me/<número>?text=<mensagem>`)
@@ -32,6 +32,15 @@
   função de busca própria, e só as subcategorias escolhíveis — descartados: componente próprio sobre o
   Angular CDK (pesquisa, grupos e teclado por nossa conta) e `@angular/aria` (developer preview) — conversa
   de 2026-12-02.
+- **Quantidade de orçamentos** contada no `BuscarSolicitacoesClienteLogadoUseCase`, um pedido por vez, pelo
+  `buscarPorIdSolicitacao` que o repositório de orçamentos já tem (todos os status: no pedido encerrado ou
+  cancelado, conta os que ele recebeu) — descartado: contagem em lote por agregação (método novo no
+  repositório; vai junto da busca em lote do estacionamento) — conversa de 2026-12-03.
+- **Cores com contraste** por variáveis: botão primário em azul escuro, título da página e aba ativa em azul;
+  etiqueta com tons por significado (`--info` aberto, `--sucesso` aceito, `--erro` cancelado, nova), aplicados
+  também no hub — task 18, conversa de 2026-12-03.
+- A tela do pedido (11) busca o pedido em `GET /solicitacoes/:id`, que já existe, além dos orçamentos —
+  conversa de 2026-12-03.
 - Nomes na API buscados **um por item** (orçamento/contrato → prestador → usuário), no padrão do
   `BuscarContratoPorIdUseCase` — descartado: busca em lote (métodos novos nos repositórios; vai para o
   estacionamento, junto do nome próprio do prestador) — conversa de 2026-12-01.
@@ -64,6 +73,7 @@ não
 
 | Item | Antes | Depois |
 |---|---|---|
+| `BuscarSolicitacoesClienteLogadoUseCase` | devolve `Solicitacao[]` | devolve cada solicitação com `qtdOrcamentos?` |
 | `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` | devolve cada orçamento com `nomePrestador?` |
 | `BuscarContratosDoUsuarioUseCase` | devolve `Contrato[]` | devolve cada contrato com `descricaoSolicitacao?`, `valorEstimado?`, `nomeCliente?`, `nomePrestador?` |
 | `BuscarContratoPorIdUseCase` | contrato + `whatsappPrestador?` | + os mesmos campos de resumo |
@@ -78,6 +88,7 @@ não
 
 | Rota | Antes | Depois | Compatível? |
 |---|---|---|---|
+| `GET /solicitacoes` | `SolicitacaoResposta[]` | + `qtdOrcamentos` | sim (só acrescenta campo opcional) |
 | `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` | + `nomePrestador` | sim (só acrescenta campo opcional) |
 | `GET /contratos` | `ContratoResposta[]` | + `descricaoSolicitacao`, `valorEstimado`, `nomeCliente`, `nomePrestador` | sim (só acrescenta campos opcionais) |
 | `GET /contratos/:id` | `ContratoResposta` | + os mesmos campos | sim (só acrescenta campos opcionais) |
@@ -88,14 +99,15 @@ não
 
 | Item alterado | Quem usa | O que acontece com quem usa |
 |---|---|---|
-| retorno dos três use-cases | controllers de orçamento e contrato, mappers de resposta | mappers passam a copiar os campos novos; testes dos mappers ganham os campos |
+| retorno dos quatro use-cases | controllers de solicitação, orçamento e contrato, mappers de resposta | mappers passam a copiar os campos novos; testes dos mappers ganham os campos |
 | layouts `logado` e `prestador` | todas as rotas logadas do `web/` | trocados por um layout único (task 04) |
 | telas Finanças e Mensagens | rotas e menu do prestador | removidas (task 01) |
 | home da cliente (`pedidos.mock.ts`) | só a própria home | reescrita com dados reais (task 10) |
+| cores de `.btn--primario`, `.pagina__titulo`, aba ativa e tons da `.etiqueta` | todas as telas da base | mudam juntas (task 18); hub passa a azul no pedido aberto |
 
 ### Impacto
 
-- **Contrato da API:** sim — três respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
+- **Contrato da API:** sim — quatro respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
 - **Banco:** não — só o seed de demo cria documentos novos; nenhum campo ou índice muda.
 - **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, campo de
   seleção (`ng-select`, dependência nova), 4 telas novas e remoção de 2.
@@ -111,13 +123,13 @@ não
 | Migração de estilos quebrar as 3 telas prontas (CA-15) | specs atuais dessas telas rodam verdes antes e depois; conferência manual no navegador |
 | Prestador ou usuário apagado deixa o nome sem resolver | campos opcionais: o item vem sem o nome, a tela mostra o restante |
 | `ng-select` sem versão para o Angular 21, ou difícil de testar no Vitest | a task 17 confere a versão e um teste de abrir, pesquisar e escolher antes de migrar as telas; se falhar, para e volta para decisão |
-| Prazo: 14 tasks em 9 dias | tasks de API (07–09) independentes do front, podem andar junto da base visual |
+| Prazo: 16 tasks até 2026-12-13 (meta; entrega em 2026-12-15) | tasks de API (07–09, 19) independentes do front, podem andar junto das telas |
 
 ## 5. Estratégia de testes
 
-- **Unitários (API):** os três use-cases (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
+- **Unitários (API):** os quatro use-cases (quantidade: zero, alguns, de todos os status) (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
   os mappers de resposta.
-- **Integração (API):** as três rotas devolvendo os campos novos; seed de demo criando o contrato concluído.
+- **Integração (API):** as quatro rotas devolvendo os campos novos; seed de demo criando o contrato concluído.
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
 - **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
@@ -139,14 +151,16 @@ não
 - [07 — API: nome do prestador nos orçamentos do pedido](tasks/07-nome-prestador-orcamentos.md) — bloqueada por: nenhuma — cobre: CA-03
 - [08 — API: resumo nos contratos](tasks/08-resumo-contratos.md) — bloqueada por: nenhuma — cobre: CA-11
 - [09 — Seed de demo com contrato concluído](tasks/09-seed-contrato-concluido.md) — bloqueada por: nenhuma — cobre: CA-14
-- [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06 — cobre: CA-01, CA-02, CA-16
-- [11 — Orçamentos do pedido](tasks/11-orcamentos-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04
+- [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18 — cobre: CA-01, CA-02, CA-16
+- [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
 - [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
 - [15 — Limpar o que foi inventado no login](tasks/15-limpar-login.md) — bloqueada por: nenhuma — cobre: nenhum
 - [16 — Limpar o que foi inventado no cadastro](tasks/16-limpar-cadastro.md) — bloqueada por: nenhuma — cobre: nenhum
 - [17 — Campo de seleção com pesquisa e grupos](tasks/17-campo-de-selecao.md) — bloqueada por: 03 — cobre: CA-15, CA-17
+- [18 — Cores da base visual com contraste](tasks/18-cores-da-base.md) — bloqueada por: 06 — cobre: CA-15
+- [19 — API: quantidade de orçamentos nos pedidos da cliente](tasks/19-quantidade-orcamentos-pedidos.md) — bloqueada por: nenhuma — cobre: CA-01
 
 Notas da lista:
 
@@ -154,7 +168,13 @@ Notas da lista:
   notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente);
   guard da área `/prestador` (decisão fechada acima).
 - **10:** saem "Histórico", "Dica ServiFlow", "Conversas recentes", o id no card e o "6" no avatar do pedido.
+  Não espera a 19: `qtdOrcamentos` é opcional e o card só mostra a quantidade quando ela vier (conversa de
+  2026-12-03). O desenho do Juno de 2026-12-03 é a referência visual.
+- **11:** a tela do pedido mostra a descrição completa, o status e a data no topo e os orçamentos abaixo; o
+  aceite (12) só aparece no pedido aberto; o link "Ver contrato" do pedido aceito entra na 13 (CA-08).
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
   dois campos de categoria do pedido geral (viram um) e a unidade do prazo de fazer orçamento.
+- **18:** conferida na vitrine e nas telas já migradas (CA-15); só variáveis, classes globais, o componente de
+  abas e as etiquetas do hub.
