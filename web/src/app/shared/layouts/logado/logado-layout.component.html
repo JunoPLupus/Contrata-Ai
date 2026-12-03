@@ -1,16 +1,66 @@
-<app-header-logado />
+<header class="topo">
+  <div class="topo__barra">
+    <a class="topo__logo" [routerLink]="area.inicio" aria-label="ContrataAí — início">
+      <fa-icon class="topo__logo-icone" [icon]="icones.logo" />
+      <span class="topo__logo-texto" aria-hidden="true">ContrataAí</span>
+    </a>
 
-<main class="logado-content">
+    <nav class="topo__menu" aria-label="Menu principal">
+      @for (item of area.itens; track item.rota) {
+        <a class="topo__item" [routerLink]="item.rota" routerLinkActive="topo__item--ativo" ariaCurrentWhenActive="page">
+          <fa-icon [icon]="item.icone" />
+          <span>{{ item.rotulo }}</span>
+        </a>
+      }
+    </nav>
+
+    <app-menu-suspenso class="topo__conta" rotulo="Menu da conta">
+      <span gatilho class="topo__gatilho">
+        <span
+          class="avatar"
+          [class.avatar--cliente]="perfil === 'cliente'"
+          [class.avatar--prestador]="perfil === 'prestador'"
+          aria-hidden="true"
+        >
+          @if (inicial()) {
+            {{ inicial() }}
+          } @else {
+            <fa-icon [icon]="icones.usuario" />
+          }
+        </span>
+        <fa-icon class="topo__seta" [icon]="icones.seta" />
+      </span>
+
+      <div class="menu-suspenso__cabecalho conta">
+        <span
+          class="avatar avatar--grande"
+          [class.avatar--cliente]="perfil === 'cliente'"
+          [class.avatar--prestador]="perfil === 'prestador'"
+          aria-hidden="true"
+        >
+          @if (inicial()) {
+            {{ inicial() }}
+          } @else {
+            <fa-icon [icon]="icones.usuario" />
+          }
+        </span>
+        <span class="conta__saudacao">{{ saudacao() }}</span>
+        <span class="etiqueta etiqueta--neutra conta__perfil">{{ area.rotulo }}</span>
+      </div>
+      @if (podeMudarPerfil) {
+        <a class="menu-suspenso__item" [routerLink]="outraArea.inicio">
+          <fa-icon [icon]="icones.mudarPerfil" />
+          Mudar perfil
+        </a>
+      }
+      <button type="button" class="menu-suspenso__item" (click)="sair()">
+        <fa-icon [icon]="icones.sair" />
+        Sair
+      </button>
+    </app-menu-suspenso>
+  </div>
+</header>
+
+<main class="conteudo">
   <router-outlet />
 </main>
-
-<div class="sidebar__footer">
-  <a class="sidebar__switch-btn" [routerLink]="['/prestador/hub']">
-    <span aria-hidden="true">🔄</span>
-    Mudar para Prestador
-  </a>
-  <button type="button" class="sidebar__switch-btn" (click)="logout()">
-    <span aria-hidden="true">🚪</span>
-    Sair
-  </button>
-</div>

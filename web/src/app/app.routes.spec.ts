@@ -5,19 +5,23 @@ import { provideRouter, Router } from '@angular/router';
 
 import { routes } from './app.routes';
 
+// JWT de mentira: o front só lê o payload (o meio), sem conferir a assinatura.
+const tokenDeTeste = (payload: object) => `cabecalho.${btoa(JSON.stringify(payload))}.assinatura`;
+
 // URL desconhecida não pode deixar a tela em branco (NG04002): cada área volta para a sua tela inicial.
 describe('rotas do app', () => {
   let router: Router;
 
   beforeEach(() => {
-    localStorage.setItem('token', 'token-de-teste');
+    // Com idPrestador: a área do prestador tem guard (prestadorGuard).
+    localStorage.setItem('token', tokenDeTeste({ idCliente: 'c1', idPrestador: 'p1' }));
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     });
     router = TestBed.inject(Router);
   });
 
-  afterEach(() => localStorage.removeItem('token'));
+  afterEach(() => localStorage.clear());
 
   it('URL desconhecida da área do prestador volta para o hub', async () => {
     await router.navigateByUrl('/prestador/financas');
@@ -32,5 +36,12 @@ describe('rotas do app', () => {
   it('URL desconhecida fora das áreas vai para o login', async () => {
     await router.navigateByUrl('/qualquer-coisa');
     expect(router.url).toBe('/login');
+  });
+
+  it('área do prestador sem idPrestador no token volta para a home da cliente', async () => {
+    localStorage.setItem('token', tokenDeTeste({ idCliente: 'c1' }));
+
+    await router.navigateByUrl('/prestador/hub');
+    expect(router.url).toBe('/cliente/home');
   });
 });

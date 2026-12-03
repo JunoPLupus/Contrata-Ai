@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './features/auth/login/login.component';
 import { authGuard } from './core/guards/auth.guard';
+import { prestadorGuard } from './core/guards/prestador.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -13,6 +14,7 @@ export const routes: Routes = [
   {
     path: 'cliente',
     canActivate: [authGuard],
+    data: { perfil: 'cliente' },
     loadComponent: () =>
       import('./shared/layouts/logado/logado-layout.component').then(m => m.LogadoLayoutComponent),
     children: [
@@ -32,9 +34,11 @@ export const routes: Routes = [
   },
   {
     path: 'prestador',
-    canActivate: [authGuard],
+    // Sem idPrestador no token, volta para a área de cliente (a API devolveria 403 no hub).
+    canActivate: [authGuard, prestadorGuard],
+    data: { perfil: 'prestador' },
     loadComponent: () =>
-      import('./shared/layouts/prestador/prestador-layout.component').then(m => m.PrestadorLayoutComponent),
+      import('./shared/layouts/logado/logado-layout.component').then(m => m.LogadoLayoutComponent),
     children: [
       { path: '', redirectTo: 'hub', pathMatch: 'full' },
       {
