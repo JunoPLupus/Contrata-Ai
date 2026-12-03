@@ -1,0 +1,165 @@
+# Task: Componente de estado vazio
+
+- **Status:** `aberta`
+- **Criado em:** 2026-12-03
+- **Atualizado em:** 2026-12-03 — criação
+- **Tipo:** `feat`
+- **Alcance:** `só front`
+- **Modo:** `agente implementa, Juno revisa`
+- **Spec:** [spec.md](../spec.md) · [design.md](../design.md)
+- **Bloqueada por:** 03-estilos-globais.md
+- **Branch:** `feat/juno/fluxo-principal-da-demo-05`
+
+## 1. Contexto e critérios
+
+### Problema
+
+Cada tela escreve a lista vazia do seu jeito: o hub do prestador usa um texto simples (`.section-vazia`), e a
+home da cliente, um bloco com emoji e valores escritos à mão. As telas 10, 11 e 14 vão precisar de estado
+vazio e copiariam um dos dois. O hub ainda mostra a seção "Pedidos diretos", de um
+fluxo (pedido direto) que ficou fora da demo.
+
+### Objetivo
+
+Um componente standalone de estado vazio (ícone opcional, título, texto e ação colocada pela tela), com o
+visual da base, usado no hub do prestador. O hub mostra só os pedidos gerais, com o estado vazio quando não
+houver nenhum.
+
+### Referências
+
+- Design: "abas, menu suspenso e estado vazio são componentes standalone"; linha da 05 na lista de tasks.
+- Spec, "Fica fora": busca de prestadores e pedido direto.
+- `03-estilos-globais.md` (comentário no SCSS do hub: "o estado vazio vira componente na task 05") e
+  `04-layout-unico.md` (menu suspenso, modelo de componente com `ng-content`).
+
+### Critérios de aceite
+
+Nenhum: o design diz que a 05 não cobre critério. Os critérios de lista vazia são provados pelas tasks que
+usam o componente: `10-meus-pedidos.md`, `11-orcamentos-do-pedido.md` e `14-meus-contratos.md`.
+
+## 2. O que fazer nesta tarefa
+
+### Fica fora
+
+- A home da cliente: o bloco "Nenhum pedido por aqui ainda" sai quando ela for reescrita
+  (`10-meus-pedidos.md`).
+- O estado de carregando e o de erro do hub (`.loading-state`, `.error-state`): não são lista vazia.
+- Mudar a API ou o `/solicitacoes/disponiveis`: as diretas continuam vindo, só não aparecem no hub.
+- O pedido direto em si (spec, "Fica fora").
+
+### Decisões
+
+- **O hub já usa o componente** — descartado: só criar, com teste próprio (ninguém veria o visual até a 10) —
+  rodada 1 da abertura, Q1, 2026-12-03.
+- **O hub mostra só os pedidos gerais**: sai a seção "Pedidos diretos" (com a etiqueta "Direto para você" e
+  o `.sol-card--direto`), e as solicitações diretas que o `/disponiveis` devolver não aparecem. O pedido
+  direto ficou fora da demo e a tela de solicitar já não cria esse tipo — pedido do Juno na resposta da Q1,
+  2026-12-03; sem mudança na spec, porque o "Fica fora" dela já tira o pedido direto.
+- **Visual:** bloco centralizado com fundo branco e borda (ícone, título, texto e ação), só com variáveis —
+  descartado: sem caixa, direto sobre o fundo (some entre muitos cards) — rodada 1, Q2, 2026-12-03.
+- **Ícone num círculo:** ícone médio (cerca de 1.5rem) em laranja (`--color-accent`), dentro de um círculo de
+  laranja claro (`--color-accent-soft`); sem `icone`, o círculo não aparece — descartados: ícone grande e
+  sozinho em cinza (apagado perto do emoji de hoje) e grande em laranja (compete com o botão laranja) —
+  rodada 2 da abertura, Q4, 2026-12-03 (o Juno revê depois de ver no navegador).
+- **Ação pela tela:** botão ou link dentro do componente (`ng-content`), com as classes `.btn` — descartado:
+  `rotuloAcao` + `(acao)` (preso a um botão só; link vira gambiarra) — rodada 1, Q3, 2026-12-03.
+- **Entradas:** `titulo` (obrigatório), `texto` e `icone` (Font Awesome), opcionais. O título fica num `<p>`
+  com destaque, não num `<h2>`/`<h3>`, para não mexer na hierarquia de títulos da tela — proposta da
+  abertura, aceita na rodada 1.
+- **Lugar:** `web/src/app/shared/components/estado-vazio/`, como o `menu-suspenso` — padrão da
+  `04-layout-unico.md`.
+- **No hub:** título "Nenhum pedido disponível" e o texto atual ("Nenhuma solicitação disponível nas suas
+  categorias.") como texto, com o ícone `faInbox`; sem ação (o prestador não tem o que fazer além de
+  esperar) — proposta desta task.
+
+### Em aberto
+
+nada
+
+### Passos
+
+1. Rodar o `ng test` e o `ng build` e anotar no Andamento (base).
+2. Componente `estado-vazio` (`.ts`, `.html`, `.scss`, `.spec.ts`).
+3. Hub: tirar a seção "Pedidos diretos" e o código dela (`solicitacoesDiretas`, `.sol-card--direto`), usar o
+   estado vazio na lista de gerais e apagar o `.section-vazia`; ajustar os testes do hub.
+4. Guia de front: o estado vazio nas peças prontas.
+5. Build, testes, busca da seção 4 do guia (componente e hub), mutação e navegador (hub com e sem pedidos).
+
+### Ler antes de começar
+
+- `web/src/app/shared/components/menu-suspenso/menu-suspenso.component.ts` (modelo de componente com
+  `ng-content`) e `.spec.ts`
+- `web/src/app/features/prestador/hub/hub-prestador.component.ts` (e `.html`, `.scss`, `.spec.ts`)
+- `web/src/app/features/cliente/home/home.component.html` (bloco vazio de hoje, referência visual)
+- `.agents/docs/guides/front.md`
+
+### Arquivos previstos
+
+- Criados: `web/src/app/shared/components/estado-vazio/` (`.ts`, `.html`, `.scss`, `.spec.ts`).
+- Alterados: `hub-prestador.component.ts`, `.html`, `.scss`, `.spec.ts`; `.agents/docs/guides/front.md`;
+  `web/src/styles/_variaveis.scss` (só se faltar variável, ex.: tamanho do círculo do ícone); esta task.
+
+### Não deve mudar
+
+- A API e o `SolicitacoesService`; as chamadas do hub (`/solicitacoes/disponiveis` e `/orcamentos`).
+- O resto do hub: cards dos pedidos gerais, a marcação "Orçamento enviado", o "Fazer orçamento", o carregando
+  e o erro.
+- A home da cliente e as outras telas.
+
+Precisou alterar um arquivo fora dos previstos, uma dependência, um schema ou um contrato da API?
+Pare e avise antes: isso é mudança de escopo e precisa ser aprovada (e registrada nesta task).
+
+### Impacto
+
+- **Contrato da API:** não
+- **Banco:** não
+- **Front:** sim — componente novo de estado vazio; o hub perde a seção "Pedidos diretos" e passa a mostrar o
+  estado vazio na lista de gerais.
+- **Permissões e segurança:** não
+- **Testes existentes que mudam de propósito:** sim — em `hub-prestador.component.spec.ts`: "deve mostrar as
+  gerais e as diretas vindas de /disponiveis (CA-01)" passa a provar que a direta não aparece; "deve avisar
+  quando não há solicitação direta (CA-02)" passa a provar o estado vazio das gerais; "usa as classes globais
+  de página, botão, card e etiqueta (CA-15)" perde os casos das diretas e a etiqueta "Direto para você" (os
+  CA desses nomes são da `2026-12-01-hub-prestador-dados-reais.md` e da spec do fluxo). Procurado por
+  "diretas", "section-vazia" e "Nenhuma solicitação" nos `.spec.ts`.
+- **Documentação:** sim — `.agents/docs/guides/front.md` (estado vazio nas peças prontas).
+
+Teste que quebrar e não estiver no eixo de testes é regressão até prova em contrário.
+
+## 3. Como validar o que foi feito
+
+**Antes de começar:** rode as suítes abaixo e anote o resultado no Andamento (o `app.spec.ts` já falha,
+"should render title").
+
+| Critério | Teste que prova |
+|---|---|
+| nenhum | `estado-vazio.component.spec.ts` (título, texto e ícone opcionais, ação projetada) e os testes do hub (eixo de testes do Impacto) |
+
+Comandos (Docker `node:22`, da raiz do projeto):
+
+- `rtk docker run --rm -v "$PWD/web":/app -w /app node:22 npx ng build` (depois, apagar `web/dist` pelo
+  Docker, porque ele é criado como root)
+- `rtk docker run --rm -v "$PWD/web":/app -w /app node:22 npx ng test --watch=false`
+- Busca de valores escritos à mão (seção 4 do guia de front) em `web/src/app/shared/components/estado-vazio`
+  e `web/src/app/features/prestador/hub`, que deve sair vazia.
+- **Mutação manual:** o hub voltar a mostrar as diretas na lista; o hub sem o estado vazio quando a lista
+  está vazia; o componente mostrar o texto mesmo sem `texto`; o círculo aparecer sem `icone` (4 mutantes; todos devem ser detectados).
+- **Checagem manual:** o hub no navegador (desktop e celular) com pedidos e sem pedidos, com a conta de demo
+  do prestador.
+
+A task só está concluída com todos os comandos passando e a evidência registrada no fechamento.
+"Terminei" sem evidência não conta: se uma checagem não pôde ser feita, diga qual e por quê.
+
+## 4. Andamento
+
+## 5. Fechamento
+
+- **O que foi feito:**
+- **Arquivos alterados:**
+- **Decisões tomadas no caminho:**
+- **Testes antes de começar:**
+- **Testes no fim:**
+- **Evidência por critério:**
+- **Checagens não feitas:**
+- **Ficou para depois:**
+- **Commits entregues:**
