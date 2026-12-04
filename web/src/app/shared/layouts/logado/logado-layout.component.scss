@@ -29,7 +29,7 @@
   font-size: var(--font-size-lg);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--color-text-primary);
+  color: var(--color-indigo);  // o nome; o ícone tem cor própria
   border-radius: var(--radius-input);
 
   &:focus-visible {
@@ -71,7 +71,7 @@
 }
 
 .topo__item--ativo {
-  color: var(--color-text-primary);
+  color: var(--color-indigo);
   font-weight: 600;
   box-shadow: var(--shadow-item-ativo);
 }

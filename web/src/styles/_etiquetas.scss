@@ -1,5 +1,6 @@
 // Etiquetas de status: <span class="etiqueta etiqueta--sucesso">Aberta</span>.
-// Tons: --sucesso (aberto, ativo), --info (destaque neutro, ex.: "Direto para você"), --neutra (encerrado).
+// Tons por significado: --info (aberto), --sucesso (aceito, concluído), --erro (cancelado),
+// --neutra (o que não é status, ex.: o perfil no menu da conta).
 
 .etiqueta {
   display: inline-flex;
@@ -20,6 +21,11 @@
   &--info {
     background: var(--color-info-soft);
     color: var(--color-info);
+  }
+
+  &--erro {
+    background: var(--color-error-soft);
+    color: var(--color-error-strong);
   }
 
   &--neutra {

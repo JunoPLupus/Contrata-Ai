@@ -4,9 +4,10 @@
 :root {
   // ── Cores ──────────────────────────────────────────────────────────────────
   --color-navy: #0e2c5e;
+  --color-indigo: #13136f;  // título, aba e item de menu ativos, nome do logo
   --color-primary: #c84e1f;
   --color-accent: #f39320;
-  --color-accent-hover: #d97b0d;
+  --color-accent-hover: #e88a17;  // com o texto navy do botão: 5,2:1 (o #d97b0d ficava em 4,4:1)
   --color-accent-soft: rgba(243, 147, 32, 0.15);
   --color-accent-muted: rgba(243, 147, 32, 0.35);
   --color-input-bg: #eef0fa;
@@ -19,6 +20,7 @@
 
   --color-error: #ef4444;
   --color-error-soft: rgba(239, 68, 68, 0.1);
+  --color-error-strong: #b91c1c;  // texto vermelho sobre o --color-error-soft (5,7:1)
   --color-success: #15803d;
   --color-success-soft: rgba(22, 163, 74, 0.1);
   --color-info: var(--color-navy);

@@ -5,19 +5,40 @@
     <p class="pagina__subtitulo">Componentes da base visual com dados de exemplo.</p>
   </header>
 
+  <!-- O cabeçalho acima é o próprio exemplo do .pagina__cabecalho. -->
+
+  <section class="vitrine__secao" aria-labelledby="vitrine-botoes">
+    <h2 class="card__titulo" id="vitrine-botoes">Botões</h2>
+    <div class="vitrine__linha">
+      <button type="button" class="btn btn--primario"><fa-icon [icon]="icones.novo" /> Solicitar orçamento</button>
+      <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
+      <button type="button" class="btn btn--voltar"><fa-icon [icon]="icones.voltar" /> Voltar</button>
+    </div>
+  </section>
+
+  <section class="vitrine__secao" aria-labelledby="vitrine-etiquetas">
+    <h2 class="card__titulo" id="vitrine-etiquetas">Etiquetas</h2>
+    <div class="vitrine__linha">
+      <span class="etiqueta etiqueta--info">Aberto</span>
+      <span class="etiqueta etiqueta--sucesso">Orçamento aceito</span>
+      <span class="etiqueta etiqueta--erro">Cancelado</span>
+      <span class="etiqueta etiqueta--neutra">Cliente</span>
+    </div>
+  </section>
+
   <section class="vitrine__secao" aria-labelledby="vitrine-abas">
     <h2 class="card__titulo" id="vitrine-abas">Abas</h2>
 
     <app-abas rotulo="Situação dos pedidos" [abas]="abas" [(ativa)]="aba">
       @if (pedidosDaAba().length === 0) {
-        <app-estado-vazio [icone]="iconeVazio" titulo="Nenhum pedido encerrado"
+        <app-estado-vazio [icone]="icones.vazio" titulo="Nenhum pedido encerrado"
                           texto="Os pedidos com orçamento aceito ou cancelados aparecem aqui." />
       } @else {
         <div class="vitrine__lista">
           @for (pedido of pedidosDaAba(); track pedido.descricao) {
             <article class="card">
-              <span class="etiqueta etiqueta--sucesso">{{ pedido.status }}</span>
-              <p>{{ pedido.descricao }}</p>
+              <span class="etiqueta etiqueta--info">{{ pedido.status }}</span>
+              <p class="card__descricao">{{ pedido.descricao }}</p>
             </article>
           }
         </div>

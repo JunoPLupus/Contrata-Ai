@@ -61,7 +61,8 @@ porque têm comportamento (estado, eventos).
    `ng-select` não aceita template para ela.
 7. **Piso de acessibilidade:** todo controle tem rótulo (`<label for>` ou `aria-label`), o foco aparece
    (`:focus-visible`, já nas classes globais), mensagens de erro levam `role="alert"`, e nada de card dentro
-   de card.
+   de card. Texto tem contraste de pelo menos 4,5:1 com o fundo (meça com a fórmula do WCAG antes de criar
+   uma cor): por isso o texto sobre o laranja é `--color-navy`, nunca branco (2,3:1).
 
 ## 3. Peças prontas
 
@@ -80,8 +81,8 @@ porque têm comportamento (estado, eventos).
 
 | Classe | Uso |
 |---|---|
-| `.btn .btn--primario` | ação principal da tela ou do card; desabilitado fica cinza |
-| `.btn .btn--voltar` | "Voltar", sem fundo |
+| `.btn .btn--primario` | ação principal da tela ou do card: laranja com texto navy; desabilitado fica cinza |
+| `.btn .btn--voltar` | "Voltar", sem fundo, com o ícone `faAngleLeft` |
 | `.btn--bloco` | junto de outra variante: largura toda (botão de envio do formulário) |
 
 ### Formulário
@@ -189,7 +190,8 @@ Modelo: `features/vitrine/vitrine.component.ts`.
 ### Vitrine
 
 `http://localhost:4200/vitrine` mostra os componentes da base com dados de exemplo, sem login e sem API,
-para ver um componente antes de uma tela usá-lo. Só existe em desenvolvimento (`canMatch` com
+para ver um componente antes de uma tela usá-lo: botões, etiquetas, abas e estado vazio (o cabeçalho da
+página dela é o exemplo do `.pagina__cabecalho`). Só existe em desenvolvimento (`canMatch` com
 `isDevMode()` em `app.routes.ts`; no build de produção a URL cai no login). É temporária: quando não servir
 mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.spec.ts` e esta seção.
 
@@ -198,13 +200,18 @@ mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.sp
 ```html
 <article class="card card--interativo">          <!-- --interativo: destaque no hover (card clicável ou com ação) -->
   <h2 class="card__titulo">Pedido do cliente</h2>
-  <span class="etiqueta etiqueta--sucesso">aberta</span>
+  <span class="etiqueta etiqueta--info">aberta</span>
+  <p class="card__descricao">Instalar chuveiro elétrico no banheiro</p>   <!-- semibold, até 3 linhas -->
   …
 </article>
 ```
 
-Tons da etiqueta: `--sucesso` (aberto, ativo), `--info` (destaque, ex.: "Direto para você"), `--neutra`
-(encerrado, cancelado).
+Tons da etiqueta, pelo significado do status (o mesmo em todas as telas): `--info` (aberto, em azul),
+`--sucesso` (aceito, concluído, em verde), `--erro` (cancelado, em vermelho) e `--neutra` (o que não é
+status, ex.: o perfil no menu da conta).
+
+Azul-índigo (`--color-indigo`) só no que marca "onde estou": título da página, aba ativa, item ativo do menu
+e o nome do logo.
 
 ## 4. Como conferir
 

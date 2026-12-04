@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgSelectComponent, NgLabelTemplateDirective, NgOptgroupTemplateDirective } from '@ng-select/ng-select';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowLeft, faPaperPlane, faTag } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft, faPaperPlane, faTag } from '@fortawesome/free-solid-svg-icons';
 import { Router } from '@angular/router';
 import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
 import { Categoria } from '../../../core/models/categoria.model';
@@ -30,7 +30,7 @@ interface OpcaoCategoria {
 export class SolicitarOrcamentoComponent implements OnInit {
   readonly icones = {
     categoria: faTag,
-    voltar: faArrowLeft,
+    voltar: faAngleLeft,
     enviar: faPaperPlane,
   };
 

@@ -25,7 +25,7 @@
   <section class="hub-section" aria-labelledby="gerais-titulo">
     <div class="section-header">
       <div class="section-header__left">
-        <span class="etiqueta etiqueta--sucesso">Abertas</span>
+        <span class="etiqueta etiqueta--info">Abertas</span>
         <h2 class="section-title" id="gerais-titulo">Pedidos gerais</h2>
       </div>
       <p class="section-subtitle">Serviços gerais que qualquer prestador pode orçar.</p>
@@ -41,9 +41,9 @@
       <div class="cards-grid">
         @for (sol of solicitacoesGerais(); track sol.id) {
           <article class="card card--interativo sol-card" aria-label="Solicitação disponível">
-            <span class="etiqueta etiqueta--sucesso">{{ sol.status }}</span>
+            <span class="etiqueta etiqueta--info">{{ sol.status }}</span>
 
-            <p class="sol-card__desc">{{ sol.descricao }}</p>
+            <p class="card__descricao sol-card__desc">{{ sol.descricao }}</p>
 
             <div class="sol-card__meta">
               <span class="sol-card__meta-item">

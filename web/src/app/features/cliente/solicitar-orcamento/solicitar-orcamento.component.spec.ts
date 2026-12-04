@@ -208,7 +208,7 @@ describe('SolicitarOrcamentoComponent', () => {
   it('usa os ícones do Font Awesome, sem emoji (CA-15)', async () => {
     await responderCategorias();
 
-    expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'tag', 'paper-plane']));
+    expect(icones()).toEqual(expect.arrayContaining(['angle-left', 'tag', 'paper-plane']));
     expect(temEmoji()).toBe(false);
   });
 
