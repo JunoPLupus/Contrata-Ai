@@ -150,7 +150,7 @@ describe('HubPrestadorComponent', () => {
     for (const card of cards('gerais-titulo')) {
       expect(card.classList).toContain('card');
       expect(card.querySelector('button')!.className).toBe('btn btn--primario');
-      expect(card.querySelector('.etiqueta.etiqueta--sucesso')!.textContent!.trim()).toBe('aberta');
+      expect(card.querySelector('.etiqueta.etiqueta--info')!.textContent!.trim()).toBe('aberta');
     }
   });
 

@@ -49,14 +49,7 @@
 }
 
 .sol-card__desc {
-  flex: 1;
-  font-size: var(--font-size-base);
-  color: var(--color-text-primary);
-  line-height: 1.55;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  flex: 1;  // o resto do visual vem do .card__descricao global
 }
 
 .sol-card__meta {
