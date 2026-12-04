@@ -67,6 +67,23 @@ describe('Testes Unitários do Controller: Contrato', () => {
             expect(res.status).toHaveBeenCalledWith(200)
             expect(res.json).toHaveBeenCalledWith(ContratoMapper.paraListaRespostaDTO(contratos))
         })
+
+        it('deve devolver o resumo de cada contrato (CA-11)', async () => {
+            // Arrange
+            const resumo = { descricaoSolicitacao: 'Pintar a sala', valorEstimado: 1800, nomeCliente: 'Mariana Alves', nomePrestador: 'Carlos Pereira' }
+            const comResumo = Object.assign(ContratоMother.criarValido({ idCliente }), resumo)
+            const semResumo = ContratоMother.criarValido({ idCliente })
+            req = { user: { idCliente, idPrestador } }
+            buscarDoUsuarioMock.execute.mockResolvedValue([comResumo, semResumo])
+            // Act
+            await controller.buscarDoUsuario(req as any, res as any)
+            // Assert
+            const corpo = (res.json as jest.Mock).mock.calls[0][0]
+            expect(corpo[0]).toMatchObject({ id: comResumo.id, ...resumo })
+            expect(corpo[1].id).toBe(semResumo.id)
+            expect(corpo[1].descricaoSolicitacao).toBeUndefined()
+            expect(corpo[1].nomeCliente).toBeUndefined()
+        })
     })
 
     describe('buscarPorId()', () => {

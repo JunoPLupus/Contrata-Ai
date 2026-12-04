@@ -18,5 +18,9 @@ export type ContratoRespostaDTO = Pick<
     | 'canceladoPor'
     | 'problema'
 > & {
+    descricaoSolicitacao?: string
+    valorEstimado?: number
+    nomeCliente?: string
+    nomePrestador?: string
     whatsappPrestador?: string
 }

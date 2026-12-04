@@ -81,8 +81,8 @@
 ## **Contratos**
 
 ```typescript
-  [X] GET '/contratos' # retorna todos os contratos vinculados ao cliente/prestador logado
-  [X] GET '/contratos/{id}' # retorna um contrato (apenas cliente/prestador vinculado pode ver)
+  [X] GET '/contratos' # retorna todos os contratos vinculados ao cliente/prestador logado, cada um com o resumo: descricaoSolicitacao, valorEstimado (do orçamento aceito), nomeCliente e nomePrestador (campo ausente quando a origem não existe mais)
+  [X] GET '/contratos/{id}' # retorna um contrato (apenas cliente/prestador vinculado pode ver), com o mesmo resumo de GET '/contratos' e o whatsappPrestador quando liberado
   [X] PATCH '/contratos/{id}' # atualiza um contrato (apenas cliente e prestador vinculados), pode alterar os campos (caso o status não seja 'concluído' ou 'cancelado'): status, data_inicio_estimada (caso o status seja 'aguardando_inicio' apenas), prazo_estim
   [X] PATCH '/contratos/{id}/atualizar-status' # atualiza o status de um contrato (apenas prestador vinculado e apenas atualização sequencial).
   [X] PATCH '/contratos/{id}/concluir' # conclui um contrato
