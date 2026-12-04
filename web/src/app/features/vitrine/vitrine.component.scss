@@ -17,6 +17,13 @@
   gap: var(--space-4);
 }
 
+.vitrine__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .vitrine__lista {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));

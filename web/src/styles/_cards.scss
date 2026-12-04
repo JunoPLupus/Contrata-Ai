@@ -27,6 +27,18 @@
   letter-spacing: -0.02em;
 }
 
+// Descrição do pedido no card: semibold, porque ainda não há título nem resumo; até 3 linhas.
+.card__descricao {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 @media (max-width: bp.$celular) {
   .card {
     padding: var(--space-5) var(--space-4);

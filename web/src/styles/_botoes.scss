@@ -27,7 +27,8 @@
   // Mesma altura dos campos: o botão de envio não pode parecer menor que o que está acima dele.
   min-height: var(--control-height);
   background: var(--color-accent);
-  color: var(--color-white);
+  // Navy sobre o laranja (5,9:1): branco sobre o laranja não passa de 2,3:1.
+  color: var(--color-navy);
 
   &:hover:not(:disabled) {
     background: var(--color-accent-hover);

@@ -22,7 +22,7 @@
   border-bottom: var(--border-width-destaque) solid transparent;
   border-radius: var(--radius-input) var(--radius-input) 0 0;
   font-size: var(--font-size-base);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-text-secondary);
   transition: background var(--transition-fast), color var(--transition-fast);
 
@@ -37,7 +37,9 @@
 }
 
 .abas__aba--ativa {
-  color: var(--color-text-primary);
+  // Destaque também pelo peso, não só pela cor (nem todo mundo distingue cores).
+  font-weight: 600;
+  color: var(--color-indigo);
   border-bottom-color: var(--color-accent);
 }
 
