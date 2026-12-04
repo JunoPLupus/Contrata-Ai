@@ -630,10 +630,17 @@ const definition = {
 }
 
 /**
- * Especificação OpenAPI final, montada pelo swagger-jsdoc a partir da
- * `definition` acima e dos blocos `@openapi` dos arquivos de rotas.
+ * Opções do swagger-jsdoc: a `definition` acima e os arquivos de rotas com os
+ * blocos `@openapi`. Exportadas para o teste montar a mesma especificação com
+ * `failOnErrors` (um bloco com YAML inválido é descartado em silêncio sem ele).
  */
-export const swaggerSpec = swaggerJSDoc({
+export const opcoesSwagger: swaggerJSDoc.Options = {
     definition,
     apis: [padraoArquivosDeRotas],
-})
+}
+
+/**
+ * Especificação OpenAPI final, montada pelo swagger-jsdoc a partir das
+ * `opcoesSwagger`.
+ */
+export const swaggerSpec = swaggerJSDoc(opcoesSwagger)

@@ -1,8 +1,8 @@
 # Task: PATCH /solicitacoes/{id} de volta ao Swagger
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — criação
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `fix`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -150,14 +150,75 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `fix/juno/patch-solicitacao-swagger` criada a partir da `main` no commit de base `4f667d4d`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — testes antes de começar (Docker `node:22`, no `4f667d4d`, antes de qualquer edição):
+  `tsc --noEmit` sem erro; unitários 82 suítes / 475 testes passando.
+- 2026-12-04 — `swagger.config.ts` exporta `opcoesSwagger` e o teste `swagger.config.unit.spec.ts` foi
+  escrito antes do conserto: os dois falharam no código de hoje (CA-02 com os `YAMLSemanticError` do bloco do
+  PATCH no relatório; CA-01 com `Received: undefined`).
+- 2026-12-04 — conserto: a `description` do PATCH em bloco `>`, quebrada em duas linhas; o texto gerado é o
+  mesmo de antes (conferido no `swaggerSpec`).
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 83 suítes / 477 testes (+1 suíte, +2
+  testes), todos passando. Integração não rodada (nenhum repositório muda).
+- 2026-12-04 — mutação manual (só a suíte nova, arquivos restaurados e conferidos com `cmp`): descrição antiga
+  do PATCH de volta → 2 falhas (CA-01 e CA-02); `` (ex.: `status: 'ativo'`) `` sem aspas no primeiro `summary`
+  de `servico.routes.ts` (no lugar de uma `description`: mesmo erro de YAML, outro arquivo) → 1 falha (CA-02).
+  2 mutantes, 2 detectados.
+- 2026-12-04 — `contrataai-api-dev` reiniciado na branch: o `docs.json` traz `get` e `patch` em
+  `/solicitacoes/{id}`, e o log da subida não tem `YAMLSemanticError`. Falta o Juno ver no Swagger.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** a `description` do `PATCH /solicitacoes/{id}` passou a bloco `>` (mesmo texto), e a
+  rota volta ao Swagger; o `swagger.config.ts` exporta as `opcoesSwagger`, e um teste unitário monta a
+  especificação com `failOnErrors: true`, quebrando o CI com qualquer YAML inválido nos blocos `@openapi`.
+- **Arquivos alterados:** os 4 previstos e nenhum outro: `swagger.config.unit.spec.ts` (novo),
+  `swagger.config.ts`, `solicitacao.routes.ts` e esta task.
+- **Decisões tomadas no caminho:** o CA-01 confere o `swaggerSpec` de verdade (o que a API serve), não uma
+  montagem com `failOnErrors`; o segundo mutante quebrou um `summary` em vez de uma `description` (mesmo
+  erro de YAML, em outro arquivo).
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 475 testes; todos passando.
+- **Testes no fim:** `tsc` ok; unitários 83 suítes / 477 testes (+2); todos passando. Integração não rodada
+  (nenhum repositório muda). Mutação manual: 2 mutantes, 2 detectados.
+- **Evidência por critério:** CA-01 → "deve documentar o PATCH da solicitação (CA-01)" passando (e falhando
+  antes do conserto); CA-02 → "deve montar a documentação sem erro de YAML nos arquivos de rotas (CA-02)"
+  passando (e falhando antes do conserto e no mutante de `servico.routes.ts`).
+- **Checagens não feitas:** integração, não rodada (nenhum repositório muda). A olhada no Swagger pelo
+  navegador fica para o Juno; pelo `docs.json` do container reiniciado, o `patch` já está lá.
+- **Ficou para depois:** rota nova sem bloco `@openapi` continua sem cerca (Q1, D, descartada).
 - **Commits entregues:**
+
+  ```text
+  fix(solicitacao): Devolve o PATCH da solicitação ao Swagger
+
+  - a descrição do PATCH /solicitacoes/{id} vai em bloco, e o YAML
+    deixa de quebrar; a rota volta ao Swagger com o mesmo texto;
+  - um teste unitário monta a documentação com failOnErrors e falha
+    com qualquer YAML inválido nos blocos @openapi das rotas.
+
+  Task: 2026-12-04-patch-solicitacao-swagger.md
+  ```
+
+  Arquivos:
+  - `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+  - `api/src/http/docs/swagger.config.ts`
+  - `api/src/http/docs/swagger.config.unit.spec.ts`
+
+  ```text
+  docs(solicitacao): Fecha a task do PATCH da solicitação no Swagger
+
+  - fechamento com os testes de antes e depois e a mutação manual
+    (2 mutantes, 2 detectados).
+
+  Task: 2026-12-04-patch-solicitacao-swagger.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/tasks/done/2026-12-04-patch-solicitacao-swagger.md`
