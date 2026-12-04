@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — quantidade de orçamentos por agregação em lote (task 19); integração de repositório, não de rota
+- **Atualizado em:** 2026-12-04 — a 10 passa a depender da 19 (o card sempre mostra a quantidade)
 
 ## Referências técnicas
 
@@ -163,7 +163,7 @@ não
 - [07 — API: nome do prestador nos orçamentos do pedido](tasks/07-nome-prestador-orcamentos.md) — bloqueada por: nenhuma — cobre: CA-03
 - [08 — API: resumo nos contratos](tasks/08-resumo-contratos.md) — bloqueada por: nenhuma — cobre: CA-11
 - [09 — Seed de demo com contrato concluído](tasks/09-seed-contrato-concluido.md) — bloqueada por: nenhuma — cobre: CA-14
-- [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18 — cobre: CA-01, CA-02, CA-16
+- [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18, 19 — cobre: CA-01, CA-02, CA-16
 - [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
 - [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
@@ -180,8 +180,10 @@ Notas da lista:
   notificações e mensagens; o menu do prestador perde "Cadastrar Serviço" e "Configurações" (rota inexistente);
   guard da área `/prestador` (decisão fechada acima).
 - **10:** saem "Histórico", "Dica ServiFlow", "Conversas recentes", o id no card e o "6" no avatar do pedido.
-  Não espera a 19: `qtdOrcamentos` é opcional e o card só mostra a quantidade quando ela vier (conversa de
-  2026-12-03). O desenho do Juno de 2026-12-03 é a referência visual.
+  Depende da 19: o card sempre mostra a quantidade, que a API manda em todo pedido — descartado: não esperar
+  a 19 e mostrar a quantidade só quando ela viesse (decisão de 2026-12-03, revista na abertura da 10, com a 19
+  já concluída: o caso sem o campo não acontece mais) — conversa de 2026-12-04. O desenho do Juno de
+  2026-12-03 é a referência visual.
 - **11:** a tela do pedido mostra a descrição completa, o status e a data no topo e os orçamentos abaixo; o
   aceite (12) só aparece no pedido aberto; o link "Ver contrato" do pedido aceito entra na 13 (CA-08).
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e

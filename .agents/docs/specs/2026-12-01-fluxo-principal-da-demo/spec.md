@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 17 (concluída), 18 (concluída))
+- **Atualizado em:** 2026-12-04 — primeira aba de "Meus pedidos" passa a se chamar "Em aberto" (desenho do Juno, abertura da task 10)
 - **Aprovada em:** 2026-12-04, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -79,7 +79,7 @@ Ao final, isto é verdade:
 - Menu da cliente: "Meus pedidos" e "Meus contratos". Menu do prestador: "Pedidos" e "Meus contratos". Nos
   dois, "Mudar perfil" e "Sair" ficam num menu suspenso que abre ao clicar no avatar (círculo com a inicial
   do nome).
-- "Meus pedidos" da cliente com os pedidos reais, nas abas "Abertos" e "Encerrados": descrição resumida,
+- "Meus pedidos" da cliente com os pedidos reais, nas abas "Em aberto" e "Encerrados": descrição resumida,
   status, data e a quantidade de orçamentos recebidos; o card inteiro é clicável e leva à tela do pedido,
   em qualquer status; o atalho para um novo pedido continua na tela, fora do menu.
 - Tela do pedido: a descrição completa, o status e a data do pedido e, abaixo, os orçamentos (nome do
@@ -184,9 +184,10 @@ Ao final, isto é verdade:
   como estão (o login é a primeira tela da apresentação) — conversa de 2026-12-01.
 - "Meus contratos" separa ativos e encerrados em abas com ícone, rótulo e traço sob a aba ativa — descartado:
   duas seções na mesma página — conversa de 2026-12-01.
-- "Meus pedidos" usa as mesmas abas: "Abertos" (pedidos recebendo orçamentos) e "Encerrados" (com orçamento
+- "Meus pedidos" usa as mesmas abas: "Em aberto" (pedidos recebendo orçamentos) e "Encerrados" (com orçamento
   aceito ou cancelados) — descartado: lista única (os antigos se misturam aos que pedem ação) — conversa de
-  2026-12-01.
+  2026-12-01; o nome "Em aberto" vem do desenho do Juno — descartado: "Abertos" (nome antigo da spec) —
+  abertura da task 10, 2026-12-04.
 - O WhatsApp do prestador aparece como link que abre a conversa, com mensagem padrão curta e direta —
   descartado: só o número em texto — conversa de 2026-12-01.
 
@@ -200,7 +201,7 @@ nada
 
 - **Dado** uma cliente com pedidos abertos, com orçamento aceito e cancelados
 - **Quando** ela abre "Meus pedidos"
-- **Então** a aba "Abertos" lista os pedidos que recebem orçamentos
+- **Então** a aba "Em aberto" lista os pedidos que recebem orçamentos
 - **E** a aba "Encerrados" lista os pedidos com orçamento aceito e os cancelados
 - **E** cada pedido mostra a descrição resumida, o status, a data e a quantidade de orçamentos recebidos
 - **E** clicar no pedido leva à tela daquele pedido
