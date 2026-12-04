@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { Types } from "mongoose";
 
 import { config } from "../../shared/config";
+import { StatusContrato } from "../../domain/value-objects/contrato/status/status.vo";
 import { StatusOrcamento } from "../../domain/value-objects/orcamento/status/status.vo";
 import { StatusSolicitacao } from "../../domain/value-objects/solicitacao/status/status.vo";
 import { AvaliacaoModel } from "../models/avaliacao/avaliacao.model";
@@ -44,6 +45,29 @@ export const DEMO = {
         prazo_estimado_horas: 24,
         descricao: 'Material por conta da cliente. Três dias de trabalho.',
     },
+    // Pedidos já encerrados, cada um com o orçamento aceito e o contrato num status (CA-14).
+    // As datas são dias antes do momento do seed, na ordem do fluxo real.
+    contratos: [
+        {
+            status: StatusContrato.CONCLUIDO,
+            solicitacao: { descricao: 'Fazer a calçada da frente de casa, uns 12 metros, com contrapiso.' },
+            orcamento: { valor_estimado: 950, prazo_estimado_horas: 72, descricao: 'Inclui o contrapiso. Três dias de trabalho.' },
+            diasAtras: { solicitacao: 20, orcamento: 19, aceite: 18, conclusao: 16 },
+        },
+        {
+            status: StatusContrato.CANCELADO,
+            solicitacao: { descricao: 'Rebocar a parede da lavanderia, cerca de 8 metros quadrados.' },
+            orcamento: { valor_estimado: 600, prazo_estimado_horas: 8, descricao: 'Material por conta da cliente. Um dia de trabalho.' },
+            diasAtras: { solicitacao: 12, orcamento: 11, aceite: 10 },
+            motivoCancelamento: 'A cliente adiou a reforma da lavanderia.',
+        },
+        {
+            status: StatusContrato.EM_ANDAMENTO,
+            solicitacao: { descricao: 'Construir uma churrasqueira de alvenaria com bancada no quintal.' },
+            orcamento: { valor_estimado: 2500, prazo_estimado_horas: 120, descricao: 'Churrasqueira e bancada. Cinco dias de trabalho.' },
+            diasAtras: { solicitacao: 5, orcamento: 4, aceite: 3, inicio: 1 },
+        },
+    ],
 } as const
 
 export const MENSAGEM_BANCO_FORA_DO_DEV = 'O seed de demo só roda num banco terminado em -dev.'
@@ -54,6 +78,7 @@ export interface ResumoDemo {
     idPrestador: string
     idSolicitacao: string
     idOrcamento: string
+    contratos: { id: string, status: string }[]
 }
 
 /**
@@ -70,7 +95,9 @@ export function validarAmbienteDemo(uri: string | undefined, senha: string | und
 
 /**
  * Volta o banco ao estado inicial da demo: apaga tudo o que as contas de demo têm (em todas as coleções
- * que as referenciam) e recria as contas, o serviço, uma solicitação aberta e um orçamento pendente.
+ * que as referenciam) e recria as contas, o serviço, uma solicitação aberta e um orçamento pendente, e
+ * três solicitações encerradas, cada uma com o orçamento aceito e um contrato (concluído, cancelado e em
+ * andamento), com datas relativas ao momento do seed.
  * Não toca em dados de outras contas. Espera o seed de categorias já rodado (precisa de "Pedreiro").
  */
 export async function semearDemo(senha: string): Promise<ResumoDemo> {
@@ -110,13 +137,56 @@ export async function semearDemo(senha: string): Promise<ResumoDemo> {
         status: StatusOrcamento.PENDENTE,
     })
 
+    const agora = Date.now()
+    const diasAtras = (dias: number) => new Date(agora - dias * DIA_EM_MS)
+    const contratos: ResumoDemo['contratos'] = []
+    for (const dados of DEMO.contratos) {
+        const encerrada = await SolicitacaoModel.create({
+            ...dados.solicitacao,
+            id_cliente: cliente._id,
+            id_categoria: pedreiro._id,
+            status: StatusSolicitacao.ENCERRADA,
+            data_solicitacao: diasAtras(dados.diasAtras.solicitacao),
+        })
+        const dataAceite = diasAtras(dados.diasAtras.aceite)
+        const aceito = await OrcamentoModel.create({
+            ...dados.orcamento,
+            id_solicitacao: encerrada._id,
+            id_prestador: prestador._id,
+            status: StatusOrcamento.ACEITO,
+            data_criacao: diasAtras(dados.diasAtras.orcamento),
+            data_aceite: dataAceite,
+        })
+        // Como o aceite real: ciência e WhatsApp liberados, prazo = aceite + horas do orçamento.
+        const contrato = await ContratoModel.create({
+            id_solicitacao: encerrada._id,
+            id_orcamento: aceito._id,
+            id_cliente: cliente._id,
+            id_prestador: prestador._id,
+            status: dados.status,
+            data_aceite: dataAceite,
+            prazo_estimado: new Date(dataAceite.getTime() + dados.orcamento.prazo_estimado_horas * HORA_EM_MS),
+            ciencia_pagamento: true,
+            whatsapp_liberado: true,
+            ...('conclusao' in dados.diasAtras && { data_conclusao: diasAtras(dados.diasAtras.conclusao) }),
+            ...('inicio' in dados.diasAtras && { data_inicio_estimada: diasAtras(dados.diasAtras.inicio) }),
+            // Como o CancelarContratoUseCase: cancelado_por é o id do usuário que cancelou (a cliente).
+            ...('motivoCancelamento' in dados && { motivo_cancelamento: dados.motivoCancelamento, cancelado_por: cliente._id }),
+        })
+        contratos.push({ id: contrato.id, status: contrato.status })
+    }
+
     return {
         idCliente: cliente.id,
         idPrestador: prestador.id,
         idSolicitacao: solicitacao.id,
         idOrcamento: orcamento.id,
+        contratos,
     }
 }
+
+const HORA_EM_MS = 60 * 60 * 1000
+const DIA_EM_MS = 24 * HORA_EM_MS
 
 // Apaga dos "filhos" para os "pais", para não deixar referência órfã se algo falhar no meio.
 async function apagarDadosDaDemo(): Promise<void> {

@@ -1,8 +1,8 @@
 # Task: Seed de demo com contratos em vários status
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — criação
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -169,14 +169,97 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-09` criada a partir da `main` no commit de base `978962b1`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — o iniciar avisou "talvez spec" pelo critério 1 (eixo Banco "sim"); falso positivo, já dito
+  na abertura: nenhuma coleção ou relação muda, o seed só grava mais documentos; segue como task.
+- 2026-12-04 — testes antes de começar (Docker `node:22`, pasta `api/` limpa no `978962b1`, antes de qualquer
+  edição): `tsc --noEmit` sem erro; unitários 82 suítes / 473 testes; integração 11 suítes / 112 testes;
+  todos passando.
+- 2026-12-04 — implementação: `DEMO.contratos` com os três pares (descrição, valor, horas, status e dias de
+  cada data); `semearDemo` cria, para cada um, pedido `encerrada` → orçamento `aceito` → contrato, com datas
+  relativas a um `agora` único; `ResumoDemo.contratos` (id e status); `seed-demo.ts` imprime os contratos;
+  README.
+- 2026-12-04 — testes de hoje alterados como previsto: o CA-01 do seed passa a achar o par aberto entre os 4
+  pedidos (e o `resumo` com `toMatchObject`, por causa dos ids novos); o CA-02 espera 1 aberta + 3
+  encerradas, 1 pendente + 3 aceitos e 3 contratos depois de recriar.
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 82 suítes / 473 testes; integração 11
+  suítes / 114 testes (+2); todos passando.
+- 2026-12-04 — mutação manual (um mutante por vez, só `demo.seed.integration.spec.ts`, arquivo restaurado e
+  conferido com `cmp`): concluído sem `data_conclusao` → 2 falhas; cancelado sem `motivo_cancelamento` → 1;
+  contrato ligado ao pedido aberto → 2; aceite depois da conclusão (aceite há 1 dia) → 1 (datas, CA-14);
+  `apagarDadosDaDemo` sem apagar os contratos → 1 (CA-02, recriar duplica). 5 mutantes, 5 detectados; suíte
+  de novo verde depois (4 testes).
+- 2026-12-04 — checagem manual não feita pelo agente: `docker exec contrataai-api-dev npm run seed:demo`
+  recusou duas vezes com "Defina DEMO_SENHA no .env para criar as contas de demo." (o container não tem a
+  senha; a trava funcionou e nada foi gravado nem apagado). Fica para o Juno, que roda o seed com a senha.
+- 2026-12-04 — checagem manual: o Juno rodou o `npm run seed:demo` duas vezes no banco de dev e chamou
+  `GET /contratos` com a conta de cliente: vieram 3 contratos (`concluido` com `dataConclusao`, `cancelado`
+  com motivo e `canceladoPor` da cliente, `em_andamento` com `dataInicioEstimada` e prazo em 2026-12-06), cada
+  um com o resumo da 08; datas na ordem do fluxo. A API devolve na ordem de inserção (o repositório não
+  ordena); a ordem da lista fica para a abertura da `14-meus-contratos.md`.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** o `npm run seed:demo` passa a criar, além do pedido aberto com o orçamento pendente da
+  apresentação, três pedidos `encerrada`, cada um com o orçamento `aceito` e um contrato (`concluido`,
+  `cancelado` pela cliente e `em_andamento`), entre as duas contas de demo, com datas relativas ao momento do
+  seed na ordem do fluxo real e o prazo = aceite + horas do orçamento. Recriar continua voltando ao mesmo
+  estado, sem duplicar e sem tocar em outras contas. A saída do script lista os contratos, e o README
+  descreve o estado novo.
+- **Arquivos alterados:** os 4 previstos e nenhum outro: `demo.seed.ts`, `demo.seed.integration.spec.ts`,
+  `seed-demo.ts`, `README.md` e esta task.
+- **Decisões tomadas no caminho:** os dados dos três pares ficam numa lista `DEMO.contratos`, com as datas em
+  "dias atrás" (`diasAtras`), e os campos só de um status (conclusão, início, cancelamento) entram por
+  presença na lista, sem `if` por status; o `resumo` do CA-01 passou de `toEqual` para `toMatchObject` (os
+  ids dos contratos são conferidos no teste da CA-14).
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 473 testes; integração 11 suítes / 112
+  testes; todos passando.
+- **Testes no fim:** `tsc` ok; unitários 82 suítes / 473 testes; integração 11 suítes / 114 testes (+2);
+  todos passando. Mutação manual: 5 mutantes, 5 detectados.
+- **Evidência por critério:** CA-14 → "deve criar os contratos concluído, cancelado e em andamento da demo
+  (CA-14)" e "deve manter as datas de cada contrato na ordem do fluxo real (CA-14)" passando.
+- **Checagens não feitas:** nenhuma. O `npm run seed:demo` duas vezes no banco de dev e o `GET /contratos` pelo
+  Swagger foram feitos pelo Juno (o container de dev não tem a `DEMO_SENHA` e o agente não tem as contas de
+  demo): 3 contratos, com os campos de cada status e o resumo.
+- **Ficou para depois:** as telas que mostram os contratos (`13-detalhe-contrato.md`, `14-meus-contratos.md`);
+  a ordem de "Meus contratos" (a API não ordena) fica para a abertura da 14.
 - **Commits entregues:**
+
+  ```text
+  feat(contrato): Cria contratos em vários status no seed de demo
+
+  - o seed de demo cria três pedidos encerrados, cada um com o
+    orçamento aceito e um contrato: concluído, cancelado pela cliente
+    e em andamento;
+  - datas relativas ao momento do seed, na ordem do fluxo real, e prazo
+    igual ao aceite mais as horas do orçamento;
+  - a saída do seed lista os contratos, e o README descreve o estado
+    novo.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/09-seed-contratos-demo.md
+  ```
+
+  Arquivos:
+  - `api/src/infra/seed/demo.seed.ts`
+  - `api/src/infra/seed/demo.seed.integration.spec.ts`
+  - `api/src/infra/seed/seed-demo.ts`
+  - `README.md`
+
+  ```text
+  docs(contrato): Fecha a task do seed de demo com contratos
+
+  - fechamento da task 09 com os testes de antes e depois e a mutação
+    manual (5 mutantes, 5 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/09-seed-contratos-demo.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/09-seed-contratos-demo.md`

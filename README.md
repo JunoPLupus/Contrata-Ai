@@ -130,7 +130,9 @@ As variáveis de ambiente necessárias estão documentadas em [`api/.env.example
 
 `npm run seed:demo` (em `api/`) volta o banco ao estado inicial da apresentação: as contas
 `cliente.demo@exemplo.com` (cliente) e `prestador.demo@exemplo.com` (prestador de "Pedreiro", com WhatsApp),
-uma solicitação aberta e um orçamento pendente, pronto para o aceite. Ele apaga e recria só os dados dessas duas
+uma solicitação aberta e um orçamento pendente, pronto para o aceite. Cria também três solicitações já
+encerradas, cada uma com o orçamento aceito e um contrato: um concluído e um cancelado (aba "Encerrados" de
+"Meus contratos") e um em andamento (aba "Ativos"), com datas relativas ao dia em que o seed roda. Ele apaga e recria só os dados dessas duas
 contas; as outras não mudam. Pode rodar de novo depois de cada ensaio.
 
 - Só roda num `MONGODB_URI` cujo banco termina em `-dev` (ex.: `.../contrataai-dev`).

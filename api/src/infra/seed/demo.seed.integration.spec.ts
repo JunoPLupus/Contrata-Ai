@@ -72,17 +72,18 @@ describe('Testes de Integração do Seed: Demo', () => {
         expect(demo.servicos[0].ativo).toBe(true)
         expect(demo.servicos[0].id_categoria.toString()).toBe(pedreiro!.id)
 
-        expect(demo.solicitacoes).toHaveLength(1)
-        expect(demo.solicitacoes[0].status).toBe(StatusSolicitacao.ABERTA)
-        expect(demo.solicitacoes[0].id_categoria.toString()).toBe(pedreiro!.id)
-        expect(demo.orcamentos).toHaveLength(1)
-        expect(demo.orcamentos[0].status).toBe(StatusOrcamento.PENDENTE)
-        expect(demo.orcamentos[0].id_solicitacao.toString()).toBe(demo.solicitacoes[0].id)
-        expect(resumo).toEqual({
+        // O par da apresentação: o único pedido aberto e o único orçamento pendente (os outros são da CA-14).
+        const abertas = demo.solicitacoes.filter(s => s.status === StatusSolicitacao.ABERTA)
+        const pendentes = demo.orcamentos.filter(o => o.status === StatusOrcamento.PENDENTE)
+        expect(abertas).toHaveLength(1)
+        expect(abertas[0].id_categoria.toString()).toBe(pedreiro!.id)
+        expect(pendentes).toHaveLength(1)
+        expect(pendentes[0].id_solicitacao.toString()).toBe(abertas[0].id)
+        expect(resumo).toMatchObject({
             idCliente: demo.cliente!.id,
             idPrestador: demo.prestador!.id,
-            idSolicitacao: demo.solicitacoes[0].id,
-            idOrcamento: demo.orcamentos[0].id,
+            idSolicitacao: abertas[0].id,
+            idOrcamento: pendentes[0].id,
         })
 
         const login = new LoginUseCase(new UsuarioMongodbRepositoryImpl())
@@ -122,11 +123,9 @@ describe('Testes de Integração do Seed: Demo', () => {
         expect(await UsuarioModel.countDocuments({ email: { $in: [DEMO.cliente.email, DEMO.prestador.email] } })).toBe(2)
         expect(await PrestadorModel.countDocuments({ id_cliente: demo.usuarioPrestador!._id })).toBe(1)
         expect(demo.servicos).toHaveLength(1)
-        expect(demo.solicitacoes).toHaveLength(1)
-        expect(demo.solicitacoes[0].status).toBe(StatusSolicitacao.ABERTA)
-        expect(demo.orcamentos).toHaveLength(1)
-        expect(demo.orcamentos[0].status).toBe(StatusOrcamento.PENDENTE)
-        expect(demo.contratos).toBe(0)
+        expect(demo.solicitacoes.map(s => s.status).sort()).toEqual(['aberta', 'encerrada', 'encerrada', 'encerrada'])
+        expect(demo.orcamentos.map(o => o.status).sort()).toEqual(['aceito', 'aceito', 'aceito', 'pendente'])
+        expect(demo.contratos).toBe(3)
         expect(demo.avaliacoes).toBe(0)
         expect(await ExtensaoPrazoModel.countDocuments({ id_contrato: contrato._id })).toBe(0)
 
@@ -138,6 +137,75 @@ describe('Testes de Integração do Seed: Demo', () => {
 
         // Assert — as outras contas continuam iguais
         expect(await documentosDeTodos()).toEqual(outrosAntes)
+    })
+
+    it('deve criar os contratos concluído, cancelado e em andamento da demo (CA-14)', async () => {
+        // Act
+        const resumo = await semearDemo(senha)
+        // Assert
+        const demo = await estadoDaDemo()
+        const contratos = await ContratoModel.find({ id_cliente: demo.cliente!._id })
+        expect(contratos.map(c => c.status).sort()).toEqual(['cancelado', 'concluido', 'em_andamento'])
+        expect(resumo.contratos.map(c => c.id).sort()).toEqual(contratos.map(c => c.id).sort())
+
+        const idsSolicitacao = new Set<string>()
+        for (const contrato of contratos) {
+            expect(contrato.id_prestador.toString()).toBe(demo.prestador!.id)
+            expect(contrato.ciencia_pagamento).toBe(true)
+            expect(contrato.whatsapp_liberado).toBe(true)
+
+            const solicitacao = await SolicitacaoModel.findById(contrato.id_solicitacao)
+            const orcamento = await OrcamentoModel.findById(contrato.id_orcamento)
+            expect(solicitacao!.status).toBe('encerrada')
+            expect(solicitacao!.id_cliente.toString()).toBe(demo.cliente!.id)
+            expect(orcamento!.status).toBe('aceito')
+            expect(orcamento!.id_solicitacao.toString()).toBe(solicitacao!.id)
+            idsSolicitacao.add(solicitacao!.id)
+
+            expect(contrato.data_conclusao !== undefined).toBe(contrato.status === 'concluido')
+            if (contrato.status === 'cancelado') {
+                expect(contrato.motivo_cancelamento).toEqual(expect.any(String))
+                expect(contrato.cancelado_por?.toString()).toBe(demo.cliente!.id)
+            } else {
+                expect(contrato.motivo_cancelamento).toBeUndefined()
+                expect(contrato.cancelado_por).toBeUndefined()
+            }
+        }
+        // Cada contrato tem o seu pedido, e nenhum é o pedido aberto da apresentação.
+        expect(idsSolicitacao.size).toBe(3)
+        expect(idsSolicitacao.has(resumo.idSolicitacao)).toBe(false)
+    })
+
+    it('deve manter as datas de cada contrato na ordem do fluxo real (CA-14)', async () => {
+        // Arrange
+        const antes = Date.now()
+        // Act
+        await semearDemo(senha)
+        // Assert
+        const depois = Date.now()
+        const contratos = await ContratoModel.find({ status: { $in: ['concluido', 'cancelado', 'em_andamento'] } })
+        expect(contratos).toHaveLength(3)
+        for (const contrato of contratos) {
+            const solicitacao = await SolicitacaoModel.findById(contrato.id_solicitacao)
+            const orcamento = await OrcamentoModel.findById(contrato.id_orcamento)
+            const aceite = contrato.data_aceite.getTime()
+
+            expect(solicitacao!.data_solicitacao.getTime()).toBeLessThan(orcamento!.data_criacao.getTime())
+            expect(orcamento!.data_criacao.getTime()).toBeLessThan(aceite)
+            expect(orcamento!.data_aceite!.getTime()).toBe(aceite)
+            expect(aceite).toBeLessThan(antes)
+            expect(contrato.prazo_estimado!.getTime()).toBe(aceite + orcamento!.prazo_estimado_horas * 60 * 60 * 1000)
+
+            if (contrato.status === 'concluido') {
+                expect(contrato.data_conclusao!.getTime()).toBeGreaterThan(aceite)
+                expect(contrato.data_conclusao!.getTime()).toBeLessThan(antes)
+            }
+            if (contrato.status === 'em_andamento') {
+                expect(contrato.data_inicio_estimada!.getTime()).toBeGreaterThan(aceite)
+                expect(contrato.data_inicio_estimada!.getTime()).toBeLessThan(antes)
+                expect(contrato.prazo_estimado!.getTime()).toBeGreaterThan(depois)
+            }
+        }
     })
 
     function criarContrato(idSolicitacao: Types.ObjectId | string, idOrcamento: Types.ObjectId | string,
