@@ -6,7 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { faArrowLeft, faCalendarDays, faClock, faFileLines } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft, faCalendarDays, faClock, faFileLines } from '@fortawesome/free-solid-svg-icons';
 import { OrcamentosService } from '../../../core/services/orcamentos.service';
 import { Solicitacao } from '../../../core/models/solicitacao.model';
 import { PrazoHorasPipe } from '../../../shared/pipes/prazo-horas.pipe';
@@ -30,7 +30,7 @@ export class GerarOrcamentoComponent implements OnInit {
     descricao: faFileLines,
     data: faCalendarDays,
     prazo: faClock,
-    voltar: faArrowLeft,
+    voltar: faAngleLeft,
   };
 
   private readonly fb = inject(FormBuilder);

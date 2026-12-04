@@ -183,7 +183,7 @@ describe('GerarOrcamentoComponent', () => {
   it('usa os ícones do Font Awesome, sem emoji (CA-15)', async () => {
     await carregarSolicitacao();
 
-    expect(icones()).toEqual(expect.arrayContaining(['arrow-left', 'file-lines', 'calendar-days', 'clock']));
+    expect(icones()).toEqual(expect.arrayContaining(['angle-left', 'file-lines', 'calendar-days', 'clock']));
     expect(temEmoji()).toBe(false);
   });
 
