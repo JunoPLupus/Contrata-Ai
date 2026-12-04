@@ -1,93 +1,97 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
-import { Pedido, StatusPedido } from '../../../core/models/pedido.model';
-import { Solicitacao } from '../../../core/models/solicitacao.model';
-import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {
+  faBoxArchive, faCalendar, faFileInvoiceDollar, faFolderOpen, faInbox, faPlus,
+} from '@fortawesome/free-solid-svg-icons';
 
+import { Solicitacao, StatusSolicitacao } from '../../../core/models/solicitacao.model';
+import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
+import { Aba, AbasComponent } from '../../../shared/components/abas/abas.component';
+import { EstadoVazioComponent } from '../../../shared/components/estado-vazio/estado-vazio.component';
+
+type Tom = 'info' | 'sucesso' | 'erro';
+
+// Tons da etiqueta pelo significado do status (guia de front, "Card e etiqueta").
+const STATUS: Record<StatusSolicitacao, { rotulo: string; tom: Tom }> = {
+  aberta: { rotulo: 'Aberto', tom: 'info' },
+  encerrada: { rotulo: 'Orçamento aceito', tom: 'sucesso' },
+  cancelada: { rotulo: 'Cancelado', tom: 'erro' },
+};
+
+/** "Meus pedidos" da cliente: os pedidos dela nas abas "Em aberto" e "Encerrados", mais recentes primeiro. */
 @Component({
   selector: 'app-cliente-home',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [DatePipe, RouterLink, FaIconComponent, AbasComponent, EstadoVazioComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit {
-  private readonly router = inject(Router);
   private readonly solicitacoesService = inject(SolicitacoesService);
 
-  abaTopo: 'meus-pedidos' | 'historico' = 'meus-pedidos'; 
-  abaStatus: 'aberto' | 'andamento' | 'concluido' = 'aberto';
+  readonly icones = {
+    data: faCalendar,
+    orcamentos: faFileInvoiceDollar,
+    vazio: faInbox,
+    novo: faPlus,
+  };
 
+  readonly abas: Aba[] = [
+    { id: 'em-aberto', rotulo: 'Em aberto', icone: faFolderOpen },
+    { id: 'encerrados', rotulo: 'Encerrados', icone: faBoxArchive },
+  ];
+  readonly aba = signal('em-aberto');
+
+  // O app é zoneless: o que chega por subscribe e aparece na tela fica em signal.
+  private readonly pedidos = signal<Solicitacao[]>([]);
   readonly loading = signal(false);
   readonly erro = signal('');
-  private readonly pedidos = signal<Pedido[]>([]);
+
+  readonly pedidosDaAba = computed(() =>
+    this.pedidos().filter(p => (this.aba() === 'em-aberto') === (p.status === 'aberta')),
+  );
 
   ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.erro.set('');
     this.loading.set(true);
     this.solicitacoesService.getMinhasSolicitacoes().subscribe({
-      next: (solicitacoes) => {
-        this.pedidos.set(solicitacoes.map(s => this.mapear(s)));
+      next: solicitacoes => {
+        const maisRecentesPrimeiro = [...solicitacoes].sort(
+          (a, b) => new Date(b.dataSolicitacao).getTime() - new Date(a.dataSolicitacao).getTime(),
+        );
+        this.pedidos.set(maisRecentesPrimeiro);
         this.loading.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar suas solicitações.');
+        this.erro.set('Não foi possível carregar seus pedidos.');
         this.loading.set(false);
       },
     });
   }
 
-  private mapear(s: Solicitacao): Pedido {
-    const statusMap: Record<string, StatusPedido> = {
-      aberta: 'aberto',
-      encerrada: 'concluido',
-      cancelada: 'concluido',
-    };
-    return {
-      id: s.id,
-      codigo: `#${s.id.slice(-6).toUpperCase()}`,
-      categoria: s.idCategoria,
-      titulo: s.descricao.length > 60 ? s.descricao.slice(0, 57) + '…' : s.descricao,
-      descricao: s.descricao,
-      status: statusMap[s.status] ?? 'aberto',
-      dataInicio: s.dataSolicitacao ? new Date(s.dataSolicitacao) : undefined,
-    };
+  status(pedido: Solicitacao) {
+    return STATUS[pedido.status];
   }
 
-  get pedidosFiltrados(): Pedido[] {
-    const lista = this.pedidos();
-    if (this.abaStatus === 'concluido') {
-      return lista.filter(p => p.status === 'concluido' || p.status === 'avaliado');
-    }
-    return lista.filter(p => p.status === this.abaStatus);
+  qtdOrcamentos(pedido: Solicitacao): number {
+    return pedido.qtdOrcamentos ?? 0;
   }
 
-  get contadores() {
-    const lista = this.pedidos();
-    return {
-      aberto: lista.filter(p => p.status === 'aberto').length,
-      andamento: lista.filter(p => p.status === 'andamento').length,
-      concluido: lista.filter(p => p.status === 'concluido' || p.status === 'avaliado').length,
-    };
+  /** Por extenso, para o leitor de tela: na tela vão só o ícone e o número. */
+  rotuloOrcamentos(pedido: Solicitacao): string {
+    const qtd = this.qtdOrcamentos(pedido);
+    return qtd === 1 ? '1 orçamento' : `${qtd} orçamentos`;
   }
 
-  get vazio(): boolean {
-    return this.pedidosFiltrados.length === 0;
-  }
-
-  selecionarAbaTopo(aba: 'meus-pedidos' | 'historico'): void {
-    this.abaTopo = aba;
-  }
-
-  selecionarAbaStatus(status: 'aberto' | 'andamento' | 'concluido'): void {
-    this.abaStatus = status;
-  }
-
-  novoOrcamento(): void {
-    this.router.navigate(['/cliente/solicitar-orcamento']);
-  }
-
-  getStars(nota: number): number[] {
-    return [1, 2, 3, 4, 5];
+  /** Cor do contador: a do status; o pedido aberto ainda sem orçamento fica em cinza. */
+  tomOrcamentos(pedido: Solicitacao): Tom | 'nenhum' {
+    if (pedido.status === 'aberta' && this.qtdOrcamentos(pedido) === 0) return 'nenhum';
+    return STATUS[pedido.status].tom;
   }
 }

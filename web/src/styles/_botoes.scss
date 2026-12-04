@@ -1,4 +1,6 @@
-// Botões: <button class="btn btn--primario">. Variantes: --primario, --voltar, --bloco (largura toda).
+// Botões: <button class="btn btn--primario">. Variantes: --primario, --voltar, --bloco (largura toda),
+// --flutuante (redondo, fixo no canto; junto do --primario).
+@use 'breakpoints' as bp;
 
 .btn {
   display: inline-flex;
@@ -60,4 +62,25 @@
 
 .btn--bloco {
   width: 100%;
+}
+
+// Atalho principal da tela, redondo e fixo no canto (ex.: novo pedido). Só ícone: leva aria-label.
+.btn--flutuante {
+  position: fixed;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  z-index: 50;  // abaixo do menu superior (100)
+  width: var(--botao-flutuante-size);
+  height: var(--botao-flutuante-size);
+  padding: 0;
+  font-size: var(--font-size-lg);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-accent);
+}
+
+@media (max-width: bp.$celular) {
+  .btn--flutuante {
+    right: var(--space-5);
+    bottom: var(--space-5);
+  }
 }
