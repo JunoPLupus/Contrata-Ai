@@ -192,7 +192,9 @@ solicitacaoRouter.get('/solicitacoes/:id', exigeAutenticacao, (req, res) => soli
  *   patch:
  *     tags: [Solicitações]
  *     summary: Atualiza uma solicitação
- *     description: O cliente dono atualiza a `descricao` e/ou o `status` da solicitação. Ao cancelar (`status: 'cancelada'`), os orçamentos `pendente` da solicitação passam a `encerrado`.
+ *     description: >
+ *       O cliente dono atualiza a `descricao` e/ou o `status` da solicitação.
+ *       Ao cancelar (`status: 'cancelada'`), os orçamentos `pendente` da solicitação passam a `encerrado`.
  *     security:
  *       - bearerAuth: []
  *     parameters:
