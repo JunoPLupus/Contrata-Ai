@@ -84,6 +84,7 @@ porque têm comportamento (estado, eventos).
 | `.btn .btn--primario` | ação principal da tela ou do card: laranja com texto navy; desabilitado fica cinza |
 | `.btn .btn--voltar` | "Voltar", sem fundo, com o ícone `faAngleLeft` |
 | `.btn--bloco` | junto de outra variante: largura toda (botão de envio do formulário) |
+| `.btn .btn--primario .btn--flutuante` | atalho principal da tela, redondo e fixo no canto (ex.: o "+" de novo pedido em "Meus pedidos"); só ícone, com `aria-label` |
 
 ### Formulário
 
@@ -164,7 +165,7 @@ O título é um `<p>` com destaque, não um heading. Modelo: a lista de pedidos 
 
 ### Abas
 
-Lista separada em situações (ex.: "Abertos" e "Encerrados") é o `<app-abas>` (`shared/components/abas/`):
+Lista separada em situações (ex.: "Em aberto" e "Encerrados") é o `<app-abas>` (`shared/components/abas/`):
 abas com ícone e rótulo, traço laranja sob a ativa e um painel com o conteúdo que a tela colocar dentro. A
 **tela guarda a aba ativa** (`[(ativa)]`) e filtra a lista com um `computed`; o componente só desenha e
 avisa a troca. O teclado segue o padrão ARIA de abas: só a ativa entra no Tab, ←/→ trocam de aba (dando a
@@ -178,14 +179,14 @@ volta) e Home/End vão à primeira e à última.
 
 ```ts
 readonly abas: Aba[] = [
-  { id: 'abertos', rotulo: 'Abertos', icone: faFolderOpen },
+  { id: 'em-aberto', rotulo: 'Em aberto', icone: faFolderOpen },
   { id: 'encerrados', rotulo: 'Encerrados', icone: faBoxArchive },
 ];
-readonly aba = signal('abertos');
+readonly aba = signal('em-aberto');
 readonly pedidosDaAba = computed(() => /* filtra pela aba() */);
 ```
 
-Modelo: `features/vitrine/vitrine.component.ts`.
+Modelo: `features/cliente/home/home.component.ts` ("Meus pedidos").
 
 ### Vitrine
 
