@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — primeira aba de "Meus pedidos" passa a se chamar "Em aberto" (desenho do Juno, abertura da task 10)
+- **Atualizado em:** 2026-12-04 — dados de demo com contratos concluído, cancelado e em andamento (Q1 da abertura da task 09)
 - **Aprovada em:** 2026-12-04, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -93,7 +93,8 @@ Ao final, isto é verdade:
 - A API passa a informar a quantidade de orçamentos em cada pedido da lista de pedidos da cliente, o nome do
   prestador na lista de orçamentos de um pedido e um resumo em cada contrato da lista de contratos (descrição
   do pedido, nome da outra parte e valor do orçamento).
-- Os dados de demo passam a incluir também um contrato concluído.
+- Os dados de demo passam a incluir também contratos entre a cliente e o prestador de demo: um concluído, um
+  cancelado e um em andamento.
 - Remoção das telas Finanças e Mensagens.
 - Limpeza do que foi inventado no login e no cadastro: botões de entrar com Google e Apple, o número de
   prestadores ativos, e os textos e exemplos que citam outra marca ou e-mail corporativo.
@@ -166,8 +167,11 @@ Ao final, isto é verdade:
 - A lista de contratos mostra um resumo (descrição do pedido, nome da outra parte e valor), com a API
   passando a informá-lo — descartado: o front buscar o pedido de cada contrato (uma chamada a mais por
   card) — conversa de 2026-12-01.
-- Os dados de demo incluem um contrato concluído, para a aba "Encerrados" ter conteúdo — descartados: trazer
-  o "Concluir" de volta (abre escopo) e deixar a aba vazia — conversa de 2026-12-01.
+- Os dados de demo incluem contratos concluído, cancelado e em andamento, para as duas abas de "Meus
+  contratos" terem conteúdo e as telas serem vistas com contratos em vários status — descartados: só o
+  concluído (decisão de 2026-12-01, ampliada: a aba "Ativos" só teria conteúdo depois do aceite feito na
+  demo, e o Juno quer ver as telas com vários status); trazer o "Concluir" de volta (abre escopo); deixar a
+  aba vazia — conversa de 2026-12-01, ampliada na abertura da task 09, 2026-12-04.
 - O menu mostra só o fluxo; "Novo pedido" fica fora do menu, como atalho na tela "Meus pedidos"; Finanças e
   Mensagens são removidas; Perfil e Meus serviços saem do menu — descartados: manter as telas inventadas sem
   link, e manter todas no menu — conversa de 2026-12-01.
@@ -286,11 +290,12 @@ nada
 - **E** ao clicar no avatar, abre um menu suspenso com "Mudar perfil" e "Sair"
 - **E** Finanças, Mensagens, Perfil e Meus serviços não aparecem no menu
 
-### CA-14: dados de demo com contrato encerrado
+### CA-14: dados de demo com contratos em vários status
 
 - **Dado** o ambiente de desenvolvimento
 - **Quando** os dados de demo são recriados
-- **Então** a cliente e o prestador de demo têm também um contrato concluído, visível na aba "Encerrados"
+- **Então** a cliente e o prestador de demo têm também um contrato concluído e um cancelado, visíveis na aba
+  "Encerrados", e um em andamento, visível na aba "Ativos"
 
 ### CA-15: não-regressão das telas já consertadas
 

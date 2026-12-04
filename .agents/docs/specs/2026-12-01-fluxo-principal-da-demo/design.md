@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — a 10 passa a depender da 19 (o card sempre mostra a quantidade)
+- **Atualizado em:** 2026-12-04 — seed de demo com contratos concluído, cancelado e em andamento (CA-14 ampliado na abertura da 09)
 
 ## Referências técnicas
 
@@ -91,7 +91,7 @@ não
 | Item | Antes | Depois |
 |---|---|---|
 | repositório de orçamentos | busca por solicitação, prestador e id | + `contarPorIdsSolicitacao(ids)`: quantidade por solicitação, numa agregação |
-| seed de demo | solicitação aberta + orçamento pendente | + solicitação `encerrada`, orçamento `aceito` e contrato `concluido` entre a cliente e o prestador de demo |
+| seed de demo | solicitação aberta + orçamento pendente | + três solicitações `encerrada`, cada uma com orçamento `aceito` e contrato (`concluido`, `cancelado` e `em_andamento`) entre a cliente e o prestador de demo |
 
 ### HTTP (`api/src/http/`)
 
@@ -140,7 +140,7 @@ não
 - **Unitários (API):** os quatro use-cases (quantidade: zero, alguns, de todos os status) (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
   os mappers de resposta.
 - **Integração (API):** métodos novos de repositório (a contagem de orçamentos em lote) e o seed de demo
-  criando o contrato concluído. A API não tem teste de rota: as respostas com os campos novos são provadas nos
+  criando os contratos concluído, cancelado e em andamento. A API não tem teste de rota: as respostas com os campos novos são provadas nos
   unitários do use-case e do controller.
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
@@ -162,7 +162,7 @@ não
 - [06 — Componente de abas](tasks/06-abas.md) — bloqueada por: 03 — cobre: nenhum
 - [07 — API: nome do prestador nos orçamentos do pedido](tasks/07-nome-prestador-orcamentos.md) — bloqueada por: nenhuma — cobre: CA-03
 - [08 — API: resumo nos contratos](tasks/08-resumo-contratos.md) — bloqueada por: nenhuma — cobre: CA-11
-- [09 — Seed de demo com contrato concluído](tasks/09-seed-contrato-concluido.md) — bloqueada por: nenhuma — cobre: CA-14
+- [09 — Seed de demo com contratos em vários status](tasks/09-seed-contratos-demo.md) — bloqueada por: nenhuma — cobre: CA-14
 - [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18, 19 — cobre: CA-01, CA-02, CA-16
 - [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
