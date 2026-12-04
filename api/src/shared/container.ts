@@ -167,7 +167,7 @@ const cadastrarOrcamentoUseCase = new CadastrarOrcamentoUseCase(orcamentoReposit
 const buscarOrcamentosPrestadorLogadoUseCase = new BuscarOrcamentosPrestadorLogadoUseCase(orcamentoRepository)
 const buscarOrcamentoPorIdUseCase = new BuscarOrcamentoPorIdUseCase(orcamentoRepository, solicitacaoRepository)
 const atualizarOrcamentoUseCase = new AtualizarOrcamentoUseCase(orcamentoRepository)
-const buscarOrcamentosDaSolicitacaoUseCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepository, solicitacaoRepository)
+const buscarOrcamentosDaSolicitacaoUseCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepository, solicitacaoRepository, prestadorRepository, usuarioRepository)
 //#endregion
 
 //#region contrato.routes.ts

@@ -1,8 +1,8 @@
 # Task: API: nome do prestador nos orçamentos do pedido
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — criação
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -185,14 +185,92 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-07` criada a partir da `main` no commit de base `f28217c5`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — o iniciar avisou "talvez spec" pelo critério 4 (contrato em mais de um recurso), por causa
+  do eixo "Contrato da API: sim". Falso positivo, já dito na abertura: só `GET /solicitacoes/:id/orcamentos`
+  muda; segue como task.
+- 2026-12-04 — testes antes de começar (Docker `node:22`, pasta `api/` limpa no `f28217c5`, antes de qualquer
+  edição): `tsc --noEmit` sem erro; unitários 82 suítes / 461 testes passando.
+- 2026-12-04 — implementação: use-case com os repositórios de prestador e usuário, nomes em `Promise.all`
+  (prestador → usuário dentro de cada item) e JSDoc corrigido; DTO e mapper com `nomePrestador`;
+  `container.ts`; Swagger, descrição da rota e `Rotas.md` (`pendente` e `aceito`).
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 82 suítes / 465 testes (+4), todos
+  passando. Integração não rodada: nenhum repositório mudou (seção 3).
+- 2026-12-04 — mutação manual (um mutante por vez, só as suítes do use-case e do controller, arquivos
+  restaurados e conferidos com `cmp`): usuário buscado pelo `idPrestador` → 2 falhas; nome do primeiro para
+  todos → 1 falha ("deve informar o nome do prestador de cada orçamento (CA-03)"); erro quando o prestador
+  não existe → 2 falhas; mapper sem copiar o campo → 1 falha (controller, CA-03). 4 mutantes, 4 detectados;
+  suítes de novo verdes depois (14 testes).
+- 2026-12-04 — checagem manual: com o `contrataai-api-dev` reiniciado, o Juno chamou
+  `GET /solicitacoes/{id}/orcamentos` pelo Swagger com a conta de cliente da demo, no pedido `…732`: veio
+  200 com o orçamento `…733` (`pendente`) e `"nomePrestador": "Carlos Pereira"`.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `GET /solicitacoes/:id/orcamentos` passa a devolver `nomePrestador` em cada orçamento
+  (pendente ou aceito), buscado um por item no use-case (orçamento → prestador → usuário), em paralelo entre
+  os orçamentos; sem prestador ou sem usuário, o orçamento vem sem o campo. As outras rotas de orçamento usam
+  o mesmo mapper e continuam sem o campo (`undefined` não vai no JSON). JSDoc do use-case e `Rotas.md`
+  deixam de dizer "só pendente" (Q2).
+- **Arquivos alterados:** os 10 previstos e nenhum outro: `buscar-orcamentos-da-solicitacao.use-case.ts` e
+  `.unit.spec.ts`, `orcamento-resposta.dto.ts`, `orcamento.mapper.ts` (HTTP), `orcamento.controller.unit.spec.ts`,
+  `container.ts`, `swagger.config.ts`, `solicitacao.routes.ts`, `api/docs/Rotas.md` e esta task.
+- **Decisões tomadas no caminho:** o mapper deixou de importar `Orcamento` (só usa o tipo novo, que o
+  inclui), como o da 19; o teste do controller confere o corpo da resposta com valores escritos à mão em vez
+  de comparar com o próprio mapper; nos testes de "sem nome", `valorEstimado` diferente do padrão da mother
+  (480.5) para provar que o resto do orçamento segue igual.
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 461 testes; todos passando.
+- **Testes no fim:** `tsc` ok; unitários 82 suítes / 465 testes (+4); todos passando. Integração não rodada
+  (nenhum repositório mudou). Mutação manual: 4 mutantes, 4 detectados.
+- **Evidência por critério:** CA-03 → "deve informar o nome do prestador de cada orçamento (CA-03)", "deve
+  devolver o orçamento sem o nome quando o prestador não existir (CA-03)", "deve devolver o orçamento sem o
+  nome quando o usuário do prestador não existir (CA-03)" e "deve devolver o nome do prestador de cada
+  orçamento (CA-03)" passando.
+- **Checagens não feitas:** integração, não rodada por não haver mudança em repositório. A chamada de
+  `GET /solicitacoes/{id}/orcamentos` pelo Swagger com a conta de cliente foi feita pelo Juno (o agente não
+  tem as contas de demo): `nomePrestador: "Carlos Pereira"` no orçamento pendente do pedido `…732`.
+- **Ficou para depois:** a tela do pedido mostrar o nome (`11-tela-do-pedido.md`); busca de nomes em lote e
+  nome próprio do prestador seguem no estacionamento.
 - **Commits entregues:**
+
+  ```text
+  feat(orcamento): Adiciona o nome do prestador nos orçamentos do pedido
+
+  - GET /solicitacoes/:id/orcamentos devolve nomePrestador em cada
+    orçamento, buscado um por item no use-case (prestador e usuário);
+  - sem prestador ou sem usuário, o orçamento vem sem o nome;
+  - Swagger, descrição da rota e Rotas.md acompanham o campo novo e
+    passam a dizer que a rota devolve os pendentes e os aceitos.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/07-nome-prestador-orcamentos.md
+  ```
+
+  Arquivos:
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.ts`
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.unit.spec.ts`
+  - `api/src/http/dto/orcamento/orcamento-resposta.dto.ts`
+  - `api/src/http/mappers/orcamento/orcamento.mapper.ts`
+  - `api/src/http/controllers/orcamento/orcamento.controller.unit.spec.ts`
+  - `api/src/shared/container.ts`
+  - `api/src/http/docs/swagger.config.ts`
+  - `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+  - `api/docs/Rotas.md`
+
+  ```text
+  docs(orcamento): Fecha a task do nome do prestador nos orçamentos
+
+  - fechamento da task 07 com os testes de antes e depois e a mutação
+    manual (4 mutantes, 4 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/07-nome-prestador-orcamentos.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/07-nome-prestador-orcamentos.md`
