@@ -3,7 +3,8 @@ import { ContratoRespostaDTO } from "../../dto/contrato/contrato-resposta.dto";
 import { ContratoComWhatsapp } from "../../../domain/use-cases/contrato/buscar-contrato-por-id/buscar-contrato-por-id.use-case";
 
 export class ContratoMapper {
-    public static paraRespostaDTO(contrato: Contrato & { whatsappPrestador?: string }): ContratoRespostaDTO {
+    public static paraRespostaDTO(contrato: Contrato | ContratoComWhatsapp): ContratoRespostaDTO {
+        const completo = contrato as ContratoComWhatsapp
         return {
             id: contrato.id,
             idSolicitacao: contrato.idSolicitacao,
@@ -20,11 +21,15 @@ export class ContratoMapper {
             motivoCancelamento: contrato.motivoCancelamento,
             canceladoPor: contrato.canceladoPor,
             problema: contrato.problema,
-            whatsappPrestador: (contrato as ContratoComWhatsapp).whatsappPrestador,
+            descricaoSolicitacao: completo.descricaoSolicitacao,
+            valorEstimado: completo.valorEstimado,
+            nomeCliente: completo.nomeCliente,
+            nomePrestador: completo.nomePrestador,
+            whatsappPrestador: completo.whatsappPrestador,
         }
     }
 
-    public static paraListaRespostaDTO(contratos: Contrato[]): ContratoRespostaDTO[] {
+    public static paraListaRespostaDTO(contratos: (Contrato | ContratoComWhatsapp)[]): ContratoRespostaDTO[] {
         return contratos.map(c => this.paraRespostaDTO(c))
     }
 }

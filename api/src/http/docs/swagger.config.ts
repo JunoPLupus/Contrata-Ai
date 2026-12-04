@@ -471,6 +471,10 @@ const schemas = {
             motivoCancelamento: { type: 'string', nullable: true, example: 'Cliente desistiu do serviço.' },
             canceladoPor: { type: 'string', nullable: true, example: '665f1b2c9a1e4a0012abcd34' },
             problema: { allOf: [{ $ref: '#/components/schemas/ContratoProblema' }], nullable: true },
+            descricaoSolicitacao: { type: 'string', description: 'Descrição do pedido. Só vem em GET /contratos e GET /contratos/{id}; ausente se o pedido não existir mais.', example: 'Pintar a sala e o corredor.' },
+            valorEstimado: { type: 'number', description: 'Valor do orçamento aceito. Só vem em GET /contratos e GET /contratos/{id}; ausente se o orçamento não existir mais.', example: 1800 },
+            nomeCliente: { type: 'string', description: 'Nome da cliente. Só vem em GET /contratos e GET /contratos/{id}; ausente se o usuário não existir mais.', example: 'Mariana Alves' },
+            nomePrestador: { type: 'string', description: 'Nome do prestador. Só vem em GET /contratos e GET /contratos/{id}; ausente se o prestador ou o usuário dele não existir mais.', example: 'Carlos Pereira' },
             whatsappPrestador: {
                 type: 'string',
                 nullable: true,

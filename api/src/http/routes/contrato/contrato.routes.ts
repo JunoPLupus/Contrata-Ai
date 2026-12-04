@@ -13,7 +13,7 @@ const contratoRouter = Router()
  *   get:
  *     tags: [Contratos]
  *     summary: Lista os contratos do usuário logado
- *     description: Retorna os contratos em que o usuário autenticado participa como cliente e/ou como prestador.
+ *     description: Retorna os contratos em que o usuário autenticado participa como cliente e/ou como prestador, cada um com o resumo (descricaoSolicitacao, valorEstimado, nomeCliente e nomePrestador).
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -40,7 +40,7 @@ contratoRouter.get('/contratos', exigeAutenticacao, (req, res) => contratoContro
  *   get:
  *     tags: [Contratos]
  *     summary: Busca um contrato por ID
- *     description: Retorna um contrato do qual o usuário logado participa (como cliente ou prestador). O campo `whatsappPrestador` só é incluído quando `whatsappLiberado === true`.
+ *     description: Retorna um contrato do qual o usuário logado participa (como cliente ou prestador), com o resumo (descricaoSolicitacao, valorEstimado, nomeCliente e nomePrestador). O campo `whatsappPrestador` só é incluído quando `whatsappLiberado === true`.
  *     security:
  *       - bearerAuth: []
  *     parameters:
