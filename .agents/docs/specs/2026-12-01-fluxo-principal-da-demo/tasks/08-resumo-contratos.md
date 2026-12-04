@@ -1,8 +1,8 @@
 # Task: API: resumo nos contratos
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — criação
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -164,7 +164,10 @@ Pare e avise antes: isso é mudança de escopo e precisa ser aprovada (e registr
   liberado só pela regra de hoje.
 - **Testes existentes que mudam de propósito:** sim — em `buscar-contratos-do-usuario.use-case.unit.spec.ts`
   (3 testes) e `buscar-contrato-por-id.use-case.unit.spec.ts` (6 testes), o construtor passa a receber os
-  repositórios novos e os testes ganham os mocks, sem mudar o que provam. Procurado por
+  repositórios novos e os testes ganham os mocks, sem mudar o que provam, com uma exceção: em "deve retornar o
+  contrato para o cliente vinculado" sai a linha que conferia que o prestador **não** é buscado sem WhatsApp
+  liberado, porque o resumo passa a buscá-lo sempre; o que ela protegia (não expor o WhatsApp) continua
+  provado por "não deve expor whatsapp quando whatsappLiberado é false". Procurado por
   "BuscarContratosDoUsuarioUseCase", "BuscarContratoPorIdUseCase", "ContratoMapper" e "ContratoComWhatsapp"
   nos `.spec.ts`: os testes do controller comparam com o próprio mapper (ou só o status) e continuam
   passando; os novos usam valores escritos à mão.
@@ -207,14 +210,106 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-08` criada a partir da `main` no commit de base `0c023327`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — o iniciar avisou "talvez spec" pelo critério 4; falso positivo, já dito na abertura (as duas
+  rotas são do mesmo recurso); segue como task.
+- 2026-12-04 — testes antes de começar (Docker `node:22`, pasta `api/` limpa no `0c023327`, antes de qualquer
+  edição): `tsc --noEmit` sem erro; unitários 82 suítes / 465 testes passando.
+- 2026-12-04 — implementação: `resumo-contrato.ts` com `resumirContrato` (4 buscas em paralelo, cada campo
+  independente) e os tipos `ResumoContrato`/`ContratoComResumo`; os dois use-cases recebem os repositórios e
+  chamam a função; `ContratoComWhatsapp` passa a incluir o resumo; DTO, mapper, `container.ts`, Swagger,
+  descrição das duas rotas e `Rotas.md`.
+- 2026-12-04 — achado: o teste "deve retornar o contrato para o cliente vinculado" do detalhe conferia que o
+  prestador não é buscado sem WhatsApp liberado; com o resumo ele é buscado sempre. Tirei só essa linha (o
+  WhatsApp continua não exposto, provado pelo teste próprio) e atualizei o eixo de testes do Impacto.
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 82 suítes / 473 testes (+8), todos
+  passando. Integração não rodada: nenhum repositório mudou (seção 3).
+- 2026-12-04 — mutação manual (um mutante por vez, só as suítes dos dois use-cases e do controller, arquivos
+  restaurados e conferidos com `cmp`): `nomeCliente` buscado pelo `idPrestador` → 6 falhas; `valorEstimado` do
+  primeiro contrato para todos → 1 falha ("deve trazer o resumo de cada contrato (CA-11)"); pedido ausente
+  derrubar o resumo inteiro → 1 falha (caso "sem o pedido"); detalhe sem montar o resumo → 1 falha ("deve
+  trazer o resumo no detalhe do contrato (CA-11)"); mapper sem copiar `nomeCliente` → 1 falha (controller).
+  5 mutantes, 5 detectados; suítes de novo verdes depois (24 testes).
+- 2026-12-04 — checagem manual: com o `contrataai-api-dev` reiniciado, o Juno aceitou o orçamento `…733` da
+  demo pelo Swagger e chamou `GET /contratos` com a conta de cliente: o contrato `…f8b` veio com a
+  descrição do pedido `…732`, `valorEstimado: 1800`, `nomeCliente: "Mariana Alves"` e `nomePrestador:
+  "Carlos Pereira"`; o detalhe e a visão do prestador também conferidos por ele.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `GET /contratos` e `GET /contratos/:id` passam a devolver `descricaoSolicitacao`,
+  `valorEstimado`, `nomeCliente` e `nomePrestador` em cada contrato, montados pela função compartilhada
+  `resumirContrato` (`api/src/domain/use-cases/contrato/resumo-contrato.ts`), com buscas um por item e em
+  paralelo; cada campo fica ausente sozinho quando a origem não existe mais. O `whatsappPrestador` do
+  detalhe segue com a regra de hoje. As outras rotas de contrato usam o mesmo mapper e continuam sem os
+  campos.
+- **Arquivos alterados:** os 11 previstos e o arquivo criado previsto (`resumo-contrato.ts`), nenhum outro:
+  `buscar-contratos-do-usuario.use-case.ts` e `.unit.spec.ts`, `buscar-contrato-por-id.use-case.ts` e
+  `.unit.spec.ts`, `contrato-resposta.dto.ts`, `contrato.mapper.ts`, `contrato.controller.unit.spec.ts`,
+  `container.ts`, `swagger.config.ts`, `contrato.routes.ts`, `api/docs/Rotas.md` e esta task.
+- **Decisões tomadas no caminho:** nome do arquivo `resumo-contrato.ts`, com a função `resumirContrato`
+  (como `resumirAvaliacoes`); os repositórios vão à função num objeto nomeado, para a ordem não confundir;
+  no detalhe, os dois repositórios novos entram no fim do construtor, sem mexer na ordem dos de hoje; no
+  teste do detalhe "cliente vinculado", sai a linha que conferia que o prestador não é buscado sem WhatsApp
+  liberado (o resumo o busca sempre; o WhatsApp continua não exposto, com teste próprio); o mapper aceita
+  `Contrato | ContratoComWhatsapp`, porque as outras rotas passam o contrato sem resumo.
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 465 testes; todos passando.
+- **Testes no fim:** `tsc` ok; unitários 82 suítes / 473 testes (+8); todos passando. Integração não rodada
+  (nenhum repositório mudou). Mutação manual: 5 mutantes, 5 detectados.
+- **Evidência por critério:** CA-11 → "deve trazer o resumo de cada contrato (CA-11)", "deve deixar ausente só
+  o campo cuja origem não existe: sem … (CA-11)" (5 casos: pedido, orçamento, usuário da cliente, prestador,
+  usuário do prestador), "deve trazer o resumo no detalhe do contrato (CA-11)" e "deve devolver o resumo de
+  cada contrato (CA-11)" passando.
+- **Checagens não feitas:** integração, não rodada por não haver mudança em repositório. A checagem pelo
+  Swagger foi feita pelo Juno (o agente não tem as contas de demo), com um aceite no banco de dev: o resumo
+  veio completo no contrato `…f8b`.
+- **Ficou para depois:** as telas de contrato (`13-detalhe-contrato.md`, `14-meus-contratos.md`); busca em
+  lote para completar respostas, trocando a 07 e a 08 juntas (estacionamento do Juno).
 - **Commits entregues:**
+
+  ```text
+  feat(contrato): Adiciona o resumo nos contratos
+
+  - GET /contratos e GET /contratos/:id devolvem descricaoSolicitacao,
+    valorEstimado, nomeCliente e nomePrestador em cada contrato;
+  - o resumo sai de uma função compartilhada dos use-cases de contrato,
+    com buscas um por item e em paralelo; o campo cuja origem não
+    existe mais fica ausente, sem derrubar os outros;
+  - o whatsappPrestador do detalhe segue liberado só pela regra de hoje;
+  - Swagger, descrição das rotas e Rotas.md acompanham os campos novos.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/08-resumo-contratos.md
+  ```
+
+  Arquivos:
+  - `api/src/domain/use-cases/contrato/resumo-contrato.ts`
+  - `api/src/domain/use-cases/contrato/buscar-contratos-do-usuario/buscar-contratos-do-usuario.use-case.ts`
+  - `api/src/domain/use-cases/contrato/buscar-contratos-do-usuario/buscar-contratos-do-usuario.use-case.unit.spec.ts`
+  - `api/src/domain/use-cases/contrato/buscar-contrato-por-id/buscar-contrato-por-id.use-case.ts`
+  - `api/src/domain/use-cases/contrato/buscar-contrato-por-id/buscar-contrato-por-id.use-case.unit.spec.ts`
+  - `api/src/http/dto/contrato/contrato-resposta.dto.ts`
+  - `api/src/http/mappers/contrato/contrato.mapper.ts`
+  - `api/src/http/controllers/contrato/contrato.controller.unit.spec.ts`
+  - `api/src/shared/container.ts`
+  - `api/src/http/docs/swagger.config.ts`
+  - `api/src/http/routes/contrato/contrato.routes.ts`
+  - `api/docs/Rotas.md`
+
+  ```text
+  docs(contrato): Fecha a task do resumo nos contratos
+
+  - fechamento da task 08 com os testes de antes e depois e a mutação
+    manual (5 mutantes, 5 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/08-resumo-contratos.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/08-resumo-contratos.md`
