@@ -7,6 +7,7 @@ import { UsuarioMother } from "../../../../test-helpers/usuario.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
 import { StatusOrcamento } from "../../../value-objects/orcamento/status/status.vo";
+import { StatusSolicitacao } from "../../../value-objects/solicitacao/status/status.vo";
 
 describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
     let useCase: BuscarOrcamentosDaSolicitacaoUseCase
@@ -23,7 +24,7 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
         useCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepoMock, solicitacaoRepoMock, prestadorRepoMock, usuarioRepoMock)
     })
 
-    it('deve retornar orçamentos pendentes e aceitos da solicitação', async () => {
+    it('deve retornar orçamentos pendentes, aceitos e encerrados da solicitação, sem os cancelados', async () => {
         // Arrange
         const idCliente = new Types.ObjectId().toString()
         const idSolicitacao = new Types.ObjectId().toString()
@@ -38,27 +39,67 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
         // Act
         const resultado = await useCase.execute(idSolicitacao, idCliente)
         // Assert
-        expect(resultado).toHaveLength(2)
-        expect(resultado.map(o => o.status)).toEqual(
-            expect.arrayContaining([StatusOrcamento.PENDENTE, StatusOrcamento.ACEITO])
-        )
+        expect(resultado.map(o => o.id)).toEqual([pendente.id, aceito.id, encerrado.id])
         expect(orcamentoRepoMock.buscarPorIdSolicitacao).toHaveBeenCalledWith(idSolicitacao)
     })
 
-    it('deve retornar array vazio se não houver orçamentos pendentes nem aceitos', async () => {
+    it('deve retornar array vazio se só houver orçamentos cancelados pelo prestador', async () => {
         // Arrange
         const idCliente = new Types.ObjectId().toString()
         const idSolicitacao = new Types.ObjectId().toString()
         const solicitacao = SolicitacaoMother.criarValido({ idCliente })
-        const encerrado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
         const cancelado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.CANCELADO })
 
         solicitacaoRepoMock.buscarPorId.mockResolvedValue(solicitacao)
-        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([encerrado, cancelado])
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([cancelado])
         // Act
         const resultado = await useCase.execute(idSolicitacao, idCliente)
         // Assert
         expect(resultado).toHaveLength(0)
+    })
+
+    it('deve devolver o aceito e os encerrados do pedido encerrado, com o nome do prestador (CA-18)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const prestadorAceito = PrestadorMother.criarValido({ idCliente: new Types.ObjectId().toString() })
+        const prestadorEncerrado = PrestadorMother.criarValido({ idCliente: new Types.ObjectId().toString() })
+        const usuarioAceito = UsuarioMother.criarUsuarioValido({ id: prestadorAceito.idCliente, nome: 'Maria Eletricista' })
+        const usuarioEncerrado = UsuarioMother.criarUsuarioValido({ id: prestadorEncerrado.idCliente, nome: 'João Encanador' })
+        const aceito = OrcamentoMother.criarValido({ idSolicitacao, idPrestador: prestadorAceito.id, status: StatusOrcamento.ACEITO })
+        const encerrado = OrcamentoMother.criarValido({ idSolicitacao, idPrestador: prestadorEncerrado.id, status: StatusOrcamento.ENCERRADO })
+        const cancelado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.CANCELADO })
+
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente, status: StatusSolicitacao.ENCERRADA }))
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([aceito, encerrado, cancelado])
+        prestadorRepoMock.buscarPorId.mockImplementation(async id => [prestadorAceito, prestadorEncerrado].find(p => p.id === id) ?? null)
+        usuarioRepoMock.buscarPorId.mockImplementation(async id => [usuarioAceito, usuarioEncerrado].find(u => u.id === id) ?? null)
+        // Act
+        const resultado = await useCase.execute(idSolicitacao, idCliente)
+        // Assert
+        expect(resultado.map(o => [o.id, o.status, o.nomePrestador])).toEqual([
+            [aceito.id, 'aceito', 'Maria Eletricista'],
+            [encerrado.id, 'encerrado', 'João Encanador'],
+        ])
+    })
+
+    it('deve devolver os encerrados do pedido cancelado (CA-18)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const primeiro = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
+        const segundo = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
+        const cancelado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.CANCELADO })
+
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente, status: StatusSolicitacao.CANCELADA }))
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([primeiro, segundo, cancelado])
+        // Act
+        const resultado = await useCase.execute(idSolicitacao, idCliente)
+        // Assert
+        expect(resultado.map(o => [o.id, o.status])).toEqual([
+            [primeiro.id, 'encerrado'],
+            [segundo.id, 'encerrado'],
+        ])
     })
 
     it('deve informar o nome do prestador de cada orçamento (CA-03)', async () => {

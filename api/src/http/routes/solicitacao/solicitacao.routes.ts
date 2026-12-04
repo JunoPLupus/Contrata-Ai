@@ -122,7 +122,7 @@ solicitacaoRouter.post('/solicitacoes', exigeAutenticacao, (req, res) => solicit
  *   get:
  *     tags: [Orçamentos]
  *     summary: Lista os orçamentos de uma solicitação
- *     description: Retorna os orçamentos pendentes e aceitos da solicitação, cada um com o nome do prestador (nomePrestador). Restrito ao cliente dono da solicitação.
+ *     description: Retorna os orçamentos pendentes, aceitos e encerrados da solicitação (os encerrados foram fechados pelo aceite de outro orçamento ou pelo cancelamento da solicitação), cada um com o nome do prestador (nomePrestador). Os cancelados pelo próprio prestador não vêm. Restrito ao cliente dono da solicitação.
  *     security:
  *       - bearerAuth: []
  *     parameters:
