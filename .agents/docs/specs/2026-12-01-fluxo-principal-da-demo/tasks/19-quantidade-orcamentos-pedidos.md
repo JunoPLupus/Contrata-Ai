@@ -1,8 +1,8 @@
 # Task: API: quantidade de orçamentos nos pedidos da cliente
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — contagem em lote por agregação (decisão da abertura)
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -175,14 +175,108 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-19` criada a partir da `main` no commit de base `67ca83e7`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — o iniciar avisou "talvez spec" pelo critério 4 (contrato em mais de um recurso), por causa
+  do eixo "Contrato da API: sim". Falso positivo: só `GET /solicitacoes` muda, e a task já é fatia da spec
+  do fluxo principal; segue como task.
+- 2026-12-04 — testes antes de começar (Docker `node:22`, cópia limpa do commit `67ca83e7` por
+  `git archive`, com o `node_modules` de `api/`): `tsc --noEmit` sem erro; unitários 82 suítes / 458
+  testes passando; integração 11 suítes / 111 testes passando. A primeira tentativa rodou na pasta `api/`
+  enquanto eu já editava e foi descartada (misturava código novo).
+- 2026-12-04 — implementação: `contarPorIdsSolicitacao` na interface, no Mongo (`$match` com `$in` de
+  ObjectId + `$group`) e no mock; use-case com o repositório de orçamentos, sem contagem para lista vazia;
+  DTO, mapper, `container.ts`, Swagger, descrição da rota e `Rotas.md`.
+- 2026-12-04 — o `SolicitacaoMother` não aceita `id` e a contagem é por id: no unitário do use-case, um
+  helper local cria a solicitação pelo `SolicitacaoFactory` com id, para não mexer no mother (fora dos
+  arquivos previstos).
+- 2026-12-04 — o notebook travou e foi desligado à força no meio da suíte final; ao retomar, as edições
+  estavam intactas (diff com os 14 arquivos) e a base e a suíte final foram rodadas de novo, uma de cada vez.
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 82 suítes / 461 testes; integração 11
+  suítes / 112 testes; todos passando.
+- 2026-12-04 — mutação manual (um mutante por vez, só a suíte afetada, arquivo restaurado depois):
+  agregação contar só os pendentes → falha o teste de integração (CA-01); `$match` sem a lista de ids →
+  falha o de integração (CA-01); use-case devolver sempre `0` → falham os 2 unitários do use-case (CA-01);
+  mapper sem copiar o campo → falha o do controller (CA-01). 4 mutantes, 4 detectados.
+- 2026-12-04 — checagem manual: subi o `contrataai-api-dev` (estava parado desde 02/12) e o Swagger mostra
+  `qtdOrcamentos` no `SolicitacaoResposta` e na descrição de `GET /solicitacoes`. O Juno chamou `GET
+  /solicitacoes` com a conta de cliente da demo: o pedido `…732` veio com `qtdOrcamentos: 1`, e
+  `GET /solicitacoes/{id}/orcamentos` do mesmo pedido lista 1 orçamento (`pendente`).
+- 2026-12-04 — achado fora do escopo: `PATCH /solicitacoes/{id}` some do Swagger por um erro de YAML na
+  descrição (vem da `main`, `1d3f22ad`); anotado no estacionamento do Juno, não corrigido aqui.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `GET /solicitacoes` passa a devolver `qtdOrcamentos` em cada pedido (de qualquer
+  status, 0 quando nenhum), contado em lote por `IOrcamentoRepository.contarPorIdsSolicitacao` (uma
+  agregação `$match` + `$group`); sempre 2 consultas, ou 1 quando a cliente não tem pedidos. As outras rotas
+  de solicitação usam o mesmo mapper e continuam sem o campo (fica `undefined` e não vai no JSON).
+- **Arquivos alterados:** os 14 previstos e nenhum outro: `orcamento.repository.ts`,
+  `orcamento-mongodb.repository.impl.ts`, `orcamento-mongodb.integration.spec.ts`, `orcamento.mother.ts`,
+  `buscar-solicitacoes-cliente-logado.use-case.ts` e `.unit.spec.ts`, `solicitacao-resposta.dto.ts`,
+  `solicitacao.mapper.ts`, `solicitacao.controller.unit.spec.ts`, `container.ts`, `swagger.config.ts`,
+  `solicitacao.routes.ts`, `api/docs/Rotas.md` e esta task.
+- **Decisões tomadas no caminho:** helper local com `SolicitacaoFactory` no unitário do use-case, porque o
+  `SolicitacaoMother` não aceita `id` e ele está fora dos previstos; o teste de lista vazia passou a conferir
+  também que a contagem não é chamada; o mapper deixou de importar `Solicitacao` (só usa o tipo novo, que o
+  inclui).
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 458 testes; integração 11 suítes / 111
+  testes; todos passando (cópia limpa do `67ca83e7`).
+- **Testes no fim:** `tsc` ok; unitários 82 suítes / 461 testes (+3); integração 11 suítes / 112 testes
+  (+1); todos passando. Mutação manual: 4 mutantes, 4 detectados.
+- **Evidência por critério:** CA-01 → "deve contar os orçamentos de cada solicitação, de qualquer status
+  (CA-01)", "deve informar a quantidade de orçamentos de cada pedido (CA-01)", "deve informar zero no
+  pedido sem orçamentos (CA-01)" e "deve devolver a quantidade de orçamentos de cada pedido (CA-01)"
+  passando.
+- **Checagens não feitas:** nenhuma. A chamada de `GET /solicitacoes` pelo Swagger com token de cliente foi
+  feita pelo Juno (o agente não tem as contas de demo): `qtdOrcamentos: 1` no pedido com 1 orçamento.
+- **Ficou para depois:** o card de "Meus pedidos" mostrar a quantidade (`10-meus-pedidos.md`); índices das
+  coleções e o `PATCH /solicitacoes/{id}` fora do Swagger (erro de YAML anterior a esta task) seguem no
+  estacionamento.
 - **Commits entregues:**
+
+  ```text
+  feat(solicitacao): Adiciona a quantidade de orçamentos nos pedidos
+
+  - GET /solicitacoes devolve qtdOrcamentos em cada pedido, de qualquer
+    status e 0 quando nenhum;
+  - a contagem sai em lote de uma agregação no repositório de
+    orçamentos (contarPorIdsSolicitacao): sempre 2 consultas, ou 1 sem
+    pedidos;
+  - Swagger, descrição da rota e Rotas.md acompanham o campo novo.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/19-quantidade-orcamentos-pedidos.md
+  ```
+
+  Arquivos:
+  - `api/src/domain/repositories/orcamento.repository.ts`
+  - `api/src/infra/repositories/orcamento/orcamento-mongodb.repository.impl.ts`
+  - `api/src/infra/repositories/orcamento/orcamento-mongodb.integration.spec.ts`
+  - `api/src/test-helpers/orcamento.mother.ts`
+  - `api/src/domain/use-cases/solicitacao/buscar-solicitacoes-cliente-logado/buscar-solicitacoes-cliente-logado.use-case.ts`
+  - `api/src/domain/use-cases/solicitacao/buscar-solicitacoes-cliente-logado/buscar-solicitacoes-cliente-logado.use-case.unit.spec.ts`
+  - `api/src/http/dto/solicitacao/solicitacao-resposta.dto.ts`
+  - `api/src/http/mappers/solicitacao/solicitacao.mapper.ts`
+  - `api/src/http/controllers/solicitacao/solicitacao.controller.unit.spec.ts`
+  - `api/src/shared/container.ts`
+  - `api/src/http/docs/swagger.config.ts`
+  - `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+  - `api/docs/Rotas.md`
+
+  ```text
+  docs(solicitacao): Fecha a task da quantidade de orçamentos nos pedidos
+
+  - fechamento da task 19 com os testes de antes e depois e a mutação
+    manual (4 mutantes, 4 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/19-quantidade-orcamentos-pedidos.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/19-quantidade-orcamentos-pedidos.md`

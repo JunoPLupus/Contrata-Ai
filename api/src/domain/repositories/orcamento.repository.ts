@@ -25,6 +25,14 @@ export abstract class IOrcamentoRepository {
     abstract buscarPorIdSolicitacao(idSolicitacao: string): Promise<Orcamento[]>
 
     /**
+     * Conta os orçamentos de várias solicitações numa consulta só, de qualquer status.
+     * Utilizado na lista de pedidos da cliente (`GET /solicitacoes`).
+     * @param idsSolicitacao - IDs das solicitações a contar.
+     * @returns Mapa de ID da solicitação → quantidade de orçamentos. Solicitação sem orçamento não aparece no mapa.
+     */
+    abstract contarPorIdsSolicitacao(idsSolicitacao: string[]): Promise<Map<string, number>>
+
+    /**
      * Persiste um novo orçamento.
      * @param orcamento - Entidade de domínio a ser inserida.
      * @returns O orçamento inserido com o `id` preenchido pelo banco.

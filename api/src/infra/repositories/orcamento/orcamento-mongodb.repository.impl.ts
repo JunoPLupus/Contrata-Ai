@@ -1,3 +1,5 @@
+import { PipelineStage, Types } from "mongoose";
+
 import { IOrcamentoRepository } from "../../../domain/repositories/orcamento.repository";
 import { Orcamento } from "../../../domain/entities/orcamento/orcamento.entity";
 import { IOrcamentoDocument, OrcamentoModel } from "../../models/orcamento/orcamento.model";
@@ -21,6 +23,18 @@ export class OrcamentoMongodbRepositoryImpl implements IOrcamentoRepository {
         const documentos = await OrcamentoModel.find({ id_solicitacao: idSolicitacao })
 
         return documentos.map(doc => OrcamentoMapper.paraEntidade(doc))
+    }
+
+    public async contarPorIdsSolicitacao(idsSolicitacao: string[]): Promise<Map<string, number>> {
+        // O aggregate não converte tipos como o find: os ids precisam virar ObjectId para casar com id_solicitacao
+        const pipeline: PipelineStage[] = [
+            { $match: { id_solicitacao: { $in: idsSolicitacao.map(id => new Types.ObjectId(id)) } } },
+            { $group: { _id: '$id_solicitacao', quantidade: { $sum: 1 } } }
+        ]
+
+        const contagens = await OrcamentoModel.aggregate<{ _id: Types.ObjectId, quantidade: number }>(pipeline)
+
+        return new Map(contagens.map(contagem => [contagem._id.toString(), contagem.quantidade]))
     }
 
     public async inserir(orcamento: Orcamento): Promise<Orcamento> {

@@ -13,7 +13,7 @@ const solicitacaoRouter = Router()
  *   get:
  *     tags: [Solicitações]
  *     summary: Lista as solicitações do cliente logado
- *     description: Retorna todas as solicitações de serviço criadas pelo cliente autenticado.
+ *     description: Retorna todas as solicitações de serviço criadas pelo cliente autenticado, cada uma com `qtdOrcamentos` (quantidade de orçamentos recebidos, de qualquer status; 0 quando nenhum).
  *     security:
  *       - bearerAuth: []
  *     responses:
