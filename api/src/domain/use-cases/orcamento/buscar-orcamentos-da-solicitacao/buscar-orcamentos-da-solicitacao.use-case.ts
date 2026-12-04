@@ -5,7 +5,9 @@ import { IPrestadorRepository } from "../../../repositories/prestador.repository
 import { IUsuarioRepository } from "../../../repositories/usuario.repository";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
-import { StatusOrcamento } from "../../../value-objects/orcamento/status/status.vo";
+import { StatusOrcamento, StatusOrcamentoTipo } from "../../../value-objects/orcamento/status/status.vo";
+
+const STATUS_VISIVEIS: StatusOrcamentoTipo[] = [StatusOrcamento.PENDENTE, StatusOrcamento.ACEITO, StatusOrcamento.ENCERRADO]
 
 export type OrcamentoComNomePrestador = Orcamento & { nomePrestador?: string }
 
@@ -18,12 +20,14 @@ export class BuscarOrcamentosDaSolicitacaoUseCase {
     ) {}
 
     /**
-     * Retorna os orçamentos com status `pendente` ou `aceito` de uma solicitação, cada um com o nome
-     * do prestador que o enviou.
+     * Retorna os orçamentos com status `pendente`, `aceito` ou `encerrado` de uma solicitação, cada um
+     * com o nome do prestador que o enviou. Os `encerrado` são os que a cliente recebeu e foram fechados
+     * pelo aceite de outro orçamento ou pelo cancelamento da solicitação; os `cancelado` pelo próprio
+     * prestador ficam fora.
      * Acesso restrito ao cliente dono da solicitação.
      * @param idSolicitacao - ID da solicitação cujos orçamentos serão listados.
      * @param idCliente - ID do cliente logado, extraído do token JWT.
-     * @returns Lista de orçamentos com status `pendente` ou `aceito` da solicitação, com `nomePrestador`
+     * @returns Lista de orçamentos com status `pendente`, `aceito` ou `encerrado` da solicitação, com `nomePrestador`
      * (ausente quando o prestador ou o usuário dele não existe mais).
      * @throws {RecursoNaoEncontradoError} Se a solicitação não existir.
      * @throws {AcessoProibidoError} Se o cliente logado não for o dono da solicitação.
@@ -35,7 +39,7 @@ export class BuscarOrcamentosDaSolicitacaoUseCase {
         if (solicitacao.idCliente !== idCliente) throw new AcessoProibidoError()
 
         const orcamentos = await this.orcamentoRepository.buscarPorIdSolicitacao(idSolicitacao)
-        const visiveis = orcamentos.filter(o => o.status === StatusOrcamento.PENDENTE || o.status === StatusOrcamento.ACEITO)
+        const visiveis = orcamentos.filter(o => STATUS_VISIVEIS.includes(o.status))
 
         return Promise.all(visiveis.map(orcamento => this.comNomePrestador(orcamento)))
     }
