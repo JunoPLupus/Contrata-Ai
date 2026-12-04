@@ -1,8 +1,8 @@
 # Task: API: orçamentos encerrados na lista do pedido
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — criação
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -164,14 +164,87 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-20` criada a partir da `main` no commit de base `3322c6a1`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — o iniciar avisou "talvez spec" pelo critério 4 (contrato em mais de um recurso), por causa
+  do eixo "Contrato da API: sim". Falso positivo, já dito na abertura: só `GET /solicitacoes/:id/orcamentos`
+  muda; segue como task. O Juno pediu para iniciar e implementar nesta sessão (não na principal).
+- 2026-12-04 — testes antes de começar (Docker `node:22`, no `3322c6a1`, antes de qualquer edição):
+  `tsc --noEmit` sem erro; unitários 82 suítes / 473 testes passando.
+- 2026-12-04 — implementação: filtro do use-case por uma lista `STATUS_VISIVEIS` (`pendente`, `aceito`,
+  `encerrado`) e JSDoc; os dois testes de hoje ajustados e os dois do CA-18; descrição da rota no Swagger e
+  `Rotas.md`.
+- 2026-12-04 — testes no fim: `tsc --noEmit` sem erro; unitários 82 suítes / 475 testes (+2), todos
+  passando. Integração não rodada: nenhum repositório mudou (seção 3).
+- 2026-12-04 — mutação manual (um mutante por vez, só a suíte do use-case, arquivo restaurado e conferido com
+  `cmp`): sem `ENCERRADO` no filtro (o código de antes) → 3 falhas, entre elas os dois do CA-18;
+  `ENCERRADO` trocado por `CANCELADO` → 4 falhas; sem filtro → 4 falhas; encerrados sem a busca do nome →
+  1 falha ("deve devolver o aceito e os encerrados do pedido encerrado, com o nome do prestador (CA-18)").
+  4 mutantes, 4 detectados.
+- 2026-12-04 — checagem manual: o `PATCH /solicitacoes/{id}` não aparece no Swagger (bug já estacionado, YAML
+  da descrição em `solicitacao.routes.ts:195`), então o Juno cancelou o pedido aberto da demo (`…66f4`) por
+  `curl`, com o prefixo `/contrataai-api`. A primeira chamada ao `GET` devolveu `[]`: o `contrataai-api-dev`
+  roda `ts-node` sem recarregar e ainda estava com o código da `main` (o banco já tinha o orçamento `…66f5`
+  como `encerrado`). Com o container reiniciado, o Juno chamou `GET /solicitacoes/{id}/orcamentos` pelo
+  Swagger: 200 com o orçamento `…66f5`, `"status": "encerrado"` e `"nomePrestador": "Carlos Pereira"`.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** `GET /solicitacoes/:id/orcamentos` passa a devolver também os orçamentos `encerrado`
+  (fechados pelo aceite de outro ou pelo cancelamento do pedido), com `nomePrestador` como os outros; os
+  `cancelado` pelo prestador continuam fora. JSDoc, descrição da rota no Swagger e `Rotas.md` acompanham.
+- **Arquivos alterados:** os 5 previstos e nenhum outro: `buscar-orcamentos-da-solicitacao.use-case.ts` e
+  `.unit.spec.ts`, `solicitacao.routes.ts`, `api/docs/Rotas.md` e esta task.
+- **Decisões tomadas no caminho:** o filtro virou uma constante `STATUS_VISIVEIS: StatusOrcamentoTipo[]` no
+  topo do use-case, em vez de três comparações com `||`, no jeito das `transicoesPermitidas` dos use-cases
+  de atualização; o teste geral passou a conferir os ids na ordem (antes, só os status com `arrayContaining`).
+- **Testes antes de começar:** `tsc` ok; unitários 82 suítes / 473 testes; todos passando.
+- **Testes no fim:** `tsc` ok; unitários 82 suítes / 475 testes (+2); todos passando. Integração não rodada
+  (nenhum repositório mudou). Mutação manual: 4 mutantes, 4 detectados.
+- **Evidência por critério:** CA-18 → "deve devolver o aceito e os encerrados do pedido encerrado, com o nome
+  do prestador (CA-18)" e "deve devolver os encerrados do pedido cancelado (CA-18)" passando (e falhando no
+  código de antes, mutante 1).
+- **Checagens não feitas:** integração, não rodada por não haver mudança em repositório. A checagem manual foi
+  feita pelo Juno, com o cancelamento por `curl` porque o `PATCH /solicitacoes/{id}` some do Swagger (bug
+  estacionado): `GET /solicitacoes/{id}/orcamentos` devolveu o orçamento `encerrado` com
+  `nomePrestador: "Carlos Pereira"`.
+- **Ficou para depois:** a tela mostrar os encerrados (`11-tela-do-pedido.md`); seed de demo com mais de um
+  prestador (categorias diferentes e dois na mesma) e a visão do prestador quando a cliente escolhe outro
+  orçamento: pedido do Juno na abertura, estacionado para a sessão da spec.
 - **Commits entregues:**
+
+  ```text
+  feat(orcamento): Inclui os orçamentos encerrados na lista do pedido
+
+  - GET /solicitacoes/:id/orcamentos devolve também os orçamentos
+    encerrados, com o nome do prestador; os cancelados pelo prestador
+    continuam fora;
+  - JSDoc do use-case, descrição da rota no Swagger e Rotas.md
+    acompanham.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/20-orcamentos-encerrados-pedido.md
+  ```
+
+  Arquivos:
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.ts`
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.unit.spec.ts`
+  - `api/src/http/routes/solicitacao/solicitacao.routes.ts`
+  - `api/docs/Rotas.md`
+
+  ```text
+  docs(orcamento): Fecha a task dos orçamentos encerrados no pedido
+
+  - fechamento da task 20 com os testes de antes e depois e a mutação
+    manual (4 mutantes, 4 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/20-orcamentos-encerrados-pedido.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/20-orcamentos-encerrados-pedido.md`
