@@ -47,6 +47,7 @@ export class OrcamentoMother {
             buscarPorId: jest.fn(),
             buscarPorIdPrestador: jest.fn(),
             buscarPorIdSolicitacao: jest.fn(),
+            contarPorIdsSolicitacao: jest.fn(),
             inserir: jest.fn(),
             atualizar: jest.fn()
         }

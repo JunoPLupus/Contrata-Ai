@@ -345,6 +345,7 @@ const schemas = {
                 example: 'aberta',
             },
             dataSolicitacao: { type: 'string', format: 'date-time', example: '2026-06-26T12:00:00.000Z' },
+            qtdOrcamentos: { type: 'integer', minimum: 0, description: 'Quantidade de orçamentos que o pedido recebeu, de qualquer status (0 quando nenhum). Só vem em GET /solicitacoes.', example: 3 },
         },
     },
 

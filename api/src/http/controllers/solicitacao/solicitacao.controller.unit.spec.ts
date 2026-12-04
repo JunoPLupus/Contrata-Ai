@@ -81,6 +81,21 @@ describe('SolicitacaoController', () => {
             expect(res.status).toHaveBeenCalledWith(200)
             expect(res.json).toHaveBeenCalledWith(SolicitacaoMapper.paraListaRespostaDTO(solicitacoesMock))
         })
+
+        it('deve devolver a quantidade de orçamentos de cada pedido (CA-01)', async () => {
+            // Arrange
+            const solicitacoesMock = [
+                Object.assign(SolicitacaoMother.criarValido({ idCliente }), { qtdOrcamentos: 3 }),
+                Object.assign(SolicitacaoMother.criarValido({ idCliente }), { qtdOrcamentos: 0 })
+            ]
+            req = { user: { idCliente } }
+            buscarClienteLogadoUseCaseMock.execute.mockResolvedValue(solicitacoesMock)
+            // Act
+            await controller.buscarDoCliente(req as any, res as any)
+            // Assert
+            const corpo = (res.json as jest.Mock).mock.calls[0][0]
+            expect(corpo.map((item: { qtdOrcamentos?: number }) => item.qtdOrcamentos)).toEqual([3, 0])
+        })
     })
 
     describe('buscarDisponiveis', () => {

@@ -147,6 +147,26 @@ describe('Testes de Integração do Repository: Orçamento MongoDB', () => {
         })
     })
 
+    describe('contarPorIdsSolicitacao()', () => {
+        it('deve contar os orçamentos de cada solicitação, de qualquer status (CA-01)', async () => {
+            // Arrange — A com 3 (pendente, aceito, cancelado), B com 1, C sem orçamento; D é de outra cliente e fica fora da lista
+            const [idA, idB, idC, idD] = Array.from({ length: 4 }, () => new Types.ObjectId().toString())
+            const orcamentos = [
+                OrcamentoMother.criarValido({ idSolicitacao: idA, status: StatusOrcamento.PENDENTE }),
+                OrcamentoMother.criarValido({ idSolicitacao: idA, status: StatusOrcamento.ACEITO }),
+                OrcamentoMother.criarValido({ idSolicitacao: idA, status: StatusOrcamento.CANCELADO }),
+                OrcamentoMother.criarValido({ idSolicitacao: idB, status: StatusOrcamento.ENCERRADO }),
+                OrcamentoMother.criarValido({ idSolicitacao: idD }),
+                OrcamentoMother.criarValido({ idSolicitacao: idD })
+            ]
+            for (const orcamento of orcamentos) await OrcamentoModel.create(OrcamentoMapper.paraDocumento(orcamento))
+            // Act
+            const resultado = await repository.contarPorIdsSolicitacao([idA, idB, idC])
+            // Assert
+            expect(resultado).toEqual(new Map([[idA, 3], [idB, 1]]))
+        })
+    })
+
     describe('inserir()', () => {
         it('deve rejeitar inserção duplicada (mesmo idSolicitacao + idPrestador) com erro 11000', async () => {
             // Arrange

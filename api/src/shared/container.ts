@@ -147,9 +147,9 @@ export const servicoController = new ServicoController(
 
 //#region solicitacao.routes.ts
 const solicitacaoRepository = new SolicitacaoMongodbRepositoryImpl()
-const orcamentoRepository = new OrcamentoMongodbRepositoryImpl()  // declarado aqui: também usado por buscarSolicitacaoPorIdUseCase
+const orcamentoRepository = new OrcamentoMongodbRepositoryImpl()  // declarado aqui: também usado por buscarSolicitacoesClienteLogadoUseCase e buscarSolicitacaoPorIdUseCase
 const cadastrarSolicitacaoUseCase = new CadastrarSolicitacaoUseCase(solicitacaoRepository, categoriaRepository, prestadorRepository)
-const buscarSolicitacoesClienteLogadoUseCase = new BuscarSolicitacoesClienteLogadoUseCase(solicitacaoRepository)
+const buscarSolicitacoesClienteLogadoUseCase = new BuscarSolicitacoesClienteLogadoUseCase(solicitacaoRepository, orcamentoRepository)
 const buscarSolicitacoesDisponiveisPrestadorUseCase = new BuscarSolicitacoesDisponiveisPrestadorUseCase(solicitacaoRepository, servicoRepository)
 const buscarSolicitacaoPorIdUseCase = new BuscarSolicitacaoPorIdUseCase(solicitacaoRepository, servicoRepository, orcamentoRepository)
 const atualizarSolicitacaoUseCase = new AtualizarSolicitacaoUseCase(solicitacaoRepository, orcamentoRepository)

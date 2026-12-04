@@ -3,4 +3,6 @@ import { Solicitacao } from "../../../domain/entities/solicitacao/solicitacao.en
 export type SolicitacaoRespostaDTO = Pick<
     Solicitacao,
     'id' | 'idCliente' | 'idCategoria' | 'idPrestadorDireto' | 'descricao' | 'status' | 'dataSolicitacao'
->
+> & {
+    qtdOrcamentos?: number
+}
