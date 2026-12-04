@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — dados de demo com contratos concluído, cancelado e em andamento (Q1 da abertura da task 09)
+- **Atualizado em:** 2026-12-04 — a lista de orçamentos do pedido passa a trazer também os encerrados (Q1 da abertura da task 11)
 - **Aprovada em:** 2026-12-04, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -91,7 +91,8 @@ Ao final, isto é verdade:
   padrão curta; para o prestador, o aviso de que a cliente vai entrar em contato pelo WhatsApp.
 - "Meus contratos" nos dois perfis, com as abas "Ativos" e "Encerrados".
 - A API passa a informar a quantidade de orçamentos em cada pedido da lista de pedidos da cliente, o nome do
-  prestador na lista de orçamentos de um pedido e um resumo em cada contrato da lista de contratos (descrição
+  prestador na lista de orçamentos de um pedido (que passa a trazer também os orçamentos encerrados pelo
+  aceite ou pelo cancelamento do pedido) e um resumo em cada contrato da lista de contratos (descrição
   do pedido, nome da outra parte e valor do orçamento).
 - Os dados de demo passam a incluir também contratos entre a cliente e o prestador de demo: um concluído, um
   cancelado e um em andamento.
@@ -140,6 +141,11 @@ Ao final, isto é verdade:
   ganho para a demo); sem a quantidade (decisão de 2026-12-01, reaberta: a cliente não saberia que recebeu
   orçamentos sem abrir cada pedido); o front buscar os orçamentos de cada pedido (uma chamada por card) —
   conversa de 2026-12-01, quantidade na conversa de 2026-12-03.
+- A lista de orçamentos de um pedido traz também os orçamentos `encerrado` (os que a cliente recebeu e foram
+  fechados pelo aceite de outro ou pelo cancelamento do pedido); os `cancelado` pelo próprio prestador
+  continuam fora — descartados: a API devolver todos os status e o front escolher (a regra de quem vê o quê
+  iria para o front) e mudar o CA-18 para mostrar só o aceito, ou nada no cancelado (o card mostraria "2" e
+  a tela, nenhum) — abertura da task 11, Q1, 2026-12-04.
 - O card do pedido é clicável e leva à tela do pedido: a descrição completa, o status e a data no topo e os
   orçamentos abaixo — descartados: botões "Ver orçamentos" e "Ver contrato" no card (o card inteiro já é o
   caminho); só a lista de orçamentos (a descrição completa não apareceria em lugar nenhum, porque o card

@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — seed de demo com contratos concluído, cancelado e em andamento (CA-14 ampliado na abertura da 09)
+- **Atualizado em:** 2026-12-04 — task 20 (orçamentos encerrados na lista do pedido), que bloqueia a 11 (abertura da 11)
 
 ## Referências técnicas
 
@@ -52,6 +52,9 @@
 - Nomes na API buscados **um por item** (orçamento/contrato → prestador → usuário), no padrão do
   `BuscarContratoPorIdUseCase` — descartado: busca em lote (métodos novos nos repositórios; vai para o
   estacionamento, junto do nome próprio do prestador) — conversa de 2026-12-01.
+- **Orçamentos encerrados na lista do pedido** numa task de API própria (20), que bloqueia a 11: o filtro do
+  `BuscarOrcamentosDaSolicitacaoUseCase` passa a aceitar `encerrado`, além de `pendente` e `aceito` —
+  descartado: a mudança dentro da 11 (a task misturaria API e tela) — abertura da 11, Q5, 2026-12-04.
 - O front acha o contrato (depois do aceite e em "Ver contrato") **procurando em `GET /contratos`** pelo
   orçamento ou pela solicitação — descartado: o aceite devolver o contrato (mudança de contrato; estacionada) —
   conversa de 2026-12-01.
@@ -82,7 +85,7 @@ não
 | Item | Antes | Depois |
 |---|---|---|
 | `BuscarSolicitacoesClienteLogadoUseCase` | devolve `Solicitacao[]` | devolve cada solicitação com `qtdOrcamentos?` |
-| `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` | devolve cada orçamento com `nomePrestador?` |
+| `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` só `pendente` e `aceito` | devolve cada orçamento com `nomePrestador?` (07) e também os `encerrado` (20) |
 | `BuscarContratosDoUsuarioUseCase` | devolve `Contrato[]` | devolve cada contrato com `descricaoSolicitacao?`, `valorEstimado?`, `nomeCliente?`, `nomePrestador?` |
 | `BuscarContratoPorIdUseCase` | contrato + `whatsappPrestador?` | + os mesmos campos de resumo |
 
@@ -98,7 +101,7 @@ não
 | Rota | Antes | Depois | Compatível? |
 |---|---|---|---|
 | `GET /solicitacoes` | `SolicitacaoResposta[]` | + `qtdOrcamentos` | sim (só acrescenta campo opcional) |
-| `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` | + `nomePrestador` | sim (só acrescenta campo opcional) |
+| `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` (`pendente` e `aceito`) | + `nomePrestador`; + itens `encerrado` | sim (campo opcional; status que o enum já tem) |
 | `GET /contratos` | `ContratoResposta[]` | + `descricaoSolicitacao`, `valorEstimado`, `nomeCliente`, `nomePrestador` | sim (só acrescenta campos opcionais) |
 | `GET /contratos/:id` | `ContratoResposta` | + os mesmos campos | sim (só acrescenta campos opcionais) |
 
@@ -133,7 +136,7 @@ não
 | Migração de estilos quebrar as 3 telas prontas (CA-15) | specs atuais dessas telas rodam verdes antes e depois; conferência manual no navegador |
 | Prestador ou usuário apagado deixa o nome sem resolver | campos opcionais: o item vem sem o nome, a tela mostra o restante |
 | `ng-select` sem versão para o Angular 21, ou difícil de testar no Vitest | a task 17 confere a versão e um teste de abrir, pesquisar e escolher antes de migrar as telas; se falhar, para e volta para decisão |
-| Prazo: 16 tasks até 2026-12-13 (meta; entrega em 2026-12-15) | tasks de API (07–09, 19) independentes do front, podem andar junto das telas |
+| Prazo: 20 tasks até 2026-12-13 (meta; entrega em 2026-12-15) | tasks de API (07–09, 19, 20) independentes do front, podem andar junto das telas |
 
 ## 5. Estratégia de testes
 
@@ -164,7 +167,7 @@ não
 - [08 — API: resumo nos contratos](tasks/08-resumo-contratos.md) — bloqueada por: nenhuma — cobre: CA-11
 - [09 — Seed de demo com contratos em vários status](tasks/09-seed-contratos-demo.md) — bloqueada por: nenhuma — cobre: CA-14
 - [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18, 19 — cobre: CA-01, CA-02, CA-16
-- [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10 — cobre: CA-03, CA-04, CA-18
+- [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10, 20 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
 - [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
@@ -173,6 +176,7 @@ não
 - [17 — Campo de seleção com pesquisa e grupos](tasks/17-campo-de-selecao.md) — bloqueada por: 03 — cobre: CA-15, CA-17
 - [18 — Cores da base visual com contraste](tasks/18-cores-da-base.md) — bloqueada por: 06 — cobre: CA-15
 - [19 — API: quantidade de orçamentos nos pedidos da cliente](tasks/19-quantidade-orcamentos-pedidos.md) — bloqueada por: nenhuma — cobre: CA-01
+- [20 — API: orçamentos encerrados na lista do pedido](tasks/20-orcamentos-encerrados-pedido.md) — bloqueada por: nenhuma — cobre: CA-18
 
 Notas da lista:
 
