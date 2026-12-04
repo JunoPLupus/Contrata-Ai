@@ -60,7 +60,7 @@
 ```typescript
   [X] GET '/solicitacoes' # retorna todas as solicitações do cliente logado, cada uma com qtdOrcamentos (quantidade de orçamentos recebidos, de qualquer status; 0 quando nenhum)
   [X] GET '/solicitacoes/disponiveis?idCategoria={idCategoria}' # retorna todas as solicitações abertas de uma categoria (visão do prestador) caso essa categoria esteja presente em algum dos serviços do prestador, sem query param pode só retornar todas as solicitações relacionadas a estas categorias relacionadas aos serviços do prestador, as que possuem id_prestador_direto preenchido só o prestador específico e o cliente que podem ver.
-  [X] GET '/solicitacoes/{idSolicitacao}/orcamentos' # retorna todos os orçamentos feitos (status 'pendente') para uma solicitação (visão de cliente/dono daquela solicitação)
+  [X] GET '/solicitacoes/{idSolicitacao}/orcamentos' # retorna os orçamentos com status 'pendente' ou 'aceito' de uma solicitação, cada um com nomePrestador (nome do prestador; ausente se o prestador ou o usuário dele não existir mais) (visão de cliente/dono daquela solicitação)
   [X] GET '/solicitacoes/{id}' # retorna uma solicitação (para o prestaodr: caso seja uma solicitacao direta ou uma geral que a categoria está presente nos seus serviços, para cliente: o cliente que realizou a solicitação pode ver, qualquer um que não cumpra esses requisitos não têm permissão)
 
   [X] POST '/solicitacoes' # cadastra uma solicitação (apenas cliente)

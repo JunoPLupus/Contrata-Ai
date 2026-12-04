@@ -391,6 +391,7 @@ const schemas = {
             },
             dataCriacao: { type: 'string', format: 'date-time', example: '2026-06-26T12:00:00.000Z' },
             dataAceite: { type: 'string', format: 'date-time', nullable: true, example: '2026-06-27T09:30:00.000Z' },
+            nomePrestador: { type: 'string', description: 'Nome do prestador que enviou o orçamento. Só vem em GET /solicitacoes/{id}/orcamentos, e fica ausente se o prestador ou o usuário dele não existir mais.', example: 'Maria Eletricista' },
         },
     },
 

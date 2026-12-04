@@ -2,6 +2,8 @@ import { Types } from "mongoose";
 import { BuscarOrcamentosDaSolicitacaoUseCase } from "./buscar-orcamentos-da-solicitacao.use-case";
 import { OrcamentoMother } from "../../../../test-helpers/orcamento.mother";
 import { SolicitacaoMother } from "../../../../test-helpers/solicitacao.mother";
+import { PrestadorMother } from "../../../../test-helpers/prestador.mother";
+import { UsuarioMother } from "../../../../test-helpers/usuario.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
 import { StatusOrcamento } from "../../../value-objects/orcamento/status/status.vo";
@@ -10,11 +12,15 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
     let useCase: BuscarOrcamentosDaSolicitacaoUseCase
     let orcamentoRepoMock: ReturnType<typeof OrcamentoMother.criarRepositoryMock>
     let solicitacaoRepoMock: ReturnType<typeof SolicitacaoMother.criarRepositoryMock>
+    let prestadorRepoMock: ReturnType<typeof PrestadorMother.criarRepositoryMock>
+    let usuarioRepoMock: ReturnType<typeof UsuarioMother.criarRepositoryMock>
 
     beforeEach(() => {
         orcamentoRepoMock = OrcamentoMother.criarRepositoryMock()
         solicitacaoRepoMock = SolicitacaoMother.criarRepositoryMock()
-        useCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepoMock, solicitacaoRepoMock)
+        prestadorRepoMock = PrestadorMother.criarRepositoryMock()
+        usuarioRepoMock = UsuarioMother.criarRepositoryMock()
+        useCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepoMock, solicitacaoRepoMock, prestadorRepoMock, usuarioRepoMock)
     })
 
     it('deve retornar orçamentos pendentes e aceitos da solicitação', async () => {
@@ -53,6 +59,68 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
         const resultado = await useCase.execute(idSolicitacao, idCliente)
         // Assert
         expect(resultado).toHaveLength(0)
+    })
+
+    it('deve informar o nome do prestador de cada orçamento (CA-03)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const prestadorMaria = PrestadorMother.criarValido({ idCliente: new Types.ObjectId().toString() })
+        const prestadorJoao = PrestadorMother.criarValido({ idCliente: new Types.ObjectId().toString() })
+        const usuarioMaria = UsuarioMother.criarUsuarioValido({ id: prestadorMaria.idCliente, nome: 'Maria Eletricista' })
+        const usuarioJoao = UsuarioMother.criarUsuarioValido({ id: prestadorJoao.idCliente, nome: 'João Encanador' })
+        const orcamentoMaria = OrcamentoMother.criarValido({ idSolicitacao, idPrestador: prestadorMaria.id, status: StatusOrcamento.PENDENTE })
+        const orcamentoJoao = OrcamentoMother.criarValido({ idSolicitacao, idPrestador: prestadorJoao.id, status: StatusOrcamento.ACEITO })
+
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente }))
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([orcamentoMaria, orcamentoJoao])
+        prestadorRepoMock.buscarPorId.mockImplementation(async id => [prestadorMaria, prestadorJoao].find(p => p.id === id) ?? null)
+        usuarioRepoMock.buscarPorId.mockImplementation(async id => [usuarioMaria, usuarioJoao].find(u => u.id === id) ?? null)
+        // Act
+        const resultado = await useCase.execute(idSolicitacao, idCliente)
+        // Assert
+        expect(resultado.map(o => [o.id, o.nomePrestador])).toEqual([
+            [orcamentoMaria.id, 'Maria Eletricista'],
+            [orcamentoJoao.id, 'João Encanador'],
+        ])
+    })
+
+    it('deve devolver o orçamento sem o nome quando o prestador não existir (CA-03)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const orcamento = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.PENDENTE, valorEstimado: 480.5 })
+
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente }))
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([orcamento])
+        prestadorRepoMock.buscarPorId.mockResolvedValue(null)
+        // Act
+        const resultado = await useCase.execute(idSolicitacao, idCliente)
+        // Assert
+        expect(resultado).toHaveLength(1)
+        expect(resultado[0].valorEstimado).toBe(480.5)
+        expect(resultado[0].nomePrestador).toBeUndefined()
+        expect(usuarioRepoMock.buscarPorId).not.toHaveBeenCalled()
+    })
+
+    it('deve devolver o orçamento sem o nome quando o usuário do prestador não existir (CA-03)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const prestador = PrestadorMother.criarValido()
+        const orcamento = OrcamentoMother.criarValido({ idSolicitacao, idPrestador: prestador.id, status: StatusOrcamento.PENDENTE, valorEstimado: 480.5 })
+
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente }))
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([orcamento])
+        prestadorRepoMock.buscarPorId.mockResolvedValue(prestador)
+        usuarioRepoMock.buscarPorId.mockResolvedValue(null)
+        // Act
+        const resultado = await useCase.execute(idSolicitacao, idCliente)
+        // Assert
+        expect(resultado).toHaveLength(1)
+        expect(resultado[0].valorEstimado).toBe(480.5)
+        expect(resultado[0].nomePrestador).toBeUndefined()
+        expect(usuarioRepoMock.buscarPorId).toHaveBeenCalledWith(prestador.idCliente)
     })
 
     it('deve lançar RecursoNaoEncontradoError se a solicitação não existir', async () => {

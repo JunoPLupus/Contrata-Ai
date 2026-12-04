@@ -149,6 +149,25 @@ describe('OrcamentoController', () => {
             expect(res.status).toHaveBeenCalledWith(200)
             expect(res.json).toHaveBeenCalledWith(OrcamentoMapper.paraListaRespostaDTO(orcamentos))
         })
+
+        it('deve devolver o nome do prestador de cada orçamento (CA-03)', async () => {
+            // Arrange
+            const idSolicitacao = new Types.ObjectId().toString()
+            const comNome = Object.assign(OrcamentoMother.criarValido({ idSolicitacao }), { nomePrestador: 'Maria Eletricista' })
+            const semNome = OrcamentoMother.criarValido({ idSolicitacao })
+            req = {
+                user: { idCliente },
+                params: { id: idSolicitacao }
+            }
+            buscarDaSolicitacaoUseCaseMock.execute.mockResolvedValue([comNome, semNome])
+            // Act
+            await controller.buscarDaSolicitacao(req as any, res as any)
+            // Assert
+            const corpo = (res.json as jest.Mock).mock.calls[0][0]
+            expect(corpo[0]).toMatchObject({ id: comNome.id, nomePrestador: 'Maria Eletricista' })
+            expect(corpo[1].id).toBe(semNome.id)
+            expect(corpo[1].nomePrestador).toBeUndefined()
+        })
     })
 
     describe('aceitar', () => {
