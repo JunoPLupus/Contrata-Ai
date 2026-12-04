@@ -2,8 +2,8 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-03 — cores: texto dos botões em azul escuro sobre o laranja e azul-índigo no título, na aba ativa, no item ativo do menu e no nome do logo (correção da leitura do desenho, na abertura da task 18)
-- **Aprovada em:** 2026-12-03, pelo Juno
+- **Atualizado em:** 2026-12-04 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 17 (concluída), 18 (concluída))
+- **Aprovada em:** 2026-12-04, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
 - **Substitui / substituída por:** não se aplica

@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-03 — cores da task 18 corrigidas (texto do botão em azul escuro, azul-índigo novo)
+- **Atualizado em:** 2026-12-04 — quantidade de orçamentos por agregação em lote (task 19); integração de repositório, não de rota
 
 ## Referências técnicas
 
@@ -32,10 +32,17 @@
   função de busca própria, e só as subcategorias escolhíveis — descartados: componente próprio sobre o
   Angular CDK (pesquisa, grupos e teclado por nossa conta) e `@angular/aria` (developer preview) — conversa
   de 2026-12-02.
-- **Quantidade de orçamentos** contada no `BuscarSolicitacoesClienteLogadoUseCase`, um pedido por vez, pelo
-  `buscarPorIdSolicitacao` que o repositório de orçamentos já tem (todos os status: no pedido encerrado ou
-  cancelado, conta os que ele recebeu) — descartado: contagem em lote por agregação (método novo no
-  repositório; vai junto da busca em lote do estacionamento) — conversa de 2026-12-03.
+- **Quantidade de orçamentos** contada em lote: o `BuscarSolicitacoesClienteLogadoUseCase` busca os pedidos
+  da cliente e chama um método novo do repositório de orçamentos, `contarPorIdsSolicitacao(ids)`, uma
+  agregação (`$match` por `id_solicitacao` em `$in`, que usa o índice existente, e `$group` contando por
+  solicitação) que devolve só as quantidades; pedido fora do resultado tem 0. Sempre 2 consultas, qualquer
+  que seja o número de pedidos. Todos os status contam (no pedido encerrado ou cancelado, conta os que ele
+  recebeu) — descartados: um pedido por vez com o `buscarPorIdSolicitacao` (1 + N consultas trazendo
+  orçamentos inteiros só para contar; decisão de 2026-12-03, reaberta na abertura da task 19); `countDocuments`
+  por pedido (1 + N idas); `find` com `$in` contando em memória (traz os documentos inteiros); `$lookup` no
+  repositório de solicitação (1 consulta, mas o repositório de solicitação passaria a conhecer a coleção de
+  orçamentos, outro agregado); contador guardado no pedido (schema novo, migração e escrita dupla a cada
+  orçamento) — conversa de 2026-12-04.
 - **Cores com contraste** por variáveis: texto do botão primário em `--color-navy` sobre o laranja; título da página, aba ativa, item ativo do menu
   e nome do logo num azul-índigo novo (#13136F);
   etiqueta com tons por significado (`--info` aberto, `--sucesso` aceito, `--erro` cancelado, nova), aplicados
@@ -83,6 +90,7 @@ não
 
 | Item | Antes | Depois |
 |---|---|---|
+| repositório de orçamentos | busca por solicitação, prestador e id | + `contarPorIdsSolicitacao(ids)`: quantidade por solicitação, numa agregação |
 | seed de demo | solicitação aberta + orçamento pendente | + solicitação `encerrada`, orçamento `aceito` e contrato `concluido` entre a cliente e o prestador de demo |
 
 ### HTTP (`api/src/http/`)
@@ -109,7 +117,8 @@ não
 ### Impacto
 
 - **Contrato da API:** sim — quatro respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
-- **Banco:** não — só o seed de demo cria documentos novos; nenhum campo ou índice muda.
+- **Banco:** não — só o seed de demo cria documentos novos e uma agregação de leitura nova usa o índice que
+  já existe; nenhum campo ou índice muda.
 - **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, campo de
   seleção (`ng-select`, dependência nova), 4 telas novas e remoção de 2.
 - **Permissões e segurança:** não — as rotas mantêm as checagens atuais (dono da solicitação; parte do contrato).
@@ -130,7 +139,9 @@ não
 
 - **Unitários (API):** os quatro use-cases (quantidade: zero, alguns, de todos os status) (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
   os mappers de resposta.
-- **Integração (API):** as quatro rotas devolvendo os campos novos; seed de demo criando o contrato concluído.
+- **Integração (API):** métodos novos de repositório (a contagem de orçamentos em lote) e o seed de demo
+  criando o contrato concluído. A API não tem teste de rota: as respostas com os campos novos são provadas nos
+  unitários do use-case e do controller.
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
 - **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
