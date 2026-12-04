@@ -1,8 +1,8 @@
 # Task: Meus pedidos
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-04 — rodada 2 da abertura (aba "Em aberto", data no card)
+- **Atualizado em:** 2026-12-04 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -129,7 +129,8 @@ nada
 - Alterados: `home.component.ts`, `.html`, `.scss`; `web/src/app/core/models/solicitacao.model.ts`;
   `web/src/styles/_botoes.scss`; `web/src/styles/_variaveis.scss` (`--color-info-strong`);
   `vitrine.component.html` (exemplo do `.btn--flutuante`); `.agents/docs/guides/front.md`; esta task.
-- Apagados: `web/src/app/core/models/pedido.model.ts`; `web/src/app/features/cliente/home/data/pedidos.mock.ts`.
+- Apagados: `web/src/app/core/models/pedido.model.ts`; `web/src/app/features/cliente/home/data/pedidos.mock.ts`;
+  `web/src/app/core/models/prestador.model.ts` (acrescentado na revisão, 2026-12-04: ficou sem uso).
 
 ### Não deve mudar
 
@@ -190,14 +191,127 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-04 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-10` criada a partir da `main` no commit de base `d1947352`.
+- 2026-12-04 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-04 — testes antes de começar (Docker `node:22`, rodados antes de qualquer edição): `ng build` ok;
+  `ng test` com 13 arquivos / 71 testes, 70 passando e 1 falhando (`app.spec.ts`, "should render title", que
+  já falhava).
+- 2026-12-04 — implementação: `Solicitacao.qtdOrcamentos?`; `--color-info-strong` (#044dde, 6,7:1 sobre o
+  branco) e `--botao-flutuante-size`; `.btn--flutuante` em `_botoes.scss`, na vitrine e no guia de front;
+  home reescrita (cabeçalho, `<app-abas>`, cards-link com etiqueta, data e contador, estado vazio por aba,
+  carregando, erro e botão flutuante); `pedido.model.ts` e `home/data/` apagados; `home.component.spec.ts`
+  novo (10 testes).
+- 2026-12-04 — o guia de front ainda usava "Abertos" no exemplo das abas: passou a "Em aberto" (spec
+  atualizada na abertura) e o modelo das abas passou a ser a home, a tela real.
+- 2026-12-04 — achado: com o `pedido.model.ts` apagado, o `core/models/prestador.model.ts` ficou sem nenhum
+  uso (só ele o importava). Fora dos arquivos previstos: não apaguei; perguntado ao Juno na revisão.
+- 2026-12-04 — revisão do Juno: aprovou apagar o `prestador.model.ts` (veio do front gerado no #36, só o
+  `Pedido` o usava e o formato, com `_id` e `id_usuario`, não é o da API). Apagado; `ng build` e `ng test`
+  rodados de novo (resultado no fechamento).
+- 2026-12-04 — testes no fim: `ng build` ok; `ng test` com 14 arquivos / 81 testes, 80 passando e a mesma
+  falha antiga do `app.spec.ts`; os 10 da home passando. Busca da seção 4 do guia em
+  `web/src/app/features/cliente/home`: vazia.
+- 2026-12-04 — mutação manual (um por vez, só a suíte da home, arquivo restaurado depois): cancelado em "Em
+  aberto" → falham CA-01 e CA-16; ordem invertida → falham CA-01, a ordem e a cor; card sem link → falha o do
+  link (CA-01); contador sempre 0 → falham CA-01, CA-16 e a cor; sem o botão do estado vazio → falha CA-02;
+  aberto com 0 em azul → falha o da cor; sem o link do botão flutuante (extra) → falha CA-02. 7 mutantes, 7
+  detectados.
+- 2026-12-04 — checagem no navegador: subi o `contrataai-web-dev` (parado desde o reboot) e a vitrine mostra
+  o `.btn--flutuante` redondo, laranja, com o "+" navy no canto. A home precisa de login: fica para o Juno.
+- 2026-12-04 — revisão do Juno: o card parecia "espremido"; no desenho, a lista tem 3 colunas de mesma
+  largura e altura. A grade (`auto-fill` com mínimo de 18rem, que abria 4 colunas ou mais) passou a 3 colunas
+  iguais com `grid-auto-rows: 1fr`; 2 colunas até o `$tablet` e 1 no celular. `ng build` ok, `ng test` igual
+  (81 testes, 80 passando, a falha antiga), busca do guia vazia.
+- 2026-12-04 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** "Meus pedidos" (`/cliente/home`) mostra os pedidos reais da cliente nas abas "Em
+  aberto" e "Encerrados", mais recentes primeiro. Cada card é um link para `/cliente/pedidos/:id` (rota da
+  11), com a etiqueta do status, a descrição, a data (`dd/MM/yy`) e o contador de orçamentos na cor do status
+  (cinza no aberto sem orçamento). Estado vazio por aba (o de "Em aberto" com "Solicitar novo orçamento"),
+  carregando, erro com "Tentar novamente" e o botão flutuante "+", sempre visível. Saíram os blocos
+  inventados, o modelo `Pedido` e o mock.
+- **Arquivos alterados:** os previstos: `home.component.ts`, `.html`, `.scss` e `.spec.ts` (novo);
+  `solicitacao.model.ts`; `_botoes.scss`; `_variaveis.scss`; `vitrine.component.html`;
+  `.agents/docs/guides/front.md`; esta task; apagados `pedido.model.ts`, `home/data/pedidos.mock.ts` e, fora
+  dos previstos com a aprovação do Juno, `prestador.model.ts` (ficou sem uso).
+- **Decisões tomadas no caminho:** cabeçalho fica visível também no carregando e no erro; a quantidade vai
+  ao leitor de tela por `role="img"` com `aria-label` ("3 orçamentos"); o texto do erro usa o
+  `--color-error-strong` (contraste), não o `--color-error` do hub; o guia de front passou a usar "Em aberto"
+  e a home como modelo das abas; teste extra de CA-02 para o estado vazio de "Encerrados" (sem botão); na
+  revisão, a lista passou a 3 colunas iguais, com todas as linhas da mesma altura (desenho do Juno); o
+  `prestador.model.ts`, sem uso depois de apagar o `Pedido`, foi apagado com a aprovação do Juno.
+- **Testes antes de começar:** `ng build` ok; `ng test` 13 arquivos / 71 testes, 70 passando, 1 falha antiga
+  (`app.spec.ts`, "should render title").
+- **Testes no fim:** `ng build` ok; `ng test` 14 arquivos / 81 testes, 80 passando, a mesma falha antiga;
+  busca do guia vazia; mutação manual: 7 mutantes, 7 detectados. Rodados de novo depois da grade de 3
+  colunas e de apagar o `prestador.model.ts`: build ok e os mesmos números.
+- **Evidência por critério:** CA-01 → "deve listar os abertos em Em aberto e os aceitos e cancelados em
+  Encerrados (CA-01)", "deve mostrar a descrição, o status, a data e a quantidade de orçamentos de cada pedido
+  (CA-01)", "deve levar o card à tela do pedido (CA-01)" e "usa as classes globais de página, card, etiqueta e
+  botão (CA-01)" passando; CA-02 → "deve mostrar o estado vazio da aba sem pedidos, com o atalho de novo
+  pedido visível (CA-02)" passando; CA-16 → "deve mostrar o pedido cancelado em Encerrados com o status e a
+  quantidade de orçamentos (CA-16)" passando.
+- **Checagens não feitas:** nenhuma. A home no navegador foi conferida pelo Juno com a conta de demo da
+  cliente (3 colunas iguais, descrição cortada na 3ª linha, contador cinza no 0 e azul no 1).
+- **Ficou para depois:** a tela do pedido e a rota `/cliente/pedidos/:id` (`11-tela-do-pedido.md`); aumentar
+  o limite da descrição junto do título/resumo (estacionamento); a vitrine ainda chama a aba de "Abertos" (sai
+  quando a vitrine for apagada, estacionamento).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Mostra os pedidos reais da cliente em Meus pedidos
+
+  - abas "Em aberto" e "Encerrados", mais recentes primeiro, com
+    estado vazio por aba;
+  - card como link para a tela do pedido, com etiqueta do status,
+    descrição, data e quantidade de orçamentos na cor do status;
+  - botão flutuante de novo pedido (.btn--flutuante na base visual);
+  - saem os blocos inventados, o mock e os modelos Pedido e
+    Prestador (sem uso).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/10-meus-pedidos.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/cliente/home/home.component.ts`
+  - `web/src/app/features/cliente/home/home.component.html`
+  - `web/src/app/features/cliente/home/home.component.scss`
+  - `web/src/app/features/cliente/home/home.component.spec.ts`
+  - `web/src/app/features/cliente/home/data/pedidos.mock.ts` (apagado)
+  - `web/src/app/core/models/pedido.model.ts` (apagado)
+  - `web/src/app/core/models/prestador.model.ts` (apagado)
+  - `web/src/app/core/models/solicitacao.model.ts`
+  - `web/src/styles/_botoes.scss`
+  - `web/src/styles/_variaveis.scss`
+  - `web/src/app/features/vitrine/vitrine.component.html`
+
+  ```text
+  docs(agents): Documenta o botão flutuante no guia de front
+
+  - .btn--flutuante na tabela de botões;
+  - exemplo das abas com "Em aberto", e a home como modelo.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/10-meus-pedidos.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(solicitacao): Fecha a task de Meus pedidos
+
+  - fechamento da task 10 com os testes de antes e depois e a
+    mutação manual (7 mutantes, 7 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/10-meus-pedidos.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/10-meus-pedidos.md`

@@ -10,4 +10,6 @@ export interface Solicitacao {
   descricao: string;
   status: StatusSolicitacao;
   dataSolicitacao: Date;
+  /** Quantidade de orçamentos recebidos, de qualquer status. Só vem em `GET /solicitacoes`. */
+  qtdOrcamentos?: number;
 }

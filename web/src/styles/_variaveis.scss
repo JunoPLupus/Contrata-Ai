@@ -25,6 +25,7 @@
   --color-success-soft: rgba(22, 163, 74, 0.1);
   --color-info: var(--color-navy);
   --color-info-soft: rgba(14, 44, 94, 0.08);
+  --color-info-strong: #044dde;  // contador de orçamentos do pedido aberto (6,7:1 sobre o branco)
 
   // ── Raios (rem: crescem com a fonte; a pílula é "redondo total", não tamanho) ──
   --radius-card: 1.5rem;     // 24px
@@ -71,6 +72,7 @@
   --avatar-size: 2.5rem;
   --avatar-size-grande: 3rem;
   --circulo-icone-size: 3.5rem;  // círculo do ícone do estado vazio
+  --botao-flutuante-size: 3.5rem;
 
   --transition-fast: 0.18s ease;
 }
