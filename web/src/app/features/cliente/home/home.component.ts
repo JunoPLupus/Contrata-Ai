@@ -1,24 +1,17 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faBoxArchive, faCalendar, faFileInvoiceDollar, faFolderOpen, faInbox, faPlus,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { Solicitacao, StatusSolicitacao } from '../../../core/models/solicitacao.model';
+import {
+  AbaPedidos, STATUS_SOLICITACAO, Solicitacao, TomEtiqueta, abaDoPedido,
+} from '../../../core/models/solicitacao.model';
 import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
 import { Aba, AbasComponent } from '../../../shared/components/abas/abas.component';
 import { EstadoVazioComponent } from '../../../shared/components/estado-vazio/estado-vazio.component';
-
-type Tom = 'info' | 'sucesso' | 'erro';
-
-// Tons da etiqueta pelo significado do status (guia de front, "Card e etiqueta").
-const STATUS: Record<StatusSolicitacao, { rotulo: string; tom: Tom }> = {
-  aberta: { rotulo: 'Aberto', tom: 'info' },
-  encerrada: { rotulo: 'Orçamento aceito', tom: 'sucesso' },
-  cancelada: { rotulo: 'Cancelado', tom: 'erro' },
-};
 
 /** "Meus pedidos" da cliente: os pedidos dela nas abas "Em aberto" e "Encerrados", mais recentes primeiro. */
 @Component({
@@ -30,6 +23,8 @@ const STATUS: Record<StatusSolicitacao, { rotulo: string; tom: Tom }> = {
 })
 export class HomeComponent implements OnInit {
   private readonly solicitacoesService = inject(SolicitacoesService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly icones = {
     data: faCalendar,
@@ -38,11 +33,12 @@ export class HomeComponent implements OnInit {
     novo: faPlus,
   };
 
-  readonly abas: Aba[] = [
+  readonly abas: (Aba & { id: AbaPedidos })[] = [
     { id: 'em-aberto', rotulo: 'Em aberto', icone: faFolderOpen },
     { id: 'encerrados', rotulo: 'Encerrados', icone: faBoxArchive },
   ];
-  readonly aba = signal('em-aberto');
+  // A aba pode vir na URL (o "Voltar" da tela do pedido volta para a aba de onde a cliente veio).
+  readonly aba = signal<string>(this.abaDaUrl());
 
   // O app é zoneless: o que chega por subscribe e aparece na tela fica em signal.
   private readonly pedidos = signal<Solicitacao[]>([]);
@@ -50,8 +46,19 @@ export class HomeComponent implements OnInit {
   readonly erro = signal('');
 
   readonly pedidosDaAba = computed(() =>
-    this.pedidos().filter(p => (this.aba() === 'em-aberto') === (p.status === 'aberta')),
+    this.pedidos().filter(p => abaDoPedido(p.status) === this.aba()),
   );
+
+  /** Troca a aba e o `?aba=` da URL, sem entrada nova no histórico: o F5 e o voltar do navegador mantêm a aba. */
+  trocarAba(aba: string): void {
+    this.aba.set(aba);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { aba }, replaceUrl: true });
+  }
+
+  private abaDaUrl(): AbaPedidos {
+    const aba = this.route.snapshot.queryParamMap.get('aba');
+    return this.abas.some(a => a.id === aba) ? (aba as AbaPedidos) : 'em-aberto';
+  }
 
   ngOnInit(): void {
     this.carregar();
@@ -76,7 +83,7 @@ export class HomeComponent implements OnInit {
   }
 
   status(pedido: Solicitacao) {
-    return STATUS[pedido.status];
+    return STATUS_SOLICITACAO[pedido.status];
   }
 
   qtdOrcamentos(pedido: Solicitacao): number {
@@ -90,8 +97,8 @@ export class HomeComponent implements OnInit {
   }
 
   /** Cor do contador: a do status; o pedido aberto ainda sem orçamento fica em cinza. */
-  tomOrcamentos(pedido: Solicitacao): Tom | 'nenhum' {
+  tomOrcamentos(pedido: Solicitacao): TomEtiqueta | 'nenhum' {
     if (pedido.status === 'aberta' && this.qtdOrcamentos(pedido) === 0) return 'nenhum';
-    return STATUS[pedido.status].tom;
+    return STATUS_SOLICITACAO[pedido.status].tom;
   }
 }

@@ -1,7 +1,7 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 
 import { HomeComponent } from './home.component';
 
@@ -115,6 +115,21 @@ describe('HomeComponent (Meus pedidos)', () => {
     expect(contador(card).classList).toContain('pedido-card__orcamentos--erro');
   });
 
+  it('troca a aba na URL ao trocar de aba, sem entrada nova no histórico', async () => {
+    const router = TestBed.inject(Router);
+    const navegar = vi.spyOn(router, 'navigate');
+    await responder([pedido('p1', 'Pintar a sala', 'encerrada', '2026-11-24', 2)]);
+    expect(navegar).not.toHaveBeenCalled();
+
+    await abrirAba('Encerrados');
+
+    expect(navegar).toHaveBeenLastCalledWith(
+      [], expect.objectContaining({ queryParams: { aba: 'encerrados' }, replaceUrl: true }),
+    );
+    await fixture.whenStable();
+    expect(router.url).toBe('/?aba=encerrados');
+  });
+
   it('ordena os pedidos do mais recente para o mais antigo', async () => {
     await responder([
       pedido('p-antigo', 'Trocar a fiação', 'aberta', '2026-11-02', 0),
@@ -169,5 +184,42 @@ describe('HomeComponent (Meus pedidos)', () => {
     expect(card.querySelector('.etiqueta')!.className).toBe('etiqueta etiqueta--info');
     expect(tela.querySelector('.btn--flutuante')!.className).toBe('btn btn--primario btn--flutuante');
     expect(/\p{Extended_Pictographic}/u.test(tela.textContent ?? '')).toBe(false);
+  });
+});
+
+// O "Voltar" da tela do pedido manda a aba na URL (`/cliente/home?aba=encerrados`).
+describe('HomeComponent (Meus pedidos) com a aba na URL', () => {
+  async function abrirCom(aba: string | null) {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(aba ? { aba } : {}) } } },
+      ],
+    }).compileComponents();
+
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(HomeComponent);
+    await fixture.whenStable();
+    http.expectOne(r => r.url.endsWith('/solicitacoes')).flush([
+      pedido('p1', 'Instalar chuveiro elétrico', 'aberta', '2026-12-04', 0),
+      pedido('p2', 'Pintar a sala e o corredor', 'encerrada', '2026-11-24', 2),
+    ]);
+    await fixture.whenStable();
+    http.verify();
+
+    const tela = fixture.nativeElement as HTMLElement;
+    return {
+      ativa: tela.querySelector('[role="tab"][aria-selected="true"]')!.textContent!.trim(),
+      descricoes: Array.from(tela.querySelectorAll('.pedido-card .card__descricao')).map(d => d.textContent!.trim()),
+    };
+  }
+
+  it('abre na aba que vem na URL, e em "Em aberto" sem ela ou com um valor desconhecido', async () => {
+    expect(await abrirCom('encerrados')).toEqual({ ativa: 'Encerrados', descricoes: ['Pintar a sala e o corredor'] });
+    expect(await abrirCom('em-aberto')).toEqual({ ativa: 'Em aberto', descricoes: ['Instalar chuveiro elétrico'] });
+    expect(await abrirCom(null)).toEqual({ ativa: 'Em aberto', descricoes: ['Instalar chuveiro elétrico'] });
+    expect(await abrirCom('qualquer')).toEqual({ ativa: 'Em aberto', descricoes: ['Instalar chuveiro elétrico'] });
   });
 });

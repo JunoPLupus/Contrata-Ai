@@ -1,0 +1,253 @@
+// Só o que é desta tela. Cabeçalho, card, etiqueta, botões, estado vazio e janela vêm da base.
+@use 'breakpoints' as bp;
+
+.pedido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+// Título e etiqueta de status na mesma linha (desenho do Juno).
+.pedido__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  .etiqueta {
+    align-self: center;
+  }
+}
+
+// ── Card do pedido ────────────────────────────────────────────────────────────
+.pedido__card-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pedido__categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-info);
+  background: var(--color-info-soft);
+  border-radius: var(--radius-pill);
+}
+
+.pedido__data {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;  // sem categoria, a data continua à direita
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+// Rótulo pequeno em caixa alta: "Descrição", "Prazo estimado", "Valor estimado".
+.pedido__rotulo {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.pedido__descricao {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  white-space: pre-line;  // mantém as quebras de linha que a cliente escreveu
+  overflow-wrap: anywhere;
+}
+
+// ── Orçamentos ────────────────────────────────────────────────────────────────
+.pedido__orcamentos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pedido__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+// Card do orçamento (um <button>) e o topo da janela: inicial | nome e estado | prazo e valor.
+.orcamento {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'inicial identificacao numeros'
+    'inicial resumo numeros';
+  align-items: center;
+  column-gap: var(--space-6);
+  row-gap: var(--space-2);
+}
+
+// Na janela não há a linha do começo da descrição (ela vem inteira logo abaixo).
+.orcamento--janela {
+  grid-template-areas: 'inicial identificacao numeros';
+}
+
+button.orcamento {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+  }
+}
+
+.orcamento__inicial {
+  grid-area: inicial;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-info);
+  background: var(--color-info-soft);
+  border-radius: var(--radius-pill);
+
+  &--sucesso {
+    color: var(--color-success);
+    background: var(--color-success-soft);
+  }
+}
+
+.orcamento__identificacao {
+  grid-area: identificacao;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.orcamento__nome {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+// O começo da descrição, numa linha; o texto inteiro está na janela.
+.orcamento__resumo {
+  grid-area: resumo;
+  min-width: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Grade de duas linhas: os rótulos na mesma linha e os números centralizados na de baixo (o valor é maior
+// que o prazo; alinhados pelo pé, o rótulo do prazo descia).
+.orcamento__numeros {
+  grid-area: numeros;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-8);
+}
+
+// Cada par rótulo + número entra direto na grade de cima.
+.orcamento__numero {
+  display: contents;
+}
+
+.orcamento__prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.orcamento__valor {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-navy);
+  white-space: nowrap;
+}
+
+// ── Janela do orçamento ───────────────────────────────────────────────────────
+.orcamento-janela__descricao {
+  padding: var(--space-6);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border-radius: var(--radius-button);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.orcamento-janela__envio {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+// ── Carregando e erro (a lista vazia usa o <app-estado-vazio>) ───────────────
+.loading-state,
+.error-state {
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+
+  p {
+    color: var(--color-error-strong);
+  }
+}
+
+// No celular, prazo e valor descem para baixo do nome.
+@media (max-width: bp.$celular) {
+  .orcamento {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'inicial identificacao'
+      '. resumo'
+      '. numeros';
+    column-gap: var(--space-4);
+  }
+
+  .orcamento--janela {
+    grid-template-areas:
+      'inicial identificacao'
+      '. numeros';
+  }
+
+  .orcamento__inicial {
+    align-self: start;
+  }
+
+  .orcamento__numeros {
+    column-gap: var(--space-6);
+  }
+}

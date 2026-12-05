@@ -17,6 +17,14 @@ export class OrcamentosService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
 
+  /** Orçamentos recebidos de um pedido da cliente logada, com o nome do prestador. */
+  listarDaSolicitacao(idSolicitacao: string): Observable<Orcamento[]> {
+    const raw = localStorage.getItem('token') ?? '';
+    const token = raw.replace(/^"|"$/g, '');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.get<Orcamento[]>(`${this.baseUrl}/solicitacoes/${idSolicitacao}/orcamentos`, { headers });
+  }
+
   criar(dados: OrcamentoCadastro): Observable<Orcamento> {
     const raw = localStorage.getItem('token') ?? '';
     const token = raw.replace(/^"|"$/g, '');

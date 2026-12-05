@@ -22,6 +22,12 @@ export class SolicitacoesService {
     return this.http.get<Solicitacao[]>(`${this.baseUrl}/solicitacoes`, { headers });
   }
 
+  buscarPorId(id: string): Observable<Solicitacao> {
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.get<Solicitacao>(`${this.baseUrl}/solicitacoes/${id}`, { headers });
+  }
+
   getCategorias(): Observable<Categoria[]> {
     const token = localStorage.getItem('token');
     const headers = { Authorization: `Bearer ${token}` };
