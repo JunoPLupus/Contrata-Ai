@@ -168,6 +168,28 @@ describe('OrcamentoController', () => {
             expect(corpo[1].id).toBe(semNome.id)
             expect(corpo[1].nomePrestador).toBeUndefined()
         })
+
+        it('deve devolver o idContrato só no orçamento aceito', async () => {
+            // Arrange
+            const idSolicitacao = new Types.ObjectId().toString()
+            const aceito = Object.assign(
+                OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ACEITO }),
+                { idContrato: '665f1c2a9b1e8a0012345678' }
+            )
+            const encerrado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
+            req = {
+                user: { idCliente },
+                params: { id: idSolicitacao }
+            }
+            buscarDaSolicitacaoUseCaseMock.execute.mockResolvedValue([aceito, encerrado])
+            // Act
+            await controller.buscarDaSolicitacao(req as any, res as any)
+            // Assert
+            const corpo = (res.json as jest.Mock).mock.calls[0][0]
+            expect(corpo[0]).toMatchObject({ id: aceito.id, idContrato: '665f1c2a9b1e8a0012345678' })
+            expect(corpo[1].id).toBe(encerrado.id)
+            expect(corpo[1].idContrato).toBeUndefined()
+        })
     })
 
     describe('aceitar', () => {
@@ -186,6 +208,25 @@ describe('OrcamentoController', () => {
             expect(aceitarUseCaseMock.execute).toHaveBeenCalledWith(idOrcamento, idCliente)
             expect(res.status).toHaveBeenCalledWith(200)
             expect(res.json).toHaveBeenCalledWith(OrcamentoMapper.paraRespostaDTO(orcamentoAceito))
+        })
+
+        it('deve devolver o idContrato do contrato criado no aceite', async () => {
+            // Arrange
+            const idOrcamento = new Types.ObjectId().toString()
+            const orcamentoAceito = Object.assign(
+                OrcamentoMother.criarValido({ id: idOrcamento, status: StatusOrcamento.ACEITO }),
+                { idContrato: '665f1c2a9b1e8a0012345678' }
+            )
+            req = {
+                user: { idCliente },
+                params: { id: idOrcamento }
+            }
+            aceitarUseCaseMock.execute.mockResolvedValue(orcamentoAceito)
+            // Act
+            await controller.aceitar(req as any, res as any)
+            // Assert
+            const corpo = (res.json as jest.Mock).mock.calls[0][0]
+            expect(corpo).toMatchObject({ id: idOrcamento, status: 'aceito', idContrato: '665f1c2a9b1e8a0012345678' })
         })
     })
 })

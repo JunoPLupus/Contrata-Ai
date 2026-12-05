@@ -55,6 +55,32 @@ describe('AceitarOrcamentoUseCase', () => {
         expect(orcamento.dataAceite).toBeInstanceOf(Date)
     })
 
+    it('deve devolver o orçamento aceito com o idContrato do contrato criado (CA-06)', async () => {
+        // Arrange
+        const idCliente = new Types.ObjectId().toString()
+        const idSolicitacao = new Types.ObjectId().toString()
+        const orcamento = OrcamentoMother.criarValido({ idSolicitacao })
+        const solicitacao = SolicitacaoMother.criarValido({ idCliente })
+        const orcamentoAceito = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ACEITO, dataAceite: new Date() })
+
+        orcamentoRepoMock.buscarPorId.mockResolvedValue(orcamento)
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(solicitacao)
+        orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([orcamento])
+        orcamentoRepoMock.atualizar.mockResolvedValue(orcamentoAceito)
+        atualizarSolicitacaoUseCaseMock.execute.mockResolvedValue(solicitacao as any)
+        criarContratoUseCaseMock.execute.mockResolvedValue(
+            ContratоMother.criarValido({ id: '665f1c2a9b1e8a0012345678', idSolicitacao })
+        )
+
+        // Act
+        const resultado = await useCase.execute('algum-id', idCliente)
+
+        // Assert
+        expect(resultado.id).toBe(orcamentoAceito.id)
+        expect(resultado.status).toBe(StatusOrcamento.ACEITO)
+        expect(resultado.idContrato).toBe('665f1c2a9b1e8a0012345678')
+    })
+
     it('deve encerrar outros orçamentos pendentes da solicitação', async () => {
         // Arrange
         const idCliente = new Types.ObjectId().toString()

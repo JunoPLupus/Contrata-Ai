@@ -167,11 +167,11 @@ const cadastrarOrcamentoUseCase = new CadastrarOrcamentoUseCase(orcamentoReposit
 const buscarOrcamentosPrestadorLogadoUseCase = new BuscarOrcamentosPrestadorLogadoUseCase(orcamentoRepository)
 const buscarOrcamentoPorIdUseCase = new BuscarOrcamentoPorIdUseCase(orcamentoRepository, solicitacaoRepository)
 const atualizarOrcamentoUseCase = new AtualizarOrcamentoUseCase(orcamentoRepository)
-const buscarOrcamentosDaSolicitacaoUseCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepository, solicitacaoRepository, prestadorRepository, usuarioRepository)
+const contratoRepository = new ContratoMongodbRepositoryImpl()  // declarado aqui: também usado por buscarOrcamentosDaSolicitacaoUseCase
+const buscarOrcamentosDaSolicitacaoUseCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepository, solicitacaoRepository, prestadorRepository, usuarioRepository, contratoRepository)
 //#endregion
 
 //#region contrato.routes.ts
-const contratoRepository = new ContratoMongodbRepositoryImpl()
 const extensaoPrazoRepository = new ExtensaoPrazoMongodbRepositoryImpl()
 const criarContratoUseCase = new CriarContratoUseCase(contratoRepository)
 const aceitarOrcamentoUseCase = new AceitarOrcamentoUseCase(orcamentoRepository, solicitacaoRepository, atualizarSolicitacaoUseCase, criarContratoUseCase)

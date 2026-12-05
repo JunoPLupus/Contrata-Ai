@@ -47,6 +47,7 @@ export class ContratоMother {
             buscarPorId: jest.fn(),
             buscarPorIdCliente: jest.fn(),
             buscarPorIdPrestador: jest.fn(),
+            buscarPorIdSolicitacao: jest.fn(),
             inserir: jest.fn(),
             atualizar: jest.fn(),
         }

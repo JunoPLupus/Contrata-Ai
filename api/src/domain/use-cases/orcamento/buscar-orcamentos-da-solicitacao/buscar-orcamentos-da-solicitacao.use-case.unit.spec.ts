@@ -4,6 +4,7 @@ import { OrcamentoMother } from "../../../../test-helpers/orcamento.mother";
 import { SolicitacaoMother } from "../../../../test-helpers/solicitacao.mother";
 import { PrestadorMother } from "../../../../test-helpers/prestador.mother";
 import { UsuarioMother } from "../../../../test-helpers/usuario.mother";
+import { ContratоMother } from "../../../../test-helpers/contrato.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
 import { StatusOrcamento } from "../../../value-objects/orcamento/status/status.vo";
@@ -15,13 +16,15 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
     let solicitacaoRepoMock: ReturnType<typeof SolicitacaoMother.criarRepositoryMock>
     let prestadorRepoMock: ReturnType<typeof PrestadorMother.criarRepositoryMock>
     let usuarioRepoMock: ReturnType<typeof UsuarioMother.criarRepositoryMock>
+    let contratoRepoMock: ReturnType<typeof ContratоMother.criarRepositoryMock>
 
     beforeEach(() => {
         orcamentoRepoMock = OrcamentoMother.criarRepositoryMock()
         solicitacaoRepoMock = SolicitacaoMother.criarRepositoryMock()
         prestadorRepoMock = PrestadorMother.criarRepositoryMock()
         usuarioRepoMock = UsuarioMother.criarRepositoryMock()
-        useCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepoMock, solicitacaoRepoMock, prestadorRepoMock, usuarioRepoMock)
+        contratoRepoMock = ContratоMother.criarRepositoryMock()
+        useCase = new BuscarOrcamentosDaSolicitacaoUseCase(orcamentoRepoMock, solicitacaoRepoMock, prestadorRepoMock, usuarioRepoMock, contratoRepoMock)
     })
 
     it('deve retornar orçamentos pendentes, aceitos e encerrados da solicitação, sem os cancelados', async () => {
@@ -182,5 +185,63 @@ describe('BuscarOrcamentosDaSolicitacaoUseCase', () => {
         await expect(useCase.execute(new Types.ObjectId().toString(), outroCliente))
             .rejects.toThrow(AcessoProibidoError)
         expect(orcamentoRepoMock.buscarPorIdSolicitacao).not.toHaveBeenCalled()
+    })
+
+    describe('idContrato do orçamento aceito', () => {
+        it('deve devolver o orçamento aceito com o idContrato do contrato do pedido (CA-08)', async () => {
+            // Arrange
+            const idCliente = new Types.ObjectId().toString()
+            const idSolicitacao = new Types.ObjectId().toString()
+            const aceito = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ACEITO })
+            const encerrado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
+
+            solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente, status: StatusSolicitacao.ENCERRADA }))
+            orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([encerrado, aceito])
+            contratoRepoMock.buscarPorIdSolicitacao.mockResolvedValue(
+                ContratоMother.criarValido({ id: '665f1c2a9b1e8a0012345678', idSolicitacao, idOrcamento: aceito.id })
+            )
+            // Act
+            const resultado = await useCase.execute(idSolicitacao, idCliente)
+            // Assert — só o aceito traz o campo
+            expect(resultado.map(o => [o.id, o.idContrato])).toEqual([
+                [encerrado.id, undefined],
+                [aceito.id, '665f1c2a9b1e8a0012345678'],
+            ])
+            expect(contratoRepoMock.buscarPorIdSolicitacao).toHaveBeenCalledTimes(1)
+            expect(contratoRepoMock.buscarPorIdSolicitacao).toHaveBeenCalledWith(idSolicitacao)
+        })
+
+        it('não deve buscar contrato quando nenhum orçamento visível estiver aceito', async () => {
+            // Arrange
+            const idCliente = new Types.ObjectId().toString()
+            const idSolicitacao = new Types.ObjectId().toString()
+            const pendente = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.PENDENTE })
+            const encerrado = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ENCERRADO })
+
+            solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente }))
+            orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([pendente, encerrado])
+            // Act
+            const resultado = await useCase.execute(idSolicitacao, idCliente)
+            // Assert
+            expect(resultado.map(o => o.idContrato)).toEqual([undefined, undefined])
+            expect(contratoRepoMock.buscarPorIdSolicitacao).not.toHaveBeenCalled()
+        })
+
+        it('deve devolver o aceito sem o idContrato quando o contrato não for achado', async () => {
+            // Arrange
+            const idCliente = new Types.ObjectId().toString()
+            const idSolicitacao = new Types.ObjectId().toString()
+            const aceito = OrcamentoMother.criarValido({ idSolicitacao, status: StatusOrcamento.ACEITO })
+
+            solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCliente, status: StatusSolicitacao.ENCERRADA }))
+            orcamentoRepoMock.buscarPorIdSolicitacao.mockResolvedValue([aceito])
+            contratoRepoMock.buscarPorIdSolicitacao.mockResolvedValue(null)
+            // Act
+            const resultado = await useCase.execute(idSolicitacao, idCliente)
+            // Assert
+            expect(resultado).toHaveLength(1)
+            expect(resultado[0].id).toBe(aceito.id)
+            expect(resultado[0].idContrato).toBeUndefined()
+        })
     })
 })

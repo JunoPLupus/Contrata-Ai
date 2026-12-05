@@ -393,6 +393,7 @@ const schemas = {
             dataCriacao: { type: 'string', format: 'date-time', example: '2026-06-26T12:00:00.000Z' },
             dataAceite: { type: 'string', format: 'date-time', nullable: true, example: '2026-06-27T09:30:00.000Z' },
             nomePrestador: { type: 'string', description: 'Nome do prestador que enviou o orçamento. Só vem em GET /solicitacoes/{id}/orcamentos, e fica ausente se o prestador ou o usuário dele não existir mais.', example: 'Maria Eletricista' },
+            idContrato: { type: 'string', description: 'ID do contrato criado no aceite. Só vem em PATCH /orcamentos/{id}/aceitar e, em GET /solicitacoes/{id}/orcamentos, no orçamento aceito; ausente se o contrato não for achado.', example: '665f1c2a9b1e8a0012345678' },
         },
     },
 

@@ -1,8 +1,8 @@
 import { OrcamentoRespostaDTO } from "../../dto/orcamento/orcamento-resposta.dto";
-import { OrcamentoComNomePrestador } from "../../../domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case";
+import { OrcamentoDaSolicitacao } from "../../../domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case";
 
 export class OrcamentoMapper {
-    public static paraRespostaDTO(orcamento: OrcamentoComNomePrestador): OrcamentoRespostaDTO {
+    public static paraRespostaDTO(orcamento: OrcamentoDaSolicitacao): OrcamentoRespostaDTO {
         return {
             id: orcamento.id,
             idSolicitacao: orcamento.idSolicitacao,
@@ -13,11 +13,12 @@ export class OrcamentoMapper {
             status: orcamento.status,
             dataCriacao: orcamento.dataCriacao,
             dataAceite: orcamento.dataAceite,
-            nomePrestador: orcamento.nomePrestador
+            nomePrestador: orcamento.nomePrestador,
+            idContrato: orcamento.idContrato
         }
     }
 
-    public static paraListaRespostaDTO(orcamentos: OrcamentoComNomePrestador[]): OrcamentoRespostaDTO[] {
+    public static paraListaRespostaDTO(orcamentos: OrcamentoDaSolicitacao[]): OrcamentoRespostaDTO[] {
         return orcamentos.map(OrcamentoMapper.paraRespostaDTO)
     }
 }

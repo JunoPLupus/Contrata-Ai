@@ -23,6 +23,13 @@ export class ContratoMongodbRepositoryImpl implements IContratoRepository {
         return documentos.map(doc => ContratoMapper.paraEntidade(doc))
     }
 
+    public async buscarPorIdSolicitacao(idSolicitacao: string): Promise<Contrato | null> {
+        const documento = await ContratoModel.findOne({ id_solicitacao: idSolicitacao })
+        if (!documento) return null
+
+        return ContratoMapper.paraEntidade(documento)
+    }
+
     public async inserir(contrato: Contrato): Promise<Contrato> {
         const documento: IContratoDocument = ContratoMapper.paraDocumento(contrato)
         const documentoInserido = await ContratoModel.create(documento)

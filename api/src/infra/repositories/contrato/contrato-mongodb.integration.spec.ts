@@ -102,6 +102,32 @@ describe('Testes de Integracao do Repository: Contrato MongoDB', () => {
         })
     })
 
+    describe('buscarPorIdSolicitacao()', () => {
+        it('deve buscar o contrato da solicitação entre os de outras solicitações', async () => {
+            // Arrange
+            const idSolicitacao = new Types.ObjectId().toString()
+            const doOutroPedido = ContratоMother.criarValido()
+            const doPedido = ContratоMother.criarValido({ idSolicitacao })
+            await ContratoModel.create(ContratoMapper.paraDocumento(doOutroPedido))
+            const documentoDoPedido = await ContratoModel.create(ContratoMapper.paraDocumento(doPedido))
+            // Act
+            const encontrado = await repository.buscarPorIdSolicitacao(idSolicitacao)
+            // Assert
+            expect(encontrado).toBeInstanceOf(Contrato)
+            expect(encontrado?.id).toBe(documentoDoPedido.id.toString())
+            expect(encontrado?.idSolicitacao).toBe(idSolicitacao)
+        })
+
+        it('deve retornar null quando a solicitação não tiver contrato', async () => {
+            // Arrange
+            await ContratoModel.create(ContratoMapper.paraDocumento(contratoMock))
+            // Act
+            const resultado = await repository.buscarPorIdSolicitacao(new Types.ObjectId().toString())
+            // Assert
+            expect(resultado).toBeNull()
+        })
+    })
+
     describe('inserir()', () => {
         it('deve inserir um contrato e retorna-lo com id', async () => {
             // Arrange & Act
