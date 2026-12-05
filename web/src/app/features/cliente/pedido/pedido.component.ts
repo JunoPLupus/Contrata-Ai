@@ -1,10 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faAngleLeft, faCalendar, faClock, faInbox, faTag } from '@fortawesome/free-solid-svg-icons';
+import {
+  faAngleLeft, faCalendar, faCheck, faCircleInfo, faClock, faInbox, faTag,
+} from '@fortawesome/free-solid-svg-icons';
 
 import { Categoria } from '../../../core/models/categoria.model';
 import { ESTADO_ORCAMENTO, Orcamento } from '../../../core/models/orcamento.model';
@@ -17,6 +20,9 @@ import { PrazoHorasPipe } from '../../../shared/pipes/prazo-horas.pipe';
 
 /** Sem o nome (prestador ou usuário apagado), o card não fica em branco. */
 const NOME_SEM_PRESTADOR = 'Prestador';
+
+/** Erro do aceite sem a `message` da API (rede fora, 500). */
+const ERRO_ACEITE_PADRAO = 'Não foi possível aceitar o orçamento. Tente novamente.';
 
 /**
  * Tela do pedido da cliente: o pedido (categoria, data, descrição completa) e os orçamentos recebidos, o aceito
@@ -44,6 +50,8 @@ export class PedidoComponent implements OnInit {
     data: faCalendar,
     prazo: faClock,
     vazio: faInbox,
+    aceitar: faCheck,
+    info: faCircleInfo,
   };
 
   private readonly idPedido = this.route.snapshot.paramMap.get('id') ?? '';
@@ -55,6 +63,15 @@ export class PedidoComponent implements OnInit {
   readonly loading = signal(false);
   readonly erro = signal('');
   readonly orcamentoAberto = signal<Orcamento | null>(null);
+
+  // Aceite (CA-05 e CA-07): o orçamento com o aviso de pagamento aberto, a ciência e o erro da API.
+  readonly orcamentoEmAceite = signal<Orcamento | null>(null);
+  readonly ciente = signal(false);
+  readonly aceitando = signal(false);
+  readonly erroAceite = signal('');
+
+  /** A faixa "Apenas um orçamento pode ser aceito…" só aparece quando há o que aceitar. */
+  readonly temDisponivel = computed(() => this.orcamentos().some(o => this.podeAceitar(o)));
 
   /** O aceito no topo; os outros por ordem de chegada (o primeiro a chegar não afunda). */
   readonly orcamentos = computed(() =>
@@ -115,6 +132,45 @@ export class PedidoComponent implements OnInit {
 
   inicial(orcamento: Orcamento): string {
     return this.nome(orcamento).charAt(0).toUpperCase();
+  }
+
+  /** Só o orçamento disponível de um pedido aberto: o encerrado e o cancelado são só leitura (CA-18). */
+  podeAceitar(orcamento: Orcamento): boolean {
+    return this.pedido()?.status === 'aberta' && orcamento.status === 'pendente';
+  }
+
+  /** Abre o aviso de pagamento; vindo da janela de detalhes, ela fecha (nunca duas janelas). */
+  pedirAceite(orcamento: Orcamento): void {
+    this.orcamentoAberto.set(null);
+    this.ciente.set(false);
+    this.erroAceite.set('');
+    this.orcamentoEmAceite.set(orcamento);
+  }
+
+  fecharAviso(): void {
+    this.orcamentoEmAceite.set(null);
+  }
+
+  /**
+   * Aceite com a ciência marcada. Feito, a tela recarrega (a 13 troca pela ida ao contrato); recusado, a
+   * mensagem da API aparece acima da lista e a tela também recarrega, para o card mostrar o estado real.
+   */
+  confirmarAceite(): void {
+    const orcamento = this.orcamentoEmAceite();
+    if (!orcamento || !this.ciente() || this.aceitando()) return;
+
+    this.aceitando.set(true);
+    this.orcamentosService.aceitar(orcamento.id).subscribe({
+      next: () => this.depoisDoAceite(''),
+      error: (e: HttpErrorResponse) => this.depoisDoAceite(e.error?.message || ERRO_ACEITE_PADRAO),
+    });
+  }
+
+  private depoisDoAceite(erro: string): void {
+    this.aceitando.set(false);
+    this.erroAceite.set(erro);
+    this.orcamentoEmAceite.set(null);
+    this.carregar();
   }
 
   abrir(orcamento: Orcamento): void {

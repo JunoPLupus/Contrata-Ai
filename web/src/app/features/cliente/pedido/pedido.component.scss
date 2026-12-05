@@ -82,7 +82,7 @@
   list-style: none;
 }
 
-// Card do orçamento (um <button>) e o topo da janela: inicial | nome e estado | prazo e valor.
+// Card do orçamento (um <article>) e o topo da janela: inicial | nome e estado | prazo e valor | aceite.
 .orcamento {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -99,17 +99,39 @@
   grid-template-areas: 'inicial identificacao numeros';
 }
 
-button.orcamento {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
+// Com o "Aceitar orçamento", uma coluna a mais à direita (desenho do Juno).
+.orcamento--com-acao {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'inicial identificacao numeros acao'
+    'inicial resumo numeros acao';
+}
+
+// O card não é um <button> porque o "Aceitar" fica dentro dele: este botão vazio cobre o card inteiro e
+// abre os detalhes (o clique em qualquer lugar do card); o nome acessível vem do aria-label.
+article.orcamento {
+  position: relative;
+}
+
+.orcamento__abrir {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: none;
+  border-radius: inherit;
   cursor: pointer;
 
   &:focus-visible {
     outline: var(--focus-outline);
     outline-offset: 2px;
   }
+}
+
+// Por cima do botão que cobre o card.
+.orcamento__aceitar {
+  grid-area: acao;
+  position: relative;
+  z-index: 1;
 }
 
 .orcamento__inicial {
@@ -202,9 +224,50 @@ button.orcamento {
   overflow-wrap: anywhere;
 }
 
+.orcamento-janela__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .orcamento-janela__envio {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+// ── Aviso de pagamento ────────────────────────────────────────────────────────
+.aviso-pagamento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.aviso-pagamento__ciencia {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: var(--space-5);
+    height: var(--space-5);
+    margin-top: var(--space-1);  // alinha com a primeira linha do texto
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+}
+
+.aviso-pagamento__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
 }
 
 // ── Carregando e erro (a lista vazia usa o <app-estado-vazio>) ───────────────
@@ -241,6 +304,20 @@ button.orcamento {
     grid-template-areas:
       'inicial identificacao'
       '. numeros';
+  }
+
+  .orcamento--com-acao {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'inicial identificacao'
+      '. resumo'
+      '. numeros'
+      '. acao';
+  }
+
+  .orcamento__aceitar,
+  .aviso-pagamento__acoes .btn {
+    width: 100%;
   }
 
   .orcamento__inicial {

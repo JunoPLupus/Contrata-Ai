@@ -68,13 +68,14 @@ describe('PedidoComponent (tela do pedido)', () => {
     await fixture.whenStable();
   }
 
-  const cards = () => Array.from(tela.querySelectorAll<HTMLButtonElement>('button.orcamento'));
+  const cards = () => Array.from(tela.querySelectorAll<HTMLElement>('article.orcamento'));
   const nomes = () => cards().map(c => texto(c.querySelector('.orcamento__nome')));
   const etiquetaDe = (card: Element) => card.querySelector('.orcamento__identificacao .etiqueta')!;
   const janela = () => tela.querySelector<HTMLDialogElement>('dialog')!;
 
-  async function abrirJanela(card: HTMLButtonElement) {
-    card.click();
+  // O botão de abrir cobre o card inteiro: clicar nele é clicar em qualquer lugar do card.
+  async function abrirJanela(card: HTMLElement) {
+    card.querySelector<HTMLButtonElement>('.orcamento__abrir')!.click();
     await fixture.whenStable();
   }
 
@@ -281,6 +282,157 @@ describe('PedidoComponent (tela do pedido)', () => {
   });
 
   // Classes globais de src/styles/: a tela não redefine cabeçalho, card, etiqueta e botão no próprio SCSS.
+  // ── Aceite (task 12) ────────────────────────────────────────────────────────
+  const MENSAGEM_422 = "Só é possível aceitar um orçamento com status 'pendente'.";
+  const aviso = () => tela.querySelector<HTMLDialogElement>('dialog[aria-label="Aviso de pagamento"]')!;
+  const botoes = (raiz: Element, rotulo: string) =>
+    Array.from(raiz.querySelectorAll<HTMLButtonElement>('button')).filter(b => texto(b) === rotulo);
+  const aceitarDe = (raiz: Element) => botoes(raiz, 'Aceitar orçamento');
+  const confirmar = () => botoes(aviso(), 'Confirmar aceite')[0];
+  const ciencia = () => aviso().querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  const faixa = () => tela.querySelector('.aviso.aviso--info');
+  const pedidoDoAceite = () => http.match(r => r.method === 'PATCH');
+
+  async function clicar(botao: HTMLElement) {
+    botao.click();
+    await fixture.whenStable();
+  }
+
+  async function pedirAceitePeloCard(card: HTMLElement) {
+    await clicar(aceitarDe(card)[0]);
+  }
+
+  it('deve mostrar o aviso de pagamento ao aceitar e só confirmar com a ciência marcada (CA-05)', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    expect(aviso().open).toBe(false);
+
+    await pedirAceitePeloCard(cards()[0]);
+
+    expect(aviso().open).toBe(true);
+    expect(texto(aviso().querySelector('h2'))).toBe('Antes de aceitar');
+    expect(texto(aviso().querySelector('.aviso'))).toBe(
+      'O pagamento do serviço é combinado diretamente entre você e o prestador. O ContrataAí não intermedeia nem garante pagamentos.',
+    );
+    expect(texto(ciencia().closest('label'))).toBe(
+      'Estou ciente de que o pagamento é combinado só entre mim e o prestador.',
+    );
+    expect(ciencia().checked).toBe(false);
+    expect(confirmar().disabled).toBe(true);
+
+    await clicar(confirmar());
+    expect(pedidoDoAceite()).toHaveLength(0);
+
+    await clicar(ciencia());
+    expect(confirmar().disabled).toBe(false);
+    await clicar(ciencia());
+    expect(confirmar().disabled).toBe(true);
+  });
+
+  it('deve abrir o aviso de pagamento pelo aceite da janela de detalhes, fechando a de detalhes (CA-05)', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    await abrirJanela(cards()[0]);
+
+    await clicar(aceitarDe(janela())[0]);
+
+    expect(janela().open).toBe(false);
+    expect(aviso().open).toBe(true);
+    expect(confirmar().disabled).toBe(true);
+  });
+
+  it('deve aceitar o orçamento com a ciência marcada e recarregar o pedido (CA-05)', async () => {
+    await responder(pedido(), [
+      orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03'),
+      orcamento('o2', 'AquaTech Reparos', 'pendente', '2026-12-04'),
+    ]);
+    await pedirAceitePeloCard(cards()[1]);
+    await clicar(ciencia());
+    await clicar(confirmar());
+
+    const [aceite] = pedidoDoAceite();
+    expect(aceite.request.url).toMatch(/\/orcamentos\/o2\/aceitar$/);
+    expect(confirmar().disabled).toBe(true);  // enquanto a API responde, não dá para confirmar de novo
+
+    aceite.flush(orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'));
+    await fixture.whenStable();
+    await responder(pedido('encerrada'), [
+      orcamento('o1', 'Hidrofix Soluções', 'encerrado', '2026-12-03'),
+      orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'),
+    ]);
+
+    expect(aviso().open).toBe(false);
+    expect(texto(tela.querySelector('.pedido__titulo .etiqueta'))).toBe('Orçamento aceito');
+    expect(nomes()).toEqual(['AquaTech Reparos', 'Hidrofix Soluções']);
+    expect(aceitarDe(tela)).toHaveLength(0);
+    expect(faixa()).toBeNull();
+    expect(tela.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('deve mostrar a mensagem da API quando o aceite é recusado e recarregar o pedido (CA-07)', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    await pedirAceitePeloCard(cards()[0]);
+    await clicar(ciencia());
+    await clicar(confirmar());
+
+    pedidoDoAceite()[0].flush({ message: MENSAGEM_422 }, { status: 422, statusText: 'Unprocessable Entity' });
+    await fixture.whenStable();
+    await responder(pedido('encerrada'), [
+      orcamento('o1', 'Hidrofix Soluções', 'encerrado', '2026-12-03'),
+      orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'),
+    ]);
+
+    expect(aviso().open).toBe(false);
+    const alerta = tela.querySelector('[role="alert"]')!;
+    expect(texto(alerta)).toBe(MENSAGEM_422);
+    expect(alerta.className).toBe('aviso aviso--erro');
+    expect(tela.querySelector('.pedido__descricao')).not.toBeNull();  // continua na tela do pedido
+    const hidrofix = cards().find(c => texto(c.querySelector('.orcamento__nome')) === 'Hidrofix Soluções')!;
+    expect(texto(etiquetaDe(hidrofix))).toBe('Encerrado');
+    expect(aceitarDe(tela)).toHaveLength(0);
+  });
+
+  it('mostra a mensagem padrão quando o aceite falha sem a mensagem da API', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    await pedirAceitePeloCard(cards()[0]);
+    await clicar(ciencia());
+    await clicar(confirmar());
+
+    pedidoDoAceite()[0].flush(null, { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+
+    expect(texto(tela.querySelector('[role="alert"]'))).toBe('Não foi possível aceitar o orçamento. Tente novamente.');
+  });
+
+  it('oferece o aceite e a faixa só nos orçamentos disponíveis do pedido aberto', async () => {
+    await responder(pedido(), [
+      orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03'),
+      orcamento('o2', 'AquaTech Reparos', 'pendente', '2026-12-04'),
+    ]);
+
+    expect(cards().map(c => aceitarDe(c).length)).toEqual([1, 1]);
+    expect(texto(faixa())).toBe(
+      'Apenas um orçamento pode ser aceito por pedido. Ao aceitar um, os demais orçamentos disponíveis são encerrados automaticamente.',
+    );
+
+    fixture.componentInstance.carregar();
+    await responder(pedido(), []);
+    expect(faixa()).toBeNull();
+  });
+
+  it('fecha o aviso pelo "Cancelar" sem aceitar e reabre com a ciência desmarcada', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    await pedirAceitePeloCard(cards()[0]);
+    await clicar(ciencia());
+
+    await clicar(botoes(aviso(), 'Cancelar')[0]);
+    expect(aviso().open).toBe(false);
+    expect(pedidoDoAceite()).toHaveLength(0);
+
+    await pedirAceitePeloCard(cards()[0]);
+    expect(ciencia().checked).toBe(false);
+    expect(confirmar().disabled).toBe(true);
+  });
+
   it('usa as classes globais de página, card e etiqueta (CA-03)', async () => {
     await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
 
