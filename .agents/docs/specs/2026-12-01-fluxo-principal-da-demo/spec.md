@@ -5,14 +5,14 @@
 - **Atualizado em:** 2026-12-05 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 07 (concluída), 08 (concluída), 09 (concluída), 10 (concluída), 11 (concluída), 12 (concluída), 17 (concluída), 18 (concluída), 19 (concluída), 20 (concluída))
 - **Aprovada em:** 2026-12-05, pelo Juno
 - **Encerrada em:** em aberto
-- **Requisitos relacionados:** RF13, RF15, RF16; UC09, UC12, UC13, UC15, UC17 e UC18 de `docs/requisitos-e-casos-de-uso.md`
+- **Requisitos relacionados:** RF01, RF13, RF15, RF16; UC01, UC09, UC12, UC13, UC15, UC17 e UC18 de `docs/requisitos-e-casos-de-uso.md`
 - **Substitui / substituída por:** não se aplica
 
 ## Referências de produto
 
 - `docs/requisitos-e-casos-de-uso.md` — RF13 e UC13 (aviso de pagamento com confirmação de ciência), UC12
   (aceitar orçamento), RF15 e UC15 (WhatsApp do prestador liberado no aceite), RF16 e UC17 (cancelar a
-  solicitação antes do aceite).
+  solicitação antes do aceite), RF01 e UC01 (cadastro, com o "telefone/WhatsApp" no passo 7).
 - Conversa de 2026-12-01: prazo estendido pelo professor até 2026-12-10 à noite; escopo cortado ao fluxo
   principal; as telas são implementadas direto no código, sem ferramenta de design.
 - Conversa de 2026-12-03: prazo estendido de novo, até 2026-12-15; meta do Juno de terminar até 2026-12-13,
@@ -58,6 +58,8 @@ Ao final, isto é verdade:
 | Home da cliente ("Meus pedidos") | dados de exemplo e blocos inventados (dica, conversas, histórico) | os pedidos reais da cliente |
 | Quantidade de orçamentos | não aparece | no card de cada pedido |
 | Orçamentos do pedido | botão "Ver orçamentos" não faz nada | tela do pedido (descrição completa, status, data) com os orçamentos: nome do prestador, valor, prazo e descrição, e o aceite |
+| WhatsApp no cadastro | a tela pede o número, mas a API o descarta | obrigatório e guardado na conta |
+| Pedido e orçamento sem WhatsApp | aceitos | a tela pede o número antes de enviar; a API recusa sem ele |
 | Cancelar o pedido | só pela API | "Cancelar pedido" na tela do pedido aberto, com confirmação |
 | Contrato | não existe tela | detalhe do contrato e "Meus contratos" nos dois perfis |
 | Finanças e Mensagens (prestador) | telas inventadas no menu | removidas |
@@ -90,6 +92,9 @@ Ao final, isto é verdade:
   só no pedido aberto; depois do aceite, a cliente vai direto ao contrato; no pedido com orçamento aceito, o
   aceito aparece destacado, com o link "Ver contrato"; no pedido cancelado, os orçamentos aparecem só para
   leitura; no pedido aberto, a cliente cancela o pedido, com confirmação.
+- WhatsApp obrigatório: o cadastro guarda o número informado e recusa a conta sem ele; quem não tem número
+  (contas antigas) e tenta fazer um pedido ou enviar um orçamento informa o número numa janela, e o envio segue;
+  a API recusa pedido e orçamento de quem não tem número.
 - Detalhe do contrato: para a cliente, o WhatsApp do prestador como link que abre a conversa, com uma mensagem
   padrão curta; para o prestador, o aviso de que a cliente vai entrar em contato pelo WhatsApp.
 - "Meus contratos" nos dois perfis, com as abas "Ativos" e "Encerrados".
@@ -110,8 +115,9 @@ Ao final, isto é verdade:
 - Concluir, cancelar, atualizar status e pedir extensão de prazo do contrato.
 - Nome da categoria no card da lista de pedidos (a tela do pedido mostra).
 - Consertar as telas Perfil e Meus serviços do prestador.
-- Defeitos de comportamento do cadastro (WhatsApp descartado; cadastro sempre como cliente e prestador): a
-  limpeza do cadastro só remove o que foi inventado.
+- Defeitos de comportamento do cadastro além do WhatsApp (cadastro sempre como cliente e prestador): a limpeza
+  do cadastro só remove o que foi inventado.
+- Tela de editar o perfil: o número que falta é pedido só na janela do pedido e do orçamento.
 - Redesenho completo a partir de um desenho no Figma (próximo semestre). Esta spec faz só um redesenho básico,
   dentro da base visual: padronizar o visual das telas do fluxo e ajustes pontuais (campo de seleção,
   espaçamento, altura do botão).
@@ -239,6 +245,24 @@ Ao final, isto é verdade:
   pedido — descartados: a mensagem da API como veio (texto técnico de transição de status) e mudar a
   mensagem na API (uma task de API a mais antes da demo) — rodada de 2026-12-05.
 
+- O WhatsApp é obrigatório no cadastro e guardado na conta, porque é o contato que o contrato mostra (UC01,
+  passo 7) — descartados: deixar para depois da demo (quem testar criando contas pela tela chegaria a um
+  contrato sem WhatsApp); exigir o telefone com o WhatsApp opcional (o contrato poderia ficar sem o link) —
+  conversa de 2026-12-05.
+- Sem WhatsApp, a cliente não faz pedido e o prestador não envia orçamento: a tela confere antes de enviar e
+  abre uma janela "Falta o seu WhatsApp" ("No ContrataAí, cliente e prestador se falam pelo WhatsApp. Informe
+  o seu número para continuar."), com "Cancelar" e "Salvar e enviar"; salvo o número, o envio segue sozinho. A
+  API também recusa, com "Cadastre um número de WhatsApp antes de fazer um pedido." e "Cadastre um número de
+  WhatsApp antes de enviar um orçamento." — descartados: nenhuma guarda (o banco de hoje só tem contas com
+  número); só a API recusando (sem tela de perfil, a pessoa ficaria travada); abrir a janela no erro da API
+  (depende do texto do erro); voltar ao formulário depois de salvar (parece que nada aconteceu) — rodada de
+  2026-12-05.
+- Com o WhatsApp sempre presente, o detalhe do contrato não tem o caso "prestador sem WhatsApp" (sai o CA-10)
+  — descartado: manter o aviso para contas sem número (a guarda acima impede que elas cheguem a um contrato)
+  — conversa de 2026-12-05.
+- Os dados de demo ganham uma conta sem WhatsApp, para ver a janela que pede o número — conversa de
+  2026-12-05.
+
 ### Em aberto
 
 nada
@@ -306,12 +330,6 @@ nada
 - **Dado** um contrato de um orçamento do prestador
 - **Quando** o prestador abre o detalhe desse contrato
 - **Então** vê o resumo do contrato e o aviso de que a cliente vai entrar em contato pelo WhatsApp
-
-### CA-10: prestador sem WhatsApp
-
-- **Dado** um contrato cujo prestador não tem WhatsApp cadastrado
-- **Quando** a cliente abre o detalhe do contrato
-- **Então** vê a informação de que o prestador não tem WhatsApp cadastrado, sem link
 
 ### CA-11: "Meus contratos" separa ativos e encerrados
 
@@ -397,3 +415,25 @@ nada
 - **Então** continua na tela do pedido e vê "Este pedido não pode mais ser cancelado: ele já tem um orçamento
   aceito ou já foi cancelado."
 - **E** a tela mostra o estado atual do pedido
+
+### CA-22: cadastro exige o WhatsApp
+
+- **Dado** uma pessoa na tela de cadastro
+- **Quando** ela conclui o cadastro com o WhatsApp preenchido
+- **Então** o número fica guardado na conta e é o contato que o contrato mostra
+- **E** sem o WhatsApp, o cadastro não é concluído e ela vê "WhatsApp é obrigatório."
+
+### CA-23: pedido e orçamento pedem o WhatsApp que falta
+
+- **Dado** uma conta sem WhatsApp
+- **Quando** ela tenta fazer um pedido geral ou enviar um orçamento
+- **Então** vê a janela "Falta o seu WhatsApp", com o campo do número
+- **E** ao salvar um número válido, o pedido ou o orçamento é enviado sem outro clique
+- **E** ao escolher "Cancelar", nada é enviado e o formulário continua preenchido
+
+### CA-24: API recusa pedido e orçamento sem WhatsApp
+
+- **Dado** uma conta sem WhatsApp
+- **Quando** ela cria um pedido ou um orçamento direto pela API
+- **Então** recebe a recusa "Cadastre um número de WhatsApp antes de fazer um pedido." ou "Cadastre um número
+  de WhatsApp antes de enviar um orçamento."

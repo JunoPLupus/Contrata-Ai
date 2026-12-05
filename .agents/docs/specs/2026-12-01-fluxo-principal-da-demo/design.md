@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — a 13 dividida: detalhe do contrato (13) e tela do pedido levando ao contrato (22)
+- **Atualizado em:** 2026-12-05 — WhatsApp obrigatório (tasks 23 e 24); sai o aviso de prestador sem WhatsApp
 
 ## Referências técnicas
 
@@ -152,14 +152,16 @@ não
   unitários do use-case e do controller.
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
-- **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
+- **Códigos HTTP dos critérios:** CA-22 → 422 (`O campo 'whatsapp' é obrigatório.`) no cadastro sem o
+  número; CA-24 → 422 (`OperacaoNaoPermitidaError`, mensagens da spec) no pedido e no orçamento; CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
   'pendente'.`), mensagem mostrada como veio; CA-21 → 422 do `PATCH /solicitacoes/{id}` (`Transição de
   status inválida: 'encerrada' → 'cancelada'.`), com a mensagem da spec no lugar da da API; demais critérios
   são 200.
 - **Campo de seleção (CA-17):** abrir, digitar com e sem acento (subcategoria e categoria), escolher e enviar
   o pedido com o `idCategoria` da subcategoria; título de grupo não escolhível; aviso de nada encontrado.
 - **Mutação manual:** função de busca (acento, nome da categoria), filtro das abas (status de cada aba), filtro de contratos por perfil, bloqueio do aceite
-  sem ciência, link do WhatsApp ausente sem número, cancelar sem confirmação, confirmação sem a quantidade de
+  sem ciência, cadastro sem exigir o WhatsApp, pedido e orçamento aceitos sem WhatsApp, janela do WhatsApp sem
+  seguir o envio, cancelar sem confirmação, confirmação sem a quantidade de
   orçamentos, "Cancelar pedido" fora do pedido aberto.
 - Valores esperados escritos à mão; nunca comparar a saída com o mesmo mapper que a gera.
 
@@ -177,7 +179,7 @@ não
 - [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18, 19 — cobre: CA-01, CA-02, CA-16
 - [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10, 20 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
-- [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08 — cobre: CA-09, CA-10
+- [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 23 — cobre: CA-09
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
 - [15 — Limpar o que foi inventado no login](tasks/15-limpar-login.md) — bloqueada por: nenhuma — cobre: nenhum
 - [16 — Limpar o que foi inventado no cadastro](tasks/16-limpar-cadastro.md) — bloqueada por: nenhuma — cobre: nenhum
@@ -187,6 +189,8 @@ não
 - [20 — API: orçamentos encerrados na lista do pedido](tasks/20-orcamentos-encerrados-pedido.md) — bloqueada por: nenhuma — cobre: CA-18
 - [21 — Cancelar o pedido](tasks/21-cancelar-pedido.md) — bloqueada por: 22 — cobre: CA-19, CA-20, CA-21
 - [22 — Tela do pedido leva ao contrato](tasks/22-pedido-leva-ao-contrato.md) — bloqueada por: 12, 13 — cobre: CA-06, CA-08
+- [23 — API: WhatsApp obrigatório](tasks/23-whatsapp-obrigatorio-api.md) — bloqueada por: nenhuma — cobre: CA-22, CA-24
+- [24 — Janela que pede o WhatsApp no pedido e no orçamento](tasks/24-janela-whatsapp.md) — bloqueada por: 22, 23 — cobre: CA-23
 
 Notas da lista:
 
@@ -211,7 +215,7 @@ Notas da lista:
   automaticamente."; o aviso de pagamento abre numa janela sobre a tela (indicação do Juno, a confirmar na
   abertura da 12).
 - **13:** só a tela do detalhe do contrato, nas duas áreas: resumo, o link do WhatsApp do prestador para a
-  cliente (com a mensagem padrão; sem WhatsApp, o aviso do CA-10) e o aviso para o prestador (CA-09); testada
+  cliente (com a mensagem padrão; o número sempre existe, pela 23) e o aviso para o prestador (CA-09); testada
   abrindo a URL do contrato direto. Referência visual: o desenho do Juno, feito antes da abertura. Dividida da
   antiga 13 para caber numa revisão — descartado: uma task só (tela nova e mudanças na tela do pedido
   juntas) — conversa de 2026-12-05.
@@ -221,6 +225,15 @@ Notas da lista:
 - **21:** só front, na tela do pedido (11 e 12): o botão no cabeçalho, a confirmação numa `app-janela` (a
   mesma da 12) e a recarga da tela, como no aceite. "Bloqueada por: 22" é só a ordem (rodada de 2026-12-05,
   Q2: o fluxo principal primeiro, que agora termina na 22); tecnicamente ela não depende da 13 nem da 22.
+- **23:** o `CadastrarClienteUseCase` (usado pelo `POST /clientes` e pelo `POST /clientes-prestadores`) passa a
+  receber e exigir o `whatsapp`, validado pelo VO de telefone (`CampoObrigatorioVazioError`, 422, sem ele); o
+  `UsuarioCadastroDTO` ganha o campo. Cadastrar solicitação e cadastrar orçamento conferem o `whatsapp` do
+  usuário logado (`OperacaoNaoPermitidaError`, 422, com as mensagens da spec). O seed de demo ganha uma conta
+  (cliente e prestador) sem WhatsApp. A tela de cadastro já manda o `whatsapp`; o CA-22 é provado na API e
+  conferido na tela. Feita antes da 13, enquanto o Juno desenha a tela do contrato (rodada de 2026-12-05).
+- **24:** só front: antes de enviar o pedido geral e o orçamento, a tela confere o `whatsapp` do `GET /clientes`;
+  sem ele, abre uma `app-janela` com o campo, salva por `PUT /clientes` e segue o envio. "Bloqueada por: 22" é
+  só a ordem: o fluxo principal primeiro (rodada de 2026-12-05, Q5).
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
