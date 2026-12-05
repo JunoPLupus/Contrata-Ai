@@ -2,16 +2,17 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — tela do pedido pelo desenho do Juno: estado em cada orçamento, janela de detalhes do orçamento e categoria do pedido
-- **Aprovada em:** 2026-12-04, pelo Juno
+- **Atualizado em:** 2026-12-05 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 07 (concluída), 08 (concluída), 09 (concluída), 10 (concluída), 11 (concluída), 12 (concluída), 17 (concluída), 18 (concluída), 19 (concluída), 20 (concluída))
+- **Aprovada em:** 2026-12-05, pelo Juno
 - **Encerrada em:** em aberto
-- **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
+- **Requisitos relacionados:** RF13, RF15, RF16; UC09, UC12, UC13, UC15, UC17 e UC18 de `docs/requisitos-e-casos-de-uso.md`
 - **Substitui / substituída por:** não se aplica
 
 ## Referências de produto
 
 - `docs/requisitos-e-casos-de-uso.md` — RF13 e UC13 (aviso de pagamento com confirmação de ciência), UC12
-  (aceitar orçamento), RF15 e UC15 (WhatsApp do prestador liberado no aceite).
+  (aceitar orçamento), RF15 e UC15 (WhatsApp do prestador liberado no aceite), RF16 e UC17 (cancelar a
+  solicitação antes do aceite).
 - Conversa de 2026-12-01: prazo estendido pelo professor até 2026-12-10 à noite; escopo cortado ao fluxo
   principal; as telas são implementadas direto no código, sem ferramenta de design.
 - Conversa de 2026-12-03: prazo estendido de novo, até 2026-12-15; meta do Juno de terminar até 2026-12-13,
@@ -57,6 +58,7 @@ Ao final, isto é verdade:
 | Home da cliente ("Meus pedidos") | dados de exemplo e blocos inventados (dica, conversas, histórico) | os pedidos reais da cliente |
 | Quantidade de orçamentos | não aparece | no card de cada pedido |
 | Orçamentos do pedido | botão "Ver orçamentos" não faz nada | tela do pedido (descrição completa, status, data) com os orçamentos: nome do prestador, valor, prazo e descrição, e o aceite |
+| Cancelar o pedido | só pela API | "Cancelar pedido" na tela do pedido aberto, com confirmação |
 | Contrato | não existe tela | detalhe do contrato e "Meus contratos" nos dois perfis |
 | Finanças e Mensagens (prestador) | telas inventadas no menu | removidas |
 | Perfil e Meus serviços (prestador) | no menu, com defeitos | fora do menu até serem consertadas |
@@ -87,7 +89,7 @@ Ao final, isto é verdade:
   encerrado); cada orçamento abre uma janela com a descrição completa e a data de envio; aceite com o aviso de pagamento e confirmação de ciência,
   só no pedido aberto; depois do aceite, a cliente vai direto ao contrato; no pedido com orçamento aceito, o
   aceito aparece destacado, com o link "Ver contrato"; no pedido cancelado, os orçamentos aparecem só para
-  leitura.
+  leitura; no pedido aberto, a cliente cancela o pedido, com confirmação.
 - Detalhe do contrato: para a cliente, o WhatsApp do prestador como link que abre a conversa, com uma mensagem
   padrão curta; para o prestador, o aviso de que a cliente vai entrar em contato pelo WhatsApp.
 - "Meus contratos" nos dois perfis, com as abas "Ativos" e "Encerrados".
@@ -115,6 +117,9 @@ Ao final, isto é verdade:
   espaçamento, altura do botão).
 - Skill de front (só o guia curto entra).
 - Liberar o WhatsApp da cliente para o prestador.
+- Notificar os prestadores do cancelamento do pedido (UC17, passo 7) e o cancelamento por atraso do serviço,
+  que é do contrato (RF17, UC18).
+- Editar a descrição do pedido.
 
 ## 3. Decisões de produto
 
@@ -122,8 +127,8 @@ Ao final, isto é verdade:
 
 - O fluxo começa no pedido geral — descartado: pedido direto (exige busca ou escolha do prestador) —
   conversa de 2026-12-01.
-- O fluxo termina no contrato com o WhatsApp do prestador — descartados: avaliação, concluir, cancelar e
-  extensão de prazo (cortes para caber no prazo) — conversa de 2026-12-01.
+- O fluxo termina no contrato com o WhatsApp do prestador — descartados: avaliação, concluir e cancelar o
+  contrato e extensão de prazo (cortes para caber no prazo) — conversa de 2026-12-01.
 - As telas são implementadas direto no código, reaproveitando o visual das telas já consertadas —
   descartados: Stitch (retrabalho para adaptar ao projeto) e Claude Design (custo em tokens) — conversa de
   2026-12-01.
@@ -215,6 +220,24 @@ Ao final, isto é verdade:
   não veria em lugar nenhum a área que escolheu) — desenho do Juno, rodada de 2026-12-05, Q5.
 - O topo da tela do pedido tem o sobretítulo "MEU PEDIDO", sem o id do pedido — descartado: o id (um código
   sem sentido para a cliente, já tirado do card na task 10) — rodada de 2026-12-05, Q4.
+
+- A cliente cancela o pedido aberto pela tela do pedido, até o aceite, mesmo com orçamentos recebidos (que
+  passam a encerrados), como no RF16 — descartados: deixar o cancelamento fora da demo (decisão de
+  2026-12-01, revista: sem ele a cliente não tem como desistir do pedido); só sem orçamentos (contradiz o
+  RF16 e deixa sem saída a cliente que não quer nenhum dos orçamentos recebidos) — conversa de 2026-12-05.
+  O cancelamento "em atraso" do RF16 é do contrato (RF17, UC18), fora desta spec — conversa de 2026-12-05.
+- O "Cancelar pedido" fica no cabeçalho da tela do pedido, só no pedido aberto, e pede confirmação: "Cancelar
+  este pedido?", com "Manter pedido" e "Cancelar pedido"; quando há orçamentos recebidos, a confirmação diz
+  quantos e que serão encerrados — descartados: o botão no card do pedido ou também em "Meus pedidos"
+  (perto demais dos botões de aceite, ou uma segunda tela); cancelar sem confirmação (não dá para desfazer);
+  a mesma confirmação com ou sem orçamentos (não pesa que há prestadores esperando) — rodada de 2026-12-05,
+  Q3, Q4 e Q1 da rodada seguinte.
+- Depois de cancelar, a tela mostra o pedido cancelado, com os orçamentos encerrados — descartado: voltar para
+  "Meus pedidos" — rodada de 2026-12-05, Q5.
+- Cancelamento recusado (o pedido deixou de estar aberto, ex.: aceito em outra aba): a tela mostra "Este
+  pedido não pode mais ser cancelado: ele já tem um orçamento aceito ou já foi cancelado." e o estado real do
+  pedido — descartados: a mensagem da API como veio (texto técnico de transição de status) e mudar a
+  mensagem na API (uma task de API a mais antes da demo) — rodada de 2026-12-05.
 
 ### Em aberto
 
@@ -350,3 +373,27 @@ nada
 - **Então** vê os orçamentos recebidos, com o aceito destacado quando houver e os outros marcados como
   encerrados
 - **E** nenhum orçamento oferece a opção de aceitar
+
+### CA-19: cliente cancela o pedido aberto
+
+- **Dado** um pedido aberto da cliente, com ou sem orçamentos recebidos
+- **Quando** ela escolhe "Cancelar pedido" e confirma
+- **Então** a tela do pedido mostra o pedido com o status de cancelado
+- **E** os orçamentos recebidos aparecem encerrados, sem a opção de aceitar
+- **E** a opção de cancelar não aparece mais
+
+### CA-20: cancelamento pede confirmação
+
+- **Dado** um pedido aberto da cliente
+- **Quando** ela escolhe "Cancelar pedido"
+- **Então** vê a confirmação "Cancelar este pedido?", que avisa que não dá para desfazer
+- **E** com orçamentos recebidos, a confirmação diz quantos são e que serão encerrados
+- **E** se ela escolhe "Manter pedido", o pedido continua aberto, com os orçamentos disponíveis
+
+### CA-21: cancelamento recusado
+
+- **Dado** um pedido que deixou de estar aberto depois que a cliente abriu a tela
+- **Quando** ela confirma o cancelamento
+- **Então** continua na tela do pedido e vê "Este pedido não pode mais ser cancelado: ele já tem um orçamento
+  aceito ou já foi cancelado."
+- **E** a tela mostra o estado atual do pedido

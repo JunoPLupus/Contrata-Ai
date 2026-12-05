@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — tela do pedido pelo desenho do Juno (estado em cada orçamento, janela de detalhes, categoria); notas da 12 e da 13
+- **Atualizado em:** 2026-12-05 — task 21: cancelar o pedido aberto pela tela do pedido
 
 ## Referências técnicas
 
@@ -10,7 +10,7 @@
   `api/docs/adr/011-padronizacao-rotas-http.adoc`, `api/docs/adr/013-agregado-orcamento-e-aceite.adoc`
 - **Guias do projeto:** `.agents/docs/guides/testing.md`; novo `.agents/docs/guides/front.md` (task 03)
 - **Contratos existentes:** Swagger de `GET /solicitacoes`, `GET /solicitacoes/{id}`, `GET /solicitacoes/{id}/orcamentos`, `GET /contratos`, `GET /contratos/{id}`
-  e `PATCH /orcamentos/{id}/aceitar`
+  e `PATCH /orcamentos/{id}/aceitar`; `PATCH /solicitacoes/{id}` (cancelamento, task 21)
 - **Externas:** `@fortawesome/angular-fontawesome` (versão compatível com Angular 21, conferida na task 02);
   `@ng-select/ng-select` (versão compatível com Angular 21, conferida na task 17); link de conversa do WhatsApp (`https://wa.me/<número>?text=<mensagem>`)
 
@@ -65,6 +65,11 @@
   sincronizar) — proposta do design, 2026-12-01.
 - Campos novos nas respostas da API são **opcionais e só acrescentados**, montados no use-case como o
   `whatsappPrestador` (tipo `Entidade & { … }`) — descartado: DTO de leitura novo por rota — padrão vigente.
+- **Cancelar o pedido** usa o `PATCH /solicitacoes/{id}` de hoje com `{ status: 'cancelada' }`: a API já
+  aceita só `aberta → cancelada`, confere a dona (403) e passa os orçamentos `pendente` a `encerrado` — sem
+  mudança na API. No 422 (transição inválida), o front mostra a mensagem da spec em vez da `message` da API;
+  nos outros erros, uma mensagem padrão — descartado: mudar a mensagem na API (task a mais antes da demo) —
+  rodada de 2026-12-05.
 - "Mudar perfil" fica **escondido** quando o token não tem `idPrestador` (o menu suspenso mostra só "Sair") —
   descartado: mostrar desabilitado com dica (opção que não leva a lugar nenhum) — conversa de 2026-12-01.
 - A área `/prestador` ganha um guard: sem `idPrestador` no token, volta para `/cliente/home` — descartado:
@@ -148,11 +153,14 @@ não
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
   `whenStable()`), como nas telas consertadas; um teste por `CA-NN` da tela.
 - **Códigos HTTP dos critérios:** CA-07 → 422 do aceite (`Só é possível aceitar um orçamento com status
-  'pendente'.`), mensagem mostrada como veio; demais critérios são 200.
+  'pendente'.`), mensagem mostrada como veio; CA-21 → 422 do `PATCH /solicitacoes/{id}` (`Transição de
+  status inválida: 'encerrada' → 'cancelada'.`), com a mensagem da spec no lugar da da API; demais critérios
+  são 200.
 - **Campo de seleção (CA-17):** abrir, digitar com e sem acento (subcategoria e categoria), escolher e enviar
   o pedido com o `idCategoria` da subcategoria; título de grupo não escolhível; aviso de nada encontrado.
 - **Mutação manual:** função de busca (acento, nome da categoria), filtro das abas (status de cada aba), filtro de contratos por perfil, bloqueio do aceite
-  sem ciência, link do WhatsApp ausente sem número.
+  sem ciência, link do WhatsApp ausente sem número, cancelar sem confirmação, confirmação sem a quantidade de
+  orçamentos, "Cancelar pedido" fora do pedido aberto.
 - Valores esperados escritos à mão; nunca comparar a saída com o mesmo mapper que a gera.
 
 ## 6. Tasks
@@ -177,6 +185,7 @@ não
 - [18 — Cores da base visual com contraste](tasks/18-cores-da-base.md) — bloqueada por: 06 — cobre: CA-15
 - [19 — API: quantidade de orçamentos nos pedidos da cliente](tasks/19-quantidade-orcamentos-pedidos.md) — bloqueada por: nenhuma — cobre: CA-01
 - [20 — API: orçamentos encerrados na lista do pedido](tasks/20-orcamentos-encerrados-pedido.md) — bloqueada por: nenhuma — cobre: CA-18
+- [21 — Cancelar o pedido](tasks/21-cancelar-pedido.md) — bloqueada por: 13 — cobre: CA-19, CA-20, CA-21
 
 Notas da lista:
 
@@ -201,6 +210,9 @@ Notas da lista:
   automaticamente."; o aviso de pagamento abre numa janela sobre a tela (indicação do Juno, a confirmar na
   abertura da 12).
 - **13:** pelo mesmo desenho, o "Ver contrato" é um botão no card do orçamento aceito.
+- **21:** só front, na tela do pedido (11 e 12): o botão no cabeçalho, a confirmação numa `app-janela` (a
+  mesma da 12) e a recarga da tela, como no aceite. "Bloqueada por: 13" é só a ordem (rodada de 2026-12-05,
+  Q2: o fluxo principal primeiro); tecnicamente ela não depende da 13.
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
