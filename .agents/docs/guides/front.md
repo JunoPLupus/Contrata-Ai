@@ -27,7 +27,7 @@ legibilidade e consistência valem mais que expressão) e o "piso" do [hallmark]
 `web/src/styles.scss` **só importa** esses arquivos. Assunto novo (ex.: tabelas) vira um arquivo novo,
 importado ali.
 
-Abas, menu suspenso e estado vazio **não** são classes: são componentes standalone em `shared/components/`,
+Abas, menu suspenso, estado vazio e janela **não** são classes: são componentes standalone em `shared/components/`,
 porque têm comportamento (estado, eventos).
 
 ## 2. Regras
@@ -188,10 +188,31 @@ readonly pedidosDaAba = computed(() => /* filtra pela aba() */);
 
 Modelo: `features/cliente/home/home.component.ts` ("Meus pedidos").
 
+### Janela
+
+Detalhe que abre por cima da tela é o `<app-janela>` (`shared/components/janela/`), sobre o `<dialog>`
+nativo: o navegador cuida do foco preso, do Esc e do fundo escuro. Fecha pelo "X", pelo Esc e clicando fora.
+A **tela guarda se está aberta** e volta o `aberta` para `false` no `(fechada)`.
+
+```html
+<app-janela rotulo="Orçamento de Hidrofix" [aberta]="!!selecionado()" (fechada)="selecionado.set(null)">
+  @if (selecionado(); as item) { … }   <!-- rotulo: nome acessível da janela -->
+</app-janela>
+```
+
+Nos testes, o jsdom não tem o `showModal()` nem o `close()`: chame `simularDialogoNoJsdom()`
+(`janela.testing.ts`) no `beforeAll`. Modelo: a janela do orçamento em `features/cliente/pedido/`.
+
+### Valor em reais
+
+O app roda com o locale pt-BR e a moeda BRL (`core/locale.ts`, no `app.config.ts`): o pipe `currency` sem
+argumentos dá "R$ 1.800,00". O teste da tela inclui `provideLocalePtBr()` nos providers e troca o espaço
+que não quebra (U+00A0), que o Angular põe depois do "R$", por um espaço comum antes de comparar.
+
 ### Vitrine
 
 `http://localhost:4200/vitrine` mostra os componentes da base com dados de exemplo, sem login e sem API,
-para ver um componente antes de uma tela usá-lo: botões, etiquetas, abas e estado vazio (o cabeçalho da
+para ver um componente antes de uma tela usá-lo: botões, etiquetas, cards, janela, abas e estado vazio (o cabeçalho da
 página dela é o exemplo do `.pagina__cabecalho`). Só existe em desenvolvimento (`canMatch` com
 `isDevMode()` em `app.routes.ts`; no build de produção a URL cai no login). É temporária: quando não servir
 mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.spec.ts` e esta seção.
@@ -207,9 +228,19 @@ mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.sp
 </article>
 ```
 
+Variantes do card, que podem ir juntas do `--interativo`:
+
+| Classe | Uso |
+|---|---|
+| `.card--destaque-sucesso` | borda verde: o item escolhido da lista (ex.: o orçamento aceito, no topo) |
+| `.card--esmaecido` | recua para o fundo o que não vale mais (ex.: o orçamento encerrado); continua clicável. Conteúdo inativo: o WCAG dispensa o contraste mínimo, então não use para o que ainda é ação |
+
 Tons da etiqueta, pelo significado do status (o mesmo em todas as telas): `--info` (aberto, em azul),
 `--sucesso` (aceito, concluído, em verde), `--erro` (cancelado, em vermelho) e `--neutra` (o que não é
 status, ex.: o perfil no menu da conta).
+
+O rótulo e o tom da etiqueta de status moram no modelo, num mapa só, usado por todas as telas:
+`STATUS_SOLICITACAO` (`solicitacao.model.ts`) e `ESTADO_ORCAMENTO` (`orcamento.model.ts`).
 
 Azul-índigo (`--color-indigo`) só no que marca "onde estou": título da página, aba ativa, item ativo do menu
 e o nome do logo.
