@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — WhatsApp opcional no cadastro, exigido só no pedido e no orçamento (tasks 23 e 24)
+- **Atualizado em:** 2026-12-05 — o aceite e a lista do pedido trazem o `idContrato` (task 25, antes da 22)
 
 ## Referências técnicas
 
@@ -55,9 +55,13 @@
 - **Orçamentos encerrados na lista do pedido** numa task de API própria (20), que bloqueia a 11: o filtro do
   `BuscarOrcamentosDaSolicitacaoUseCase` passa a aceitar `encerrado`, além de `pendente` e `aceito` —
   descartado: a mudança dentro da 11 (a task misturaria API e tela) — abertura da 11, Q5, 2026-12-04.
-- O front acha o contrato (depois do aceite e em "Ver contrato") **procurando em `GET /contratos`** pelo
-  orçamento ou pela solicitação — descartado: o aceite devolver o contrato (mudança de contrato; estacionada) —
-  conversa de 2026-12-01.
+- O front acha o contrato **pelo `idContrato` que a API devolve**: na resposta do aceite (`PATCH
+  /orcamentos/{id}/aceitar`, o contrato que o aceite acabou de criar) e no orçamento aceito da lista do pedido
+  (`GET /solicitacoes/{id}/orcamentos`, uma busca a mais por pedido, o contrato da solicitação); campo
+  opcional, só acrescentado (task 25) — descartados: procurar em `GET /contratos` (monta o resumo de todos os
+  contratos da pessoa, 2 + 5 consultas por contrato, para achar um; era a decisão de 2026-12-01); o
+  `idContrato` só no aceite (o "Ver contrato" continuaria pagando a lista); devolver o contrato no lugar do
+  orçamento no aceite (quebra a resposta de hoje) — abertura da 22, Q4, 2026-12-05.
 - O front **filtra os contratos pelo perfil ativo** — descartado: filtro `?papel=` na API (estacionado) —
   conversa de 2026-12-01.
 - **Perfil ativo = área da rota** (`/cliente/…` ou `/prestador/…`): as telas de contrato são as mesmas nas duas
@@ -90,7 +94,8 @@ não
 | Item | Antes | Depois |
 |---|---|---|
 | `BuscarSolicitacoesClienteLogadoUseCase` | devolve `Solicitacao[]` | devolve cada solicitação com `qtdOrcamentos?` |
-| `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` só `pendente` e `aceito` | devolve cada orçamento com `nomePrestador?` (07) e também os `encerrado` (20) |
+| `BuscarOrcamentosDaSolicitacaoUseCase` | devolve `Orcamento[]` só `pendente` e `aceito` | devolve cada orçamento com `nomePrestador?` (07) e também os `encerrado` (20); o `aceito` com `idContrato?` (25) |
+| `AceitarOrcamentoUseCase` | devolve o orçamento aceito; descarta o contrato criado | devolve o orçamento aceito com `idContrato` (25) |
 | `BuscarContratosDoUsuarioUseCase` | devolve `Contrato[]` | devolve cada contrato com `descricaoSolicitacao?`, `valorEstimado?`, `nomeCliente?`, `nomePrestador?` |
 | `BuscarContratoPorIdUseCase` | contrato + `whatsappPrestador?` | + os mesmos campos de resumo |
 
@@ -99,6 +104,7 @@ não
 | Item | Antes | Depois |
 |---|---|---|
 | repositório de orçamentos | busca por solicitação, prestador e id | + `contarPorIdsSolicitacao(ids)`: quantidade por solicitação, numa agregação |
+| repositório de contratos | busca por id, cliente e prestador | + `buscarPorIdSolicitacao(id)`: o contrato do pedido (um por pedido: o aceite encerra a solicitação), ou `null` (25) |
 | seed de demo | solicitação aberta + orçamento pendente | + três solicitações `encerrada`, cada uma com orçamento `aceito` e contrato (`concluido`, `cancelado` e `em_andamento`) entre a cliente e o prestador de demo |
 
 ### HTTP (`api/src/http/`)
@@ -106,7 +112,8 @@ não
 | Rota | Antes | Depois | Compatível? |
 |---|---|---|---|
 | `GET /solicitacoes` | `SolicitacaoResposta[]` | + `qtdOrcamentos` | sim (só acrescenta campo opcional) |
-| `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` (`pendente` e `aceito`) | + `nomePrestador`; + itens `encerrado` | sim (campo opcional; status que o enum já tem) |
+| `GET /solicitacoes/:id/orcamentos` | `OrcamentoResposta[]` (`pendente` e `aceito`) | + `nomePrestador`; + itens `encerrado`; + `idContrato` no `aceito` | sim (campos opcionais; status que o enum já tem) |
+| `PATCH /orcamentos/:id/aceitar` | `OrcamentoResposta` | + `idContrato` | sim (só acrescenta campo opcional) |
 | `GET /contratos` | `ContratoResposta[]` | + `descricaoSolicitacao`, `valorEstimado`, `nomeCliente`, `nomePrestador` | sim (só acrescenta campos opcionais) |
 | `GET /contratos/:id` | `ContratoResposta` | + os mesmos campos | sim (só acrescenta campos opcionais) |
 
@@ -116,7 +123,7 @@ não
 
 | Item alterado | Quem usa | O que acontece com quem usa |
 |---|---|---|
-| retorno dos quatro use-cases | controllers de solicitação, orçamento e contrato, mappers de resposta | mappers passam a copiar os campos novos; testes dos mappers ganham os campos |
+| retorno dos cinco use-cases | controllers de solicitação, orçamento e contrato, mappers de resposta | mappers passam a copiar os campos novos; testes dos mappers ganham os campos |
 | layouts `logado` e `prestador` | todas as rotas logadas do `web/` | trocados por um layout único (task 04) |
 | telas Finanças e Mensagens | rotas e menu do prestador | removidas (task 01) |
 | home da cliente (`pedidos.mock.ts`) | só a própria home | reescrita com dados reais (task 10) |
@@ -124,9 +131,9 @@ não
 
 ### Impacto
 
-- **Contrato da API:** sim — quatro respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
-- **Banco:** não — só o seed de demo cria documentos novos e uma agregação de leitura nova usa o índice que
-  já existe; nenhum campo ou índice muda.
+- **Contrato da API:** sim — cinco respostas ganham campos opcionais (Swagger e `api/docs/Rotas.md`).
+- **Banco:** não — só o seed de demo cria documentos novos; uma agregação de leitura nova usa o índice que
+  já existe e a busca do contrato pela solicitação é só leitura; nenhum campo ou índice muda.
 - **Front:** sim — estilos globais, Font Awesome, layout único, componentes de abas e estado vazio, campo de
   seleção (`ng-select`, dependência nova), 4 telas novas e remoção de 2.
 - **Permissões e segurança:** não — as rotas mantêm as checagens atuais (dono da solicitação; parte do contrato).
@@ -141,13 +148,14 @@ não
 | Migração de estilos quebrar as 3 telas prontas (CA-15) | specs atuais dessas telas rodam verdes antes e depois; conferência manual no navegador |
 | Prestador ou usuário apagado deixa o nome sem resolver | campos opcionais: o item vem sem o nome, a tela mostra o restante |
 | `ng-select` sem versão para o Angular 21, ou difícil de testar no Vitest | a task 17 confere a versão e um teste de abrir, pesquisar e escolher antes de migrar as telas; se falhar, para e volta para decisão |
-| Prazo: 20 tasks até 2026-12-13 (meta; entrega em 2026-12-15) | tasks de API (07–09, 19, 20) independentes do front, podem andar junto das telas |
+| Prazo: 25 tasks até 2026-12-13 (meta; entrega em 2026-12-15) | tasks de API (07–09, 19, 20, 23, 25) independentes do front, podem andar junto das telas |
 
 ## 5. Estratégia de testes
 
-- **Unitários (API):** os quatro use-cases (quantidade: zero, alguns, de todos os status) (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
+- **Unitários (API):** os cinco use-cases (o aceite devolvendo o `idContrato` do contrato criado; o aceito da lista com o
+  `idContrato` e os outros sem) (quantidade: zero, alguns, de todos os status) (nome/resumo presentes; prestador ou usuário ausente → campo ausente) e
   os mappers de resposta.
-- **Integração (API):** métodos novos de repositório (a contagem de orçamentos em lote) e o seed de demo
+- **Integração (API):** métodos novos de repositório (a contagem de orçamentos em lote; o contrato pela solicitação) e o seed de demo
   criando os contratos concluído, cancelado e em andamento. A API não tem teste de rota: as respostas com os campos novos são provadas nos
   unitários do use-case e do controller.
 - **Front (Vitest via `ng test`):** API simulada com `HttpTestingController`, sem `detectChanges()` manual (só
@@ -188,9 +196,10 @@ não
 - [19 — API: quantidade de orçamentos nos pedidos da cliente](tasks/19-quantidade-orcamentos-pedidos.md) — bloqueada por: nenhuma — cobre: CA-01
 - [20 — API: orçamentos encerrados na lista do pedido](tasks/20-orcamentos-encerrados-pedido.md) — bloqueada por: nenhuma — cobre: CA-18
 - [21 — Cancelar o pedido](tasks/21-cancelar-pedido.md) — bloqueada por: 22 — cobre: CA-19, CA-20, CA-21
-- [22 — Tela do pedido leva ao contrato](tasks/22-pedido-leva-ao-contrato.md) — bloqueada por: 12, 13 — cobre: CA-06, CA-08
+- [22 — Tela do pedido leva ao contrato](tasks/22-pedido-leva-ao-contrato.md) — bloqueada por: 12, 13, 25 — cobre: CA-06, CA-08
 - [23 — API: WhatsApp obrigatório](tasks/23-whatsapp-obrigatorio-api.md) — bloqueada por: nenhuma — cobre: CA-22, CA-24
 - [24 — Janela que pede o WhatsApp no pedido e no orçamento](tasks/24-janela-whatsapp.md) — bloqueada por: 22, 23 — cobre: CA-22, CA-23
+- [25 — API: idContrato no aceite e no orçamento aceito do pedido](tasks/25-id-contrato-aceite.md) — bloqueada por: nenhuma — cobre: CA-06, CA-08
 
 Notas da lista:
 
@@ -221,7 +230,8 @@ Notas da lista:
   juntas) — conversa de 2026-12-05.
 - **22:** a tela do pedido leva ao contrato: depois do aceite, a cliente vai ao detalhe do contrato no lugar da
   recarga da tela (CA-06), e o card do aceito ganha o botão "Ver contrato" (CA-08; desenho do Juno de
-  2026-12-05); o contrato é achado em `GET /contratos` pelo orçamento.
+  2026-12-05); o id do contrato vem da API: na resposta do aceite e no orçamento aceito da lista (25). Sem
+  `GET /contratos`.
 - **21:** só front, na tela do pedido (11 e 12): o botão no cabeçalho, a confirmação numa `app-janela` (a
   mesma da 12) e a recarga da tela, como no aceite. "Bloqueada por: 22" é só a ordem (rodada de 2026-12-05,
   Q2: o fluxo principal primeiro, que agora termina na 22); tecnicamente ela não depende da 13 nem da 22.
@@ -238,6 +248,11 @@ Notas da lista:
   geral e o orçamento, a tela confere o `whatsapp` do `GET /clientes`; sem ele, abre uma `app-janela` com o
   campo, salva por `PUT /clientes` e segue o envio. "Bloqueada por: 22" é
   só a ordem: o fluxo principal primeiro (rodada de 2026-12-05, Q5).
+- **25:** só API, antes da 22 (abertura da 22, Q4, 2026-12-05): o `AceitarOrcamentoUseCase` devolve o
+  orçamento com o `idContrato` do contrato que o `CriarContratoUseCase` já devolve; o
+  `BuscarOrcamentosDaSolicitacaoUseCase` acrescenta o `idContrato` ao orçamento `aceito`, pelo método novo
+  `buscarPorIdSolicitacao` do repositório de contratos (uma busca por pedido, só quando há aceito); mappers,
+  Swagger e `Rotas.md`. Cobre a parte da API do CA-06 e do CA-08; a tela é da 22.
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
