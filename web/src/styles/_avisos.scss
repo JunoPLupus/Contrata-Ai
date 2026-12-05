@@ -1,0 +1,33 @@
+// Avisos: <p class="aviso aviso--info"><fa-icon [icon]="…" /> <span>Texto</span></p>.
+// Tons: --info (informação, ex.: "só um orçamento pode ser aceito") e --erro (ex.: o aceite recusado pela API).
+// Guia: .agents/docs/guides/front.md
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  border-radius: var(--radius-button);
+
+  // O ícone acompanha a primeira linha do texto.
+  fa-icon {
+    flex-shrink: 0;
+    line-height: 1.5;
+  }
+
+  &--info {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+
+    fa-icon {
+      color: var(--color-info-strong);
+    }
+  }
+
+  &--erro {
+    background: var(--color-error-soft);
+    color: var(--color-error-strong);
+  }
+}

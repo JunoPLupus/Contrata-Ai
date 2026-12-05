@@ -12,6 +12,7 @@
     <div class="vitrine__linha">
       <button type="button" class="btn btn--primario"><fa-icon [icon]="icones.novo" /> Solicitar orçamento</button>
       <button type="button" class="btn btn--primario" disabled>Orçamento enviado</button>
+      <button type="button" class="btn btn--secundario">Cancelar</button>
       <button type="button" class="btn btn--voltar"><fa-icon [icon]="icones.voltar" /> Voltar</button>
     </div>
     <!-- O .btn--flutuante fica fixo no canto inferior direito da tela, não nesta linha. -->
@@ -28,6 +29,12 @@
       <span class="etiqueta etiqueta--erro">Cancelado</span>
       <span class="etiqueta etiqueta--neutra">Cliente</span>
     </div>
+  </section>
+
+  <section class="vitrine__secao" aria-labelledby="vitrine-avisos">
+    <h2 class="card__titulo" id="vitrine-avisos">Avisos</h2>
+    <p class="aviso aviso--info"><span>Aviso informativo (--info): ex.: só um orçamento pode ser aceito por pedido.</span></p>
+    <p class="aviso aviso--erro"><span>Aviso de erro (--erro): ex.: a mensagem da API quando o aceite é recusado.</span></p>
   </section>
 
   <section class="vitrine__secao" aria-labelledby="vitrine-cards">
