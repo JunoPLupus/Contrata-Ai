@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 07 (concluída), 08 (concluída), 09 (concluída), 10 (concluída), 11 (concluída), 12 (concluída), 17 (concluída), 18 (concluída), 19 (concluída), 20 (concluída))
+- **Atualizado em:** 2026-12-05 — aprovada pelo Juno (reaprovação; task já iniciada: 01 (concluída), 02 (concluída), 03 (concluída), 04 (concluída), 05 (concluída), 06 (concluída), 07 (concluída), 08 (concluída), 09 (concluída), 10 (concluída), 11 (concluída), 12 (concluída), 17 (concluída), 18 (concluída), 19 (concluída), 20 (concluída), 23 (em andamento))
 - **Aprovada em:** 2026-12-05, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF01, RF13, RF15, RF16; UC01, UC09, UC12, UC13, UC15, UC17 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -58,7 +58,7 @@ Ao final, isto é verdade:
 | Home da cliente ("Meus pedidos") | dados de exemplo e blocos inventados (dica, conversas, histórico) | os pedidos reais da cliente |
 | Quantidade de orçamentos | não aparece | no card de cada pedido |
 | Orçamentos do pedido | botão "Ver orçamentos" não faz nada | tela do pedido (descrição completa, status, data) com os orçamentos: nome do prestador, valor, prazo e descrição, e o aceite |
-| WhatsApp no cadastro | a tela pede o número, mas a API o descarta | obrigatório e guardado na conta |
+| WhatsApp no cadastro | a tela pede o número como obrigatório, mas a API o descarta | opcional; guardado na conta quando informado |
 | Pedido e orçamento sem WhatsApp | aceitos | a tela pede o número antes de enviar; a API recusa sem ele |
 | Cancelar o pedido | só pela API | "Cancelar pedido" na tela do pedido aberto, com confirmação |
 | Contrato | não existe tela | detalhe do contrato e "Meus contratos" nos dois perfis |
@@ -92,9 +92,9 @@ Ao final, isto é verdade:
   só no pedido aberto; depois do aceite, a cliente vai direto ao contrato; no pedido com orçamento aceito, o
   aceito aparece destacado, com o link "Ver contrato"; no pedido cancelado, os orçamentos aparecem só para
   leitura; no pedido aberto, a cliente cancela o pedido, com confirmação.
-- WhatsApp obrigatório: o cadastro guarda o número informado e recusa a conta sem ele; quem não tem número
-  (contas antigas) e tenta fazer um pedido ou enviar um orçamento informa o número numa janela, e o envio segue;
-  a API recusa pedido e orçamento de quem não tem número.
+- WhatsApp só quando precisa: no cadastro o número é opcional e fica guardado quando informado; quem não tem
+  número e tenta fazer um pedido ou enviar um orçamento informa o número numa janela, e o envio segue; a API
+  recusa pedido e orçamento de quem não tem número.
 - Detalhe do contrato: para a cliente, o WhatsApp do prestador como link que abre a conversa, com uma mensagem
   padrão curta; para o prestador, o aviso de que a cliente vai entrar em contato pelo WhatsApp.
 - "Meus contratos" nos dois perfis, com as abas "Ativos" e "Encerrados".
@@ -245,10 +245,15 @@ Ao final, isto é verdade:
   pedido — descartados: a mensagem da API como veio (texto técnico de transição de status) e mudar a
   mensagem na API (uma task de API a mais antes da demo) — rodada de 2026-12-05.
 
-- O WhatsApp é obrigatório no cadastro e guardado na conta, porque é o contato que o contrato mostra (UC01,
-  passo 7) — descartados: deixar para depois da demo (quem testar criando contas pela tela chegaria a um
-  contrato sem WhatsApp); exigir o telefone com o WhatsApp opcional (o contrato poderia ficar sem o link) —
-  conversa de 2026-12-05.
+- O WhatsApp é opcional no cadastro e guardado na conta quando informado; ele é exigido só para fazer um
+  pedido ou enviar um orçamento (decisão abaixo), o que basta para o contrato sempre mostrar o número (UC01,
+  passo 7). A tela de cadastro mantém o campo, marcado como opcional. Motivo: o cadastro fica rápido, e a
+  pessoa informa o número só quando precisa dele — descartados: obrigatório no cadastro (decisão de
+  2026-12-05, revista no mesmo dia na task 23: obriga a preencher tudo de uma vez); cadastro sem mudança, com
+  a API descartando o número (joga fora o que a pessoa já digitou); tirar o campo da tela (quem já quer
+  informar o número veria a janela depois); a tela continuar exigindo (o cadastro não ficaria mais rápido);
+  deixar para depois da demo (quem testar criando contas pela tela chegaria a um contrato sem WhatsApp) —
+  conversa de 2026-12-05, na execução da task 23.
 - Sem WhatsApp, a cliente não faz pedido e o prestador não envia orçamento: a tela confere antes de enviar e
   abre uma janela "Falta o seu WhatsApp" ("No ContrataAí, cliente e prestador se falam pelo WhatsApp. Informe
   o seu número para continuar."), com "Cancelar" e "Salvar e enviar"; salvo o número, o envio segue sozinho. A
@@ -261,7 +266,7 @@ Ao final, isto é verdade:
   — descartado: manter o aviso para contas sem número (a guarda acima impede que elas cheguem a um contrato)
   — conversa de 2026-12-05.
 - Os dados de demo ganham uma conta sem WhatsApp, para ver a janela que pede o número — conversa de
-  2026-12-05.
+  2026-12-05. Com o cadastro opcional, toda conta nova sem número também cai nessa janela.
 
 ### Em aberto
 
@@ -416,12 +421,13 @@ nada
   aceito ou já foi cancelado."
 - **E** a tela mostra o estado atual do pedido
 
-### CA-22: cadastro exige o WhatsApp
+### CA-22: cadastro guarda o WhatsApp, sem exigir
 
-- **Dado** uma pessoa na tela de cadastro
+- **Dado** uma pessoa na tela de cadastro, com o campo "WhatsApp (opcional)"
 - **Quando** ela conclui o cadastro com o WhatsApp preenchido
 - **Então** o número fica guardado na conta e é o contato que o contrato mostra
-- **E** sem o WhatsApp, o cadastro não é concluído e ela vê "WhatsApp é obrigatório."
+- **E** sem o WhatsApp, o cadastro também é concluído, e o número é pedido no primeiro pedido ou orçamento
+  (CA-23)
 
 ### CA-23: pedido e orçamento pedem o WhatsApp que falta
 
