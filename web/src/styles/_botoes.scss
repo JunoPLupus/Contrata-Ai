@@ -1,4 +1,4 @@
-// Botões: <button class="btn btn--primario">. Variantes: --primario, --voltar, --bloco (largura toda),
+// Botões: <button class="btn btn--primario">. Variantes: --primario, --secundario, --voltar, --bloco (largura toda),
 // --flutuante (redondo, fixo no canto; junto do --primario).
 @use 'breakpoints' as bp;
 
@@ -45,6 +45,18 @@
   &:disabled {
     background: var(--color-border);
     color: var(--color-text-secondary);
+  }
+}
+
+.btn--secundario {
+  // Mesma altura do primário: os dois aparecem lado a lado (ex.: "Cancelar" e "Confirmar aceite").
+  min-height: var(--control-height);
+  background: var(--color-white);
+  color: var(--color-text-primary);
+  border: var(--border-width) solid var(--color-border);
+
+  &:hover:not(:disabled) {
+    background: var(--color-hover-neutro);
   }
 }
 

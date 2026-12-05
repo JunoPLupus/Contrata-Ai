@@ -39,6 +39,11 @@
     <section class="pedido__orcamentos" aria-labelledby="titulo-orcamentos">
       <h2 class="card__titulo" id="titulo-orcamentos">Orçamentos recebidos</h2>
 
+      <!-- Aceite recusado pela API (CA-07): a mensagem como veio. -->
+      @if (erroAceite()) {
+        <p class="aviso aviso--erro" role="alert">{{ erroAceite() }}</p>
+      }
+
       @if (orcamentos().length === 0) {
         <app-estado-vazio
           [icone]="icones.vazio"
@@ -46,23 +51,40 @@
           texto="Assim que um prestador enviar um orçamento, ele aparece aqui."
         />
       } @else {
+        @if (temDisponivel()) {
+          <p class="aviso aviso--info">
+            <fa-icon [icon]="icones.info" aria-hidden="true" />
+            <span>Apenas um orçamento pode ser aceito por pedido. Ao aceitar um, os demais orçamentos disponíveis são encerrados automaticamente.</span>
+          </p>
+        }
+
         <ul class="pedido__lista" role="list">
           @for (orc of orcamentos(); track orc.id) {
             <li>
-              <!-- O card inteiro abre a janela com o orçamento completo. -->
-              <button
-                type="button"
+              <!-- O botão de abrir cobre o card inteiro; o "Aceitar orçamento" fica por cima dele. -->
+              <article
                 class="card card--interativo orcamento"
+                [class.orcamento--com-acao]="podeAceitar(orc)"
                 [class.card--destaque-sucesso]="orc.status === 'aceito'"
                 [class.card--esmaecido]="orc.status === 'encerrado'"
-                aria-haspopup="dialog"
-                (click)="abrir(orc)"
               >
+                <button
+                  type="button"
+                  class="orcamento__abrir"
+                  aria-haspopup="dialog"
+                  [attr.aria-label]="'Ver o orçamento de ' + nome(orc)"
+                  (click)="abrir(orc)"
+                ></button>
                 <ng-container *ngTemplateOutlet="resumo; context: { $implicit: orc }" />
                 @if (orc.descricao) {
                   <span class="orcamento__resumo">{{ orc.descricao }}</span>
                 }
-              </button>
+                @if (podeAceitar(orc)) {
+                  <button type="button" class="btn btn--primario orcamento__aceitar" aria-haspopup="dialog" (click)="pedirAceite(orc)">
+                    <fa-icon [icon]="icones.aceitar" aria-hidden="true" /> Aceitar orçamento
+                  </button>
+                }
+              </article>
             </li>
           }
         </ul>
@@ -81,11 +103,41 @@
       <ng-container *ngTemplateOutlet="resumo; context: { $implicit: orc }" />
     </div>
     <p class="orcamento-janela__descricao">{{ orc.descricao || 'O prestador não escreveu uma descrição.' }}</p>
-    <p class="orcamento-janela__envio">Enviado em {{ orc.dataCriacao | date: 'dd/MM/yy' }}</p>
+    <div class="orcamento-janela__rodape">
+      <p class="orcamento-janela__envio">Enviado em {{ orc.dataCriacao | date: 'dd/MM/yy' }}</p>
+      @if (podeAceitar(orc)) {
+        <button type="button" class="btn btn--primario" aria-haspopup="dialog" (click)="pedirAceite(orc)">
+          <fa-icon [icon]="icones.aceitar" aria-hidden="true" /> Aceitar orçamento
+        </button>
+      }
+    </div>
   }
 </app-janela>
 
-<!-- Inicial, estado, nome, prazo e valor: o mesmo no card e na janela. Só <span> (o card é um <button>). -->
+<!-- Aviso de pagamento (RF13): o aceite só sai com a ciência marcada (CA-05). -->
+<app-janela rotulo="Aviso de pagamento" [aberta]="!!orcamentoEmAceite()" (fechada)="fecharAviso()">
+  @if (orcamentoEmAceite(); as orc) {
+    <div class="aviso-pagamento">
+      <h2 class="card__titulo">Antes de aceitar</h2>
+      <p class="aviso aviso--info aviso-pagamento__texto">
+        <fa-icon [icon]="icones.info" aria-hidden="true" />
+        <span>O pagamento do serviço é combinado diretamente entre você e o prestador. O ContrataAí não intermedeia nem garante pagamentos.</span>
+      </p>
+      <label class="aviso-pagamento__ciencia">
+        <input type="checkbox" [checked]="ciente()" (change)="ciente.set($any($event.target).checked)" />
+        <span>Estou ciente de que o pagamento é combinado só entre mim e o prestador.</span>
+      </label>
+      <div class="aviso-pagamento__acoes">
+        <button type="button" class="btn btn--secundario" (click)="fecharAviso()">Cancelar</button>
+        <button type="button" class="btn btn--primario" [disabled]="!ciente() || aceitando()" (click)="confirmarAceite()">
+          <fa-icon [icon]="icones.aceitar" aria-hidden="true" /> Confirmar aceite
+        </button>
+      </div>
+    </div>
+  }
+</app-janela>
+
+<!-- Inicial, estado, nome, prazo e valor: o mesmo no card e na janela. -->
 <ng-template #resumo let-orc>
   <span class="orcamento__inicial" [class.orcamento__inicial--sucesso]="orc.status === 'aceito'" aria-hidden="true">
     {{ inicial(orc) }}

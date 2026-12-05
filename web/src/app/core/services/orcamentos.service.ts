@@ -25,6 +25,14 @@ export class OrcamentosService {
     return this.http.get<Orcamento[]>(`${this.baseUrl}/solicitacoes/${idSolicitacao}/orcamentos`, { headers });
   }
 
+  /** Aceita o orçamento: a API encerra os outros, fecha o pedido e cria o contrato. 422 traz a `message`. */
+  aceitar(id: string): Observable<Orcamento> {
+    const raw = localStorage.getItem('token') ?? '';
+    const token = raw.replace(/^"|"$/g, '');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.patch<Orcamento>(`${this.baseUrl}/orcamentos/${id}/aceitar`, {}, { headers });
+  }
+
   criar(dados: OrcamentoCadastro): Observable<Orcamento> {
     const raw = localStorage.getItem('token') ?? '';
     const token = raw.replace(/^"|"$/g, '');
