@@ -2,7 +2,7 @@
 
 - **Status:** `em andamento`
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — a lista de orçamentos do pedido passa a trazer também os encerrados (Q1 da abertura da task 11)
+- **Atualizado em:** 2026-12-05 — tela do pedido pelo desenho do Juno: estado em cada orçamento, janela de detalhes do orçamento e categoria do pedido
 - **Aprovada em:** 2026-12-04, pelo Juno
 - **Encerrada em:** em aberto
 - **Requisitos relacionados:** RF13, RF15; UC09, UC12, UC13, UC15 e UC18 de `docs/requisitos-e-casos-de-uso.md`
@@ -82,8 +82,9 @@ Ao final, isto é verdade:
 - "Meus pedidos" da cliente com os pedidos reais, nas abas "Em aberto" e "Encerrados": descrição resumida,
   status, data e a quantidade de orçamentos recebidos; o card inteiro é clicável e leva à tela do pedido,
   em qualquer status; o atalho para um novo pedido continua na tela, fora do menu.
-- Tela do pedido: a descrição completa, o status e a data do pedido e, abaixo, os orçamentos (nome do
-  prestador, valor, prazo e descrição de cada um); aceite com o aviso de pagamento e confirmação de ciência,
+- Tela do pedido: a descrição completa, a categoria, o status e a data do pedido e, abaixo, os orçamentos
+  (nome do prestador, valor, prazo, o começo da descrição e o estado de cada um: disponível, aceito ou
+  encerrado); cada orçamento abre uma janela com a descrição completa e a data de envio; aceite com o aviso de pagamento e confirmação de ciência,
   só no pedido aberto; depois do aceite, a cliente vai direto ao contrato; no pedido com orçamento aceito, o
   aceito aparece destacado, com o link "Ver contrato"; no pedido cancelado, os orçamentos aparecem só para
   leitura.
@@ -105,7 +106,7 @@ Ao final, isto é verdade:
 - Busca de prestadores e pedido direto.
 - Avaliação.
 - Concluir, cancelar, atualizar status e pedir extensão de prazo do contrato.
-- Nome da categoria no card do pedido.
+- Nome da categoria no card da lista de pedidos (a tela do pedido mostra).
 - Consertar as telas Perfil e Meus serviços do prestador.
 - Defeitos de comportamento do cadastro (WhatsApp descartado; cadastro sempre como cliente e prestador): a
   limpeza do cadastro só remove o que foi inventado.
@@ -201,6 +202,20 @@ Ao final, isto é verdade:
 - O WhatsApp do prestador aparece como link que abre a conversa, com mensagem padrão curta e direta —
   descartado: só o número em texto — conversa de 2026-12-01.
 
+- Cada orçamento da tela do pedido mostra o próprio estado: "Disponível" (pendente), "Aceito" (no topo, com
+  destaque verde) e "Encerrado" (cinza, card esmaecido), inclusive no pedido cancelado — descartado: só o
+  aceito com etiqueta e os outros normais (decisão da abertura da task 11, Q6, revista: a cliente não
+  entenderia por que os outros não podem mais ser aceitos) — desenho do Juno, rodada de 2026-12-05, Q1.
+- O card do orçamento mostra o começo da descrição numa linha; o card abre uma janela com o orçamento inteiro
+  (nome, estado, prazo, valor, descrição completa e "Enviado em" com a data) — descartados: a descrição
+  inteira no card (com o limite maior estacionado, a lista ficaria longa demais); a janela sem a data — desenho
+  do Juno, rodada de 2026-12-05, Q2 e Q3.
+- A tela do pedido mostra a categoria do pedido ("Categoria › Subcategoria", como o campo do pedido geral),
+  e o card da lista de pedidos continua sem ela — descartado: sem a categoria também nesta tela (a cliente
+  não veria em lugar nenhum a área que escolheu) — desenho do Juno, rodada de 2026-12-05, Q5.
+- O topo da tela do pedido tem o sobretítulo "MEU PEDIDO", sem o id do pedido — descartado: o id (um código
+  sem sentido para a cliente, já tirado do card na task 10) — rodada de 2026-12-05, Q4.
+
 ### Em aberto
 
 nada
@@ -227,8 +242,9 @@ nada
 
 - **Dado** um pedido aberto com orçamentos pendentes
 - **Quando** a cliente abre o pedido
-- **Então** vê o pedido com a descrição completa, o status e a data
-- **E** vê cada orçamento com o nome do prestador, o valor, o prazo e a descrição
+- **Então** vê o pedido com a descrição completa, a categoria, o status e a data
+- **E** vê cada orçamento com o nome do prestador, o valor, o prazo e a etiqueta "Disponível"
+- **E** ao abrir um orçamento, vê a descrição completa e a data de envio
 
 ### CA-04: pedido sem orçamentos
 
@@ -331,5 +347,6 @@ nada
 
 - **Dado** um pedido com orçamento aceito ou cancelado, com orçamentos recebidos
 - **Quando** a cliente abre esse pedido
-- **Então** vê os orçamentos recebidos, com o aceito destacado quando houver
+- **Então** vê os orçamentos recebidos, com o aceito destacado quando houver e os outros marcados como
+  encerrados
 - **E** nenhum orçamento oferece a opção de aceitar

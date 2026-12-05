@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-04 — task 20 (orçamentos encerrados na lista do pedido), que bloqueia a 11 (abertura da 11)
+- **Atualizado em:** 2026-12-05 — tela do pedido pelo desenho do Juno (estado em cada orçamento, janela de detalhes, categoria); notas da 12 e da 13
 
 ## Referências técnicas
 
@@ -188,8 +188,19 @@ Notas da lista:
   a 19 e mostrar a quantidade só quando ela viesse (decisão de 2026-12-03, revista na abertura da 10, com a 19
   já concluída: o caso sem o campo não acontece mais) — conversa de 2026-12-04. O desenho do Juno de
   2026-12-03 é a referência visual.
-- **11:** a tela do pedido mostra a descrição completa, o status e a data no topo e os orçamentos abaixo; o
-  aceite (12) só aparece no pedido aberto; o link "Ver contrato" do pedido aceito entra na 13 (CA-08).
+- **11:** a tela do pedido mostra a descrição completa, a categoria, o status e a data no topo e os
+  orçamentos abaixo, cada um com o estado e a janela de detalhes; o aceite (12) só aparece no pedido aberto;
+  o link "Ver contrato" do pedido aceito entra na 13 (CA-08). A categoria sai do `GET /categorias` que o
+  front já chama no pedido geral (pais com as subcategorias aninhadas), procurando o `idCategoria` do pedido
+  entre as subcategorias — sem mudança na API; sem achar, a tela não mostra a categoria — descartado: a API
+  devolver o nome no pedido (mudança de contrato para uma tela só) — rodada de 2026-12-05, Q5. O desenho do
+  Juno de 2026-12-05 é a referência visual.
+- **12:** pelo desenho do Juno de 2026-12-05: o botão "Aceitar orçamento" fica em cada card disponível e na
+  janela de detalhes do orçamento; acima da lista do pedido aberto, a faixa informativa "Apenas um orçamento
+  pode ser aceito por pedido. Ao aceitar um, os demais orçamentos disponíveis são encerrados
+  automaticamente."; o aviso de pagamento abre numa janela sobre a tela (indicação do Juno, a confirmar na
+  abertura da 12).
+- **13:** pelo mesmo desenho, o "Ver contrato" é um botão no card do orçamento aceito.
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
