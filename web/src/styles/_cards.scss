@@ -1,4 +1,5 @@
-// Cards: <section class="card"> com <h2 class="card__titulo">. Variante --interativo (destaque no hover).
+// Cards: <section class="card"> com <h2 class="card__titulo">. Variantes: --interativo (destaque no hover),
+// --destaque-sucesso (borda verde: o orçamento aceito) e --esmaecido (o que não vale mais: o orçamento encerrado).
 @use 'breakpoints' as bp;
 
 .card {
@@ -18,6 +19,20 @@
     box-shadow: var(--shadow-card-hover);
     border-color: var(--color-accent-muted);
   }
+}
+
+// Borda verde, sem mudar a espessura (o card não "pula" de tamanho em relação aos vizinhos).
+.card--destaque-sucesso {
+  border-color: var(--color-success);
+
+  &.card--interativo:hover {
+    border-color: var(--color-success);
+  }
+}
+
+// Continua legível e clicável, mas recua para o fundo.
+.card--esmaecido {
+  opacity: var(--opacity-esmaecido);
 }
 
 .card__titulo {
