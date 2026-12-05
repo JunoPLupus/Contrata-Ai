@@ -19,10 +19,11 @@ async function main() {
     console.log('Seed de demo concluído:')
     console.log(`- cliente:   ${DEMO.cliente.email} (id ${resumo.idCliente})`)
     console.log(`- prestador: ${DEMO.prestador.email} (id do prestador ${resumo.idPrestador})`)
+    console.log(`- sem WhatsApp (cliente e prestador): ${DEMO.semWhatsapp.email} (id do prestador ${resumo.idPrestadorSemWhatsapp})`)
     console.log(`- solicitação aberta em "${DEMO.categoria}": ${resumo.idSolicitacao}`)
     console.log(`- orçamento pendente: ${resumo.idOrcamento}`)
     for (const contrato of resumo.contratos) console.log(`- contrato ${contrato.status}: ${contrato.id}`)
-    console.log('As duas contas entram com a DEMO_SENHA do .env.')
+    console.log('As três contas entram com a DEMO_SENHA do .env.')
 }
 
 main()

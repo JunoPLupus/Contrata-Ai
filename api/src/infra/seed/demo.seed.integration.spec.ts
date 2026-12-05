@@ -120,8 +120,13 @@ describe('Testes de Integração do Seed: Demo', () => {
 
         // Assert — demo de volta ao estado inicial
         const demo = await estadoDaDemo()
-        expect(await UsuarioModel.countDocuments({ email: { $in: [DEMO.cliente.email, DEMO.prestador.email] } })).toBe(2)
+        expect(await UsuarioModel.countDocuments({ email: { $in: [DEMO.cliente.email, DEMO.prestador.email, DEMO.semWhatsapp.email] } })).toBe(3)
         expect(await PrestadorModel.countDocuments({ id_cliente: demo.usuarioPrestador!._id })).toBe(1)
+        const semWhatsapp = await UsuarioModel.findOne({ email: DEMO.semWhatsapp.email })
+        const prestadoresSemWhatsapp = await PrestadorModel.find({ id_cliente: semWhatsapp!._id })
+        expect(prestadoresSemWhatsapp).toHaveLength(1)
+        expect(await ServicoModel.countDocuments({ id_prestador: prestadoresSemWhatsapp[0]._id })).toBe(1)
+        expect(await PrestadorModel.countDocuments({ _id: ensaio.idPrestadorSemWhatsapp })).toBe(0)
         expect(demo.servicos).toHaveLength(1)
         expect(demo.solicitacoes.map(s => s.status).sort()).toEqual(['aberta', 'encerrada', 'encerrada', 'encerrada'])
         expect(demo.orcamentos.map(o => o.status).sort()).toEqual(['aceito', 'aceito', 'aceito', 'pendente'])
@@ -137,6 +142,34 @@ describe('Testes de Integração do Seed: Demo', () => {
 
         // Assert — as outras contas continuam iguais
         expect(await documentosDeTodos()).toEqual(outrosAntes)
+    })
+
+    it('deve criar a conta de demo sem WhatsApp, cliente e prestador', async () => {
+        // Act
+        const resumo = await semearDemo(senha)
+        // Assert
+        const pedreiro = await CategoriaModel.findOne({ nome: 'Pedreiro', id_categoria_pai: { $exists: true } })
+        const usuario = await UsuarioModel.findOne({ email: DEMO.semWhatsapp.email })
+        expect(usuario).not.toBeNull()
+        expect(usuario!.nome).toBe('Paula Ribeiro')
+        expect(usuario!.whatsapp).toBeUndefined()
+
+        const prestador = await PrestadorModel.findOne({ id_cliente: usuario!._id })
+        expect(prestador!.id).toBe(resumo.idPrestadorSemWhatsapp)
+        expect(usuario!.id_prestador?.toString()).toBe(prestador!.id)
+
+        // Oferece serviço em Pedreiro: vê o pedido aberto da cliente de demo.
+        const servicos = await ServicoModel.find({ id_prestador: prestador!._id })
+        expect(servicos).toHaveLength(1)
+        expect(servicos[0].ativo).toBe(true)
+        expect(servicos[0].id_categoria.toString()).toBe(pedreiro!.id)
+
+        // Sem pedido nem orçamento: a API recusaria os dois sem WhatsApp.
+        expect(await SolicitacaoModel.countDocuments({ id_cliente: usuario!._id })).toBe(0)
+        expect(await OrcamentoModel.countDocuments({ id_prestador: prestador!._id })).toBe(0)
+
+        const login = new LoginUseCase(new UsuarioMongodbRepositoryImpl())
+        await expect(login.execute({ email: DEMO.semWhatsapp.email, senha })).resolves.toEqual(expect.any(String))
     })
 
     it('deve criar os contratos concluído, cancelado e em andamento da demo (CA-14)', async () => {
@@ -216,7 +249,7 @@ describe('Testes de Integração do Seed: Demo', () => {
 
     // Tudo o que não é das contas de demo (as categorias ficam fora: o seed de categorias as mantém).
     async function documentosDeTodos() {
-        const idsUsuario = (await UsuarioModel.find({ email: { $in: [DEMO.cliente.email, DEMO.prestador.email] } })).map(u => u._id)
+        const idsUsuario = (await UsuarioModel.find({ email: { $in: [DEMO.cliente.email, DEMO.prestador.email, DEMO.semWhatsapp.email] } })).map(u => u._id)
         const idsPrestador = (await PrestadorModel.find({ id_cliente: { $in: idsUsuario } })).map(p => p._id)
         const idsSolicitacao = (await SolicitacaoModel.find({ id_cliente: { $in: idsUsuario } })).map(s => s._id)
         const ordem = { _id: 1 } as const
