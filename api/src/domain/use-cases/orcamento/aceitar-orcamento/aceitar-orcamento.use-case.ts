@@ -11,6 +11,8 @@ import { StatusSolicitacao } from "../../../value-objects/solicitacao/status/sta
 
 const MILISSEGUNDOS_POR_HORA = 60 * 60 * 1000
 
+export type OrcamentoComIdContrato = Orcamento & { idContrato?: string }
+
 export class AceitarOrcamentoUseCase {
     constructor(
         private readonly orcamentoRepository: IOrcamentoRepository,
@@ -33,7 +35,7 @@ export class AceitarOrcamentoUseCase {
      *
      * @param idOrcamento - ID do orçamento a ser aceito.
      * @param idCliente - ID do cliente autenticado extraído do token JWT.
-     * @returns O orçamento aceito.
+     * @returns O orçamento aceito, com o `idContrato` do contrato criado no aceite.
      * @throws {RecursoNaoEncontradoError} Se o orçamento não existir.
      * @throws {RecursoNaoEncontradoError} Se a solicitação vinculada não existir.
      * @throws {AcessoProibidoError} Se o cliente não for o dono da solicitação.
@@ -41,7 +43,7 @@ export class AceitarOrcamentoUseCase {
      *   (conferido antes do orçamento e de qualquer escrita).
      * @throws {OperacaoNaoPermitidaError} Se o orçamento não estiver com status `'pendente'`.
      */
-    async execute(idOrcamento: string, idCliente: string): Promise<Orcamento> {
+    async execute(idOrcamento: string, idCliente: string): Promise<OrcamentoComIdContrato> {
         const orcamento = await this.orcamentoRepository.buscarPorId(idOrcamento)
         if (!orcamento) throw new RecursoNaoEncontradoError('Orçamento')
 
@@ -83,7 +85,7 @@ export class AceitarOrcamentoUseCase {
             ? new Date(orcamentoAceito.dataAceite.getTime() + orcamentoAceito.prazoEstimadoHoras * MILISSEGUNDOS_POR_HORA)
             : undefined
 
-        await this.criarContratoUseCase.execute({
+        const contrato = await this.criarContratoUseCase.execute({
             idSolicitacao: orcamento.idSolicitacao,
             idOrcamento: orcamentoAceito.id!,
             idCliente,
@@ -92,6 +94,6 @@ export class AceitarOrcamentoUseCase {
             prazoEstimado,
         })
 
-        return orcamentoAceito
+        return Object.assign(orcamentoAceito, { idContrato: contrato.id })
     }
 }

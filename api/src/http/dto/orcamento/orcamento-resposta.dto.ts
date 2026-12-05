@@ -5,4 +5,5 @@ export type OrcamentoRespostaDTO = Pick<
     'id' | 'idSolicitacao' | 'idPrestador' | 'valorEstimado' | 'descricao' | 'prazoEstimadoHoras' | 'status' | 'dataCriacao' | 'dataAceite'
 > & {
     nomePrestador?: string
+    idContrato?: string
 }

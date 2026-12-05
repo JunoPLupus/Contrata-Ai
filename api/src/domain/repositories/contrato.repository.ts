@@ -23,6 +23,14 @@ export abstract class IContratoRepository {
     abstract buscarPorIdPrestador(idPrestador: string): Promise<Contrato[]>
 
     /**
+     * Busca o contrato de uma solicitação. Um pedido tem no máximo um contrato: o aceite encerra a
+     * solicitação e só aceita orçamento de solicitação aberta.
+     * @param idSolicitacao - ID da solicitação.
+     * @returns O contrato da solicitação, ou `null` se ela não tiver contrato.
+     */
+    abstract buscarPorIdSolicitacao(idSolicitacao: string): Promise<Contrato | null>
+
+    /**
      * Persiste um novo contrato.
      * @param contrato - Entidade de domínio a ser inserida.
      * @returns O contrato inserido com o `id` preenchido pelo banco.
