@@ -1,0 +1,70 @@
+<div class="contrato">
+  <header class="pagina__cabecalho">
+    <button type="button" class="btn btn--voltar" (click)="voltar()"><fa-icon [icon]="icones.voltar" /> Voltar</button>
+    <span class="pagina__sobretitulo">Meu contrato</span>
+    <div class="contrato__titulo">
+      <h1 class="pagina__titulo">Detalhes do contrato</h1>
+      @if (status(); as s) {
+        <span [class]="'etiqueta etiqueta--' + s.tom">{{ s.rotulo }}</span>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <p>Carregando...</p>
+    </div>
+  } @else if (erro()) {
+    <div class="error-state">
+      <p role="alert">{{ erro() }}</p>
+      <button type="button" class="btn btn--primario" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (contrato(); as c) {
+    <section class="card contrato__resumo" aria-label="Contrato">
+      <div class="contrato__parte">
+        <span class="contrato__inicial" [class.contrato__inicial--cliente]="perfil === 'prestador'" aria-hidden="true">
+          {{ inicial() }}
+        </span>
+        <span class="contrato__nome">{{ nomeOutraParte() }}</span>
+      </div>
+
+      @if (c.descricaoSolicitacao) {
+        <p class="contrato__descricao">{{ c.descricaoSolicitacao }}</p>
+      }
+
+      <div class="contrato__numeros">
+        <div>
+          <p class="contrato__rotulo">Valor estimado</p>
+          <p class="contrato__valor">{{ c.valorEstimado | currency }}</p>
+        </div>
+        <div>
+          <p class="contrato__rotulo">Data do aceite</p>
+          <p class="contrato__data"><fa-icon [icon]="icones.data" aria-hidden="true" /> {{ c.dataAceite | date: 'dd/MM/yy' }}</p>
+        </div>
+        <div>
+          <p class="contrato__rotulo">Prazo estimado</p>
+          <p class="contrato__data"><fa-icon [icon]="icones.prazo" aria-hidden="true" /> {{ c.prazoEstimado | date: 'dd/MM/yy' }}</p>
+        </div>
+      </div>
+    </section>
+
+    @if (linkWhatsapp()) {
+      <section class="card contrato__whatsapp" aria-label="WhatsApp do prestador">
+        <div>
+          <p class="contrato__rotulo">WhatsApp do prestador</p>
+          <p class="contrato__numero">{{ c.whatsappPrestador }}</p>
+        </div>
+        <a class="btn btn--primario" [href]="linkWhatsapp()" target="_blank" rel="noopener noreferrer">
+          <fa-icon [icon]="icones.whatsapp" aria-hidden="true" /> Conversar no WhatsApp
+        </a>
+      </section>
+    }
+
+    @if (mostraAvisoPrestador()) {
+      <p class="aviso aviso--info">
+        <fa-icon [icon]="icones.info" aria-hidden="true" />
+        <span>A cliente vai entrar em contato pelo WhatsApp para combinar os detalhes do serviço.</span>
+      </p>
+    }
+  }
+</div>

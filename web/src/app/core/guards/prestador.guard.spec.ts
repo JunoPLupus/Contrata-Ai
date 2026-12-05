@@ -8,9 +8,9 @@ import { prestadorGuard } from './prestador.guard';
 const tokenDeTeste = (payload: object) => `cabecalho.${btoa(JSON.stringify(payload))}.assinatura`;
 
 describe('prestadorGuard', () => {
-  const rodar = () =>
+  const rodar = (url = '/prestador/hub') =>
     TestBed.runInInjectionContext(() =>
-      prestadorGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      prestadorGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
     );
 
   beforeEach(() => {
@@ -32,5 +32,14 @@ describe('prestadorGuard', () => {
 
     expect(resultado).toBeInstanceOf(UrlTree);
     expect((resultado as UrlTree).toString()).toBe('/cliente/home');
+  });
+
+  it('manda o contrato aberto na área do prestador para o mesmo contrato na área da cliente', () => {
+    localStorage.setItem('token', tokenDeTeste({ idCliente: 'c1' }));
+
+    const resultado = rodar('/prestador/contratos/k1');
+
+    expect(resultado).toBeInstanceOf(UrlTree);
+    expect((resultado as UrlTree).toString()).toBe('/cliente/contratos/k1');
   });
 });
