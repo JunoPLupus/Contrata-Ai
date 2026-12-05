@@ -38,6 +38,16 @@ describe('rotas do app', () => {
     expect(router.url).toBe('/cliente/pedidos/p1');
   });
 
+  it('o detalhe do contrato abre em /cliente/contratos/:id', async () => {
+    await router.navigateByUrl('/cliente/contratos/k1');
+    expect(router.url).toBe('/cliente/contratos/k1');
+  });
+
+  it('o detalhe do contrato abre em /prestador/contratos/:id', async () => {
+    await router.navigateByUrl('/prestador/contratos/k1');
+    expect(router.url).toBe('/prestador/contratos/k1');
+  });
+
   it('URL desconhecida fora das áreas vai para o login', async () => {
     await router.navigateByUrl('/qualquer-coisa');
     expect(router.url).toBe('/login');
@@ -48,6 +58,13 @@ describe('rotas do app', () => {
 
     await router.navigateByUrl('/vitrine');
     expect(router.url).toBe('/vitrine');
+  });
+
+  it('contrato na área do prestador, sem idPrestador no token, abre na área da cliente', async () => {
+    localStorage.setItem('token', tokenDeTeste({ idCliente: 'c1' }));
+
+    await router.navigateByUrl('/prestador/contratos/k1');
+    expect(router.url).toBe('/cliente/contratos/k1');
   });
 
   it('área do prestador sem idPrestador no token volta para a home da cliente', async () => {

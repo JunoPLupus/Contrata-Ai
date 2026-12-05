@@ -40,6 +40,18 @@ export class AuthService {
     }
   }
 
+  /** Ids do payload do token; vazio sem token ou com token ilegível. */
+  getIdsUsuario(): { idCliente?: string; idPrestador?: string } {
+    const token = this.getToken();
+    if (!token) return {};
+    try {
+      const { idCliente, idPrestador } = JSON.parse(atob(token.split('.')[1]));
+      return { idCliente, idPrestador };
+    } catch {
+      return {};
+    }
+  }
+
   getNomeUsuario(): string {
     const token = this.getToken();
     if (!token) return '';

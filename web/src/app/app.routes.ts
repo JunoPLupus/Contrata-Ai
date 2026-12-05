@@ -35,6 +35,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/cliente/pedido/pedido.component').then(m => m.PedidoComponent),
       },
+      {
+        path: 'contratos/:id',
+        loadComponent: () =>
+          import('./features/contrato/detalhe/detalhe-contrato.component').then(m => m.DetalheContratoComponent),
+      },
       { path: '**', redirectTo: 'home' },
     ],
   },
@@ -67,6 +72,11 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () =>
           import('./features/prestador/servicos/servicos.component').then(m => m.ServicosComponent),
+      },
+      {
+        path: 'contratos/:id',
+        loadComponent: () =>
+          import('./features/contrato/detalhe/detalhe-contrato.component').then(m => m.DetalheContratoComponent),
       },
       { path: '**', redirectTo: 'hub' },
     ],
