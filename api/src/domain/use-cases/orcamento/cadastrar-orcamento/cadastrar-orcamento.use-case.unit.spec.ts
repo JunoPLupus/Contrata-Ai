@@ -3,6 +3,7 @@ import { CadastrarOrcamentoUseCase } from "./cadastrar-orcamento.use-case";
 import { OrcamentoMother } from "../../../../test-helpers/orcamento.mother";
 import { SolicitacaoMother } from "../../../../test-helpers/solicitacao.mother";
 import { ServicoMother } from "../../../../test-helpers/servico.mother";
+import { UsuarioMother } from "../../../../test-helpers/usuario.mother";
 import { RecursoNaoEncontradoError } from "../../../errors/recurso-nao-encontrado.error";
 import { AcessoProibidoError } from "../../../errors/acesso-proibido.error";
 import { OperacaoNaoPermitidaError } from "../../../errors/operacao-nao-permitida.error";
@@ -16,12 +17,16 @@ describe('CadastrarOrcamentoUseCase', () => {
     let orcamentoRepoMock: ReturnType<typeof OrcamentoMother.criarRepositoryMock>
     let solicitacaoRepoMock: ReturnType<typeof SolicitacaoMother.criarRepositoryMock>
     let servicoRepoMock: ReturnType<typeof ServicoMother.criarRepositoryMock>
+    let usuarioRepoMock: ReturnType<typeof UsuarioMother.criarRepositoryMock>
 
     beforeEach(() => {
         orcamentoRepoMock = OrcamentoMother.criarRepositoryMock()
         solicitacaoRepoMock = SolicitacaoMother.criarRepositoryMock()
         servicoRepoMock = ServicoMother.criarRepositoryMock()
-        useCase = new CadastrarOrcamentoUseCase(orcamentoRepoMock, solicitacaoRepoMock, servicoRepoMock)
+        usuarioRepoMock = UsuarioMother.criarRepositoryMock()
+        // Por padrão, o prestador logado tem WhatsApp (CA-24 cobre quem não tem).
+        usuarioRepoMock.buscarPorId.mockResolvedValue(UsuarioMother.criarUsuarioValido({ whatsapp: '(63) 99999-1234' }))
+        useCase = new CadastrarOrcamentoUseCase(orcamentoRepoMock, solicitacaoRepoMock, servicoRepoMock, usuarioRepoMock)
     })
 
     it('deve cadastrar um orçamento com sucesso para solicitação geral com categoria válida', async () => {
@@ -143,7 +148,7 @@ describe('CadastrarOrcamentoUseCase', () => {
         solicitacaoRepoMock.buscarPorId.mockResolvedValue(null)
         const dto = OrcamentoMother.criarDTO()
         // Act & Assert
-        await expect(useCase.execute(dto)).rejects.toThrow(RecursoNaoEncontradoError)
+        await expect(useCase.execute(dto)).rejects.toThrow(new RecursoNaoEncontradoError('Solicitação'))
     })
 
     it('deve lançar OperacaoNaoPermitidaError se prestador tentar orçar solicitação própria', async () => {
@@ -153,7 +158,8 @@ describe('CadastrarOrcamentoUseCase', () => {
         solicitacaoRepoMock.buscarPorId.mockResolvedValue(solicitacao)
         const dto = OrcamentoMother.criarDTO({ idClienteLogado })
         // Act & Assert
-        await expect(useCase.execute(dto)).rejects.toThrow(OperacaoNaoPermitidaError)
+        await expect(useCase.execute(dto))
+            .rejects.toThrow(new OperacaoNaoPermitidaError('Não é permitido enviar orçamento para a própria solicitação.'))
         expect(orcamentoRepoMock.inserir).not.toHaveBeenCalled()
     })
 
@@ -163,7 +169,8 @@ describe('CadastrarOrcamentoUseCase', () => {
         solicitacaoRepoMock.buscarPorId.mockResolvedValue(solicitacao)
         const dto = OrcamentoMother.criarDTO()
         // Act & Assert
-        await expect(useCase.execute(dto)).rejects.toThrow(OperacaoNaoPermitidaError)
+        await expect(useCase.execute(dto))
+            .rejects.toThrow(new OperacaoNaoPermitidaError("Só é possível enviar orçamento para solicitações com status 'aberta'."))
     })
 
     it('deve lançar AcessoProibidoError se solicitação direta for endereçada a outro prestador', async () => {
@@ -200,6 +207,30 @@ describe('CadastrarOrcamentoUseCase', () => {
         const dto = OrcamentoMother.criarDTO({ idPrestador })
         // Act & Assert
         await expect(useCase.execute(dto)).rejects.toThrow(AcessoProibidoError)
+        expect(orcamentoRepoMock.inserir).not.toHaveBeenCalled()
+    })
+
+    it('deve recusar o orçamento de quem não tem WhatsApp sem inserir (CA-24)', async () => {
+        // Arrange — tudo o mais válido: solicitação aberta na categoria de um serviço ofertado
+        const idCategoria = new Types.ObjectId().toString()
+        const idPrestador = new Types.ObjectId().toString()
+        solicitacaoRepoMock.buscarPorId.mockResolvedValue(SolicitacaoMother.criarValido({ idCategoria }))
+        servicoRepoMock.buscarPorIdPrestador.mockResolvedValue([ServicoMother.criarValido({ idPrestador, idCategoria })])
+        usuarioRepoMock.buscarPorId.mockResolvedValue(UsuarioMother.criarUsuarioValido({ whatsapp: undefined }))
+        const dto = OrcamentoMother.criarDTO({ idPrestador })
+        // Act & Assert
+        await expect(useCase.execute(dto))
+            .rejects.toThrow(new OperacaoNaoPermitidaError('Cadastre um número de WhatsApp antes de enviar um orçamento.'))
+        expect(usuarioRepoMock.buscarPorId).toHaveBeenCalledWith(dto.idClienteLogado)
+        expect(orcamentoRepoMock.inserir).not.toHaveBeenCalled()
+    })
+
+    it('deve lançar RecursoNaoEncontradoError quando o usuário logado não existir', async () => {
+        // Arrange
+        usuarioRepoMock.buscarPorId.mockResolvedValue(null)
+        const dto = OrcamentoMother.criarDTO()
+        // Act & Assert
+        await expect(useCase.execute(dto)).rejects.toThrow(new RecursoNaoEncontradoError('Cliente'))
         expect(orcamentoRepoMock.inserir).not.toHaveBeenCalled()
     })
 })

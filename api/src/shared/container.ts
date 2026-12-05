@@ -148,7 +148,7 @@ export const servicoController = new ServicoController(
 //#region solicitacao.routes.ts
 const solicitacaoRepository = new SolicitacaoMongodbRepositoryImpl()
 const orcamentoRepository = new OrcamentoMongodbRepositoryImpl()  // declarado aqui: também usado por buscarSolicitacoesClienteLogadoUseCase e buscarSolicitacaoPorIdUseCase
-const cadastrarSolicitacaoUseCase = new CadastrarSolicitacaoUseCase(solicitacaoRepository, categoriaRepository, prestadorRepository)
+const cadastrarSolicitacaoUseCase = new CadastrarSolicitacaoUseCase(solicitacaoRepository, categoriaRepository, prestadorRepository, usuarioRepository)
 const buscarSolicitacoesClienteLogadoUseCase = new BuscarSolicitacoesClienteLogadoUseCase(solicitacaoRepository, orcamentoRepository)
 const buscarSolicitacoesDisponiveisPrestadorUseCase = new BuscarSolicitacoesDisponiveisPrestadorUseCase(solicitacaoRepository, servicoRepository)
 const buscarSolicitacaoPorIdUseCase = new BuscarSolicitacaoPorIdUseCase(solicitacaoRepository, servicoRepository, orcamentoRepository)
@@ -163,7 +163,7 @@ export const solicitacaoController = new SolicitacaoController(
 //#endregion
 
 //#region orcamento.routes.ts
-const cadastrarOrcamentoUseCase = new CadastrarOrcamentoUseCase(orcamentoRepository, solicitacaoRepository, servicoRepository)
+const cadastrarOrcamentoUseCase = new CadastrarOrcamentoUseCase(orcamentoRepository, solicitacaoRepository, servicoRepository, usuarioRepository)
 const buscarOrcamentosPrestadorLogadoUseCase = new BuscarOrcamentosPrestadorLogadoUseCase(orcamentoRepository)
 const buscarOrcamentoPorIdUseCase = new BuscarOrcamentoPorIdUseCase(orcamentoRepository, solicitacaoRepository)
 const atualizarOrcamentoUseCase = new AtualizarOrcamentoUseCase(orcamentoRepository)
