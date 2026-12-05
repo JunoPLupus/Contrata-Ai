@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md)
 - **Criado em:** 2026-12-01
-- **Atualizado em:** 2026-12-05 — task 21: cancelar o pedido aberto pela tela do pedido
+- **Atualizado em:** 2026-12-05 — a 13 dividida: detalhe do contrato (13) e tela do pedido levando ao contrato (22)
 
 ## Referências técnicas
 
@@ -177,7 +177,7 @@ não
 - [10 — Meus pedidos](tasks/10-meus-pedidos.md) — bloqueada por: 04, 05, 06, 18, 19 — cobre: CA-01, CA-02, CA-16
 - [11 — Tela do pedido com os orçamentos](tasks/11-tela-do-pedido.md) — bloqueada por: 07, 10, 20 — cobre: CA-03, CA-04, CA-18
 - [12 — Aceite com aviso de pagamento](tasks/12-aceite.md) — bloqueada por: 11 — cobre: CA-05, CA-07
-- [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08, 12 — cobre: CA-06, CA-08, CA-09, CA-10
+- [13 — Detalhe do contrato](tasks/13-detalhe-contrato.md) — bloqueada por: 08 — cobre: CA-09, CA-10
 - [14 — Meus contratos](tasks/14-meus-contratos.md) — bloqueada por: 08, 13 — cobre: CA-11, CA-12
 - [15 — Limpar o que foi inventado no login](tasks/15-limpar-login.md) — bloqueada por: nenhuma — cobre: nenhum
 - [16 — Limpar o que foi inventado no cadastro](tasks/16-limpar-cadastro.md) — bloqueada por: nenhuma — cobre: nenhum
@@ -185,7 +185,8 @@ não
 - [18 — Cores da base visual com contraste](tasks/18-cores-da-base.md) — bloqueada por: 06 — cobre: CA-15
 - [19 — API: quantidade de orçamentos nos pedidos da cliente](tasks/19-quantidade-orcamentos-pedidos.md) — bloqueada por: nenhuma — cobre: CA-01
 - [20 — API: orçamentos encerrados na lista do pedido](tasks/20-orcamentos-encerrados-pedido.md) — bloqueada por: nenhuma — cobre: CA-18
-- [21 — Cancelar o pedido](tasks/21-cancelar-pedido.md) — bloqueada por: 13 — cobre: CA-19, CA-20, CA-21
+- [21 — Cancelar o pedido](tasks/21-cancelar-pedido.md) — bloqueada por: 22 — cobre: CA-19, CA-20, CA-21
+- [22 — Tela do pedido leva ao contrato](tasks/22-pedido-leva-ao-contrato.md) — bloqueada por: 12, 13 — cobre: CA-06, CA-08
 
 Notas da lista:
 
@@ -209,10 +210,17 @@ Notas da lista:
   pode ser aceito por pedido. Ao aceitar um, os demais orçamentos disponíveis são encerrados
   automaticamente."; o aviso de pagamento abre numa janela sobre a tela (indicação do Juno, a confirmar na
   abertura da 12).
-- **13:** pelo mesmo desenho, o "Ver contrato" é um botão no card do orçamento aceito.
+- **13:** só a tela do detalhe do contrato, nas duas áreas: resumo, o link do WhatsApp do prestador para a
+  cliente (com a mensagem padrão; sem WhatsApp, o aviso do CA-10) e o aviso para o prestador (CA-09); testada
+  abrindo a URL do contrato direto. Referência visual: o desenho do Juno, feito antes da abertura. Dividida da
+  antiga 13 para caber numa revisão — descartado: uma task só (tela nova e mudanças na tela do pedido
+  juntas) — conversa de 2026-12-05.
+- **22:** a tela do pedido leva ao contrato: depois do aceite, a cliente vai ao detalhe do contrato no lugar da
+  recarga da tela (CA-06), e o card do aceito ganha o botão "Ver contrato" (CA-08; desenho do Juno de
+  2026-12-05); o contrato é achado em `GET /contratos` pelo orçamento.
 - **21:** só front, na tela do pedido (11 e 12): o botão no cabeçalho, a confirmação numa `app-janela` (a
-  mesma da 12) e a recarga da tela, como no aceite. "Bloqueada por: 13" é só a ordem (rodada de 2026-12-05,
-  Q2: o fluxo principal primeiro); tecnicamente ela não depende da 13.
+  mesma da 12) e a recarga da tela, como no aceite. "Bloqueada por: 22" é só a ordem (rodada de 2026-12-05,
+  Q2: o fluxo principal primeiro, que agora termina na 22); tecnicamente ela não depende da 13 nem da 22.
 - **15:** o campo de senha mostra o contorno do navegador dentro da caixa: o SCSS do login só zera borda e
   contorno de `input[type='email']`. Os campos do login passam a usar o `.campo__controle`.
 - **17:** feita antes das telas 10 a 14 (pedido do Juno, para as telas novas já nascerem com o campo); migra os
