@@ -23,6 +23,7 @@ legibilidade e consistência valem mais que expressão) e o "piso" do [hallmark]
 | `_select.scss` | visual do campo de seleção (`ng-select`) dentro do `.campo__caixa` |
 | `_cards.scss` | `.card` e partes |
 | `_etiquetas.scss` | `.etiqueta` (status) |
+| `_avisos.scss` | `.aviso` (faixa de informação ou de erro) |
 
 `web/src/styles.scss` **só importa** esses arquivos. Assunto novo (ex.: tabelas) vira um arquivo novo,
 importado ali.
@@ -82,6 +83,7 @@ porque têm comportamento (estado, eventos).
 | Classe | Uso |
 |---|---|
 | `.btn .btn--primario` | ação principal da tela ou do card: laranja com texto navy; desabilitado fica cinza |
+| `.btn .btn--secundario` | ação ao lado da principal, branco com borda (ex.: "Cancelar" junto de "Confirmar aceite") |
 | `.btn .btn--voltar` | "Voltar", sem fundo, com o ícone `faAngleLeft` |
 | `.btn--bloco` | junto de outra variante: largura toda (botão de envio do formulário) |
 | `.btn .btn--primario .btn--flutuante` | atalho principal da tela, redondo e fixo no canto (ex.: o "+" de novo pedido em "Meus pedidos"); só ícone, com `aria-label` |
@@ -188,6 +190,16 @@ readonly pedidosDaAba = computed(() => /* filtra pela aba() */);
 
 Modelo: `features/cliente/home/home.component.ts` ("Meus pedidos").
 
+### Aviso
+
+Faixa de texto que explica ou alerta, fora de um campo: `.aviso` com o tom `--info` (azul) ou `--erro`
+(vermelho). O ícone vai antes do texto, que fica num `<span>`. A mensagem de erro leva `role="alert"`.
+
+```html
+<p class="aviso aviso--info"><fa-icon [icon]="icones.info" aria-hidden="true" /> <span>Apenas um orçamento…</span></p>
+<p class="aviso aviso--erro" role="alert">{{ erro() }}</p>
+```
+
 ### Janela
 
 Detalhe que abre por cima da tela é o `<app-janela>` (`shared/components/janela/`), sobre o `<dialog>`
@@ -212,7 +224,7 @@ que não quebra (U+00A0), que o Angular põe depois do "R$", por um espaço comu
 ### Vitrine
 
 `http://localhost:4200/vitrine` mostra os componentes da base com dados de exemplo, sem login e sem API,
-para ver um componente antes de uma tela usá-lo: botões, etiquetas, cards, janela, abas e estado vazio (o cabeçalho da
+para ver um componente antes de uma tela usá-lo: botões, etiquetas, avisos, cards, janela, abas e estado vazio (o cabeçalho da
 página dela é o exemplo do `.pagina__cabecalho`). Só existe em desenvolvimento (`canMatch` com
 `isDevMode()` em `app.routes.ts`; no build de produção a URL cai no login). É temporária: quando não servir
 mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.spec.ts` e esta seção.
@@ -234,6 +246,12 @@ Variantes do card, que podem ir juntas do `--interativo`:
 |---|---|
 | `.card--destaque-sucesso` | borda verde: o item escolhido da lista (ex.: o orçamento aceito, no topo) |
 | `.card--esmaecido` | recua para o fundo o que não vale mais (ex.: o orçamento encerrado); continua clicável. Conteúdo inativo: o WCAG dispensa o contraste mínimo, então não use para o que ainda é ação |
+
+**Card clicável com uma ação dentro** (ex.: o orçamento, que abre os detalhes e tem "Aceitar orçamento"): um
+botão não pode ficar dentro de outro, então o card é um `<article class="card card--interativo">` com
+`position: relative`, um botão vazio com `aria-label` cobrindo o card inteiro (`position: absolute; inset: 0`)
+e a ação com `position: relative; z-index: 1`, por cima dele. Modelo: o card do orçamento em
+`features/cliente/pedido/`.
 
 Tons da etiqueta, pelo significado do status (o mesmo em todas as telas): `--info` (aberto, em azul),
 `--sucesso` (aceito, concluído, em verde), `--erro` (cancelado, em vermelho) e `--neutra` (o que não é
