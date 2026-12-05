@@ -1,8 +1,8 @@
 # Task: API: idContrato no aceite e no orçamento aceito do pedido
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-05
-- **Atualizado em:** 2026-12-05 — criação
+- **Atualizado em:** 2026-12-05 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só API`
 - **Modo:** `agente implementa, Juno revisa`
@@ -185,14 +185,107 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-05 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-25` criada a partir da `main` no commit de base `b1804dc6`.
+- 2026-12-05 — base de achados da governança (2):
+
+```text
+.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/spec.md [AVISO] md.criterio-lacuna critério: sequência com lacuna (CA-10); ok se foi removido numa atualização
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-05 — base (passo 1), rodada numa cópia limpa do `b1804dc6` (`git archive`), porque a primeira
+  execução se sobrepôs às primeiras edições: `tsc` ok; unitários 83 suítes / 484 testes; integração 11 suítes /
+  115 testes; todos passando.
+- 2026-12-05 — implementação (passos 2 a 6) e validação (passo 7): `tsc`, unitários, integração e 5 mutantes.
+- 2026-12-05 — encerrada: aprovada pelo Juno; governança sem erro novo (2 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** `PATCH /orcamentos/:id/aceitar` devolve o orçamento aceito com o `idContrato` do contrato
+  que o `CriarContratoUseCase` cria no aceite. `GET /solicitacoes/:id/orcamentos` devolve o orçamento `aceito`
+  com o `idContrato` do contrato do pedido, por `buscarPorIdSolicitacao` (método novo do repositório de
+  contratos: interface, Mongo e mock do `ContratoMother`). A busca só roda quando há orçamento aceito; os
+  outros orçamentos, e o aceito cujo contrato não é achado, vêm sem o campo. DTO, mapper, Swagger
+  (`OrcamentoResposta.idContrato`, dizendo em que rotas vem) e `Rotas.md` acompanham.
+- **Arquivos alterados:** os 15 previstos e nenhum outro: `contrato.repository.ts`,
+  `contrato-mongodb.repository.impl.ts` e `contrato-mongodb.integration.spec.ts`, `contrato.mother.ts`,
+  `aceitar-orcamento.use-case.ts` e `.unit.spec.ts`, `buscar-orcamentos-da-solicitacao.use-case.ts` e
+  `.unit.spec.ts`, `orcamento-resposta.dto.ts`, `orcamento.mapper.ts`, `orcamento.controller.unit.spec.ts`,
+  `container.ts`, `swagger.config.ts`, `api/docs/Rotas.md` e esta task.
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
+  - os tipos: `OrcamentoComIdContrato = Orcamento & { idContrato?: string }` exportado pelo use-case do aceite
+    (é onde o contrato nasce); o da lista exporta `OrcamentoDaSolicitacao = OrcamentoComNomePrestador &
+    OrcamentoComIdContrato`, e o mapper passa a receber esse tipo (um `Orcamento` simples continua servindo,
+    porque os dois campos são opcionais);
+  - `container.ts`: a declaração do `contratoRepository` subiu para a região de `orcamento.routes.ts`, logo
+    antes do use-case da lista, com o mesmo comentário que o `orcamentoRepository` já usa ("declarado aqui:
+    também usado por…"). Na região de contrato, ele seria usado antes de declarado (`const`), um erro em tempo
+    de execução que o `tsc` não pega;
+  - o eixo de testes previa ajustar os testes do aceite que chegam ao fim, mas o mock do `CriarContratoUseCase`
+    já devolvia um contrato (`ContratоMother.criarValido()`) em todos eles: nenhum teste existente mudou;
+  - além dos dois testes de critério: na lista, "não deve buscar contrato quando nenhum orçamento visível
+    estiver aceito" e "deve devolver o aceito sem o idContrato quando o contrato não for achado"; no controller,
+    um teste por rota com o campo no corpo; na integração, o contrato achado entre os de outra solicitação e o
+    `null` sem contrato.
+- **Testes antes de começar:** `tsc` ok; unitários 83 suítes / 484 testes; integração 11 suítes / 115 testes;
+  todos passando.
+- **Testes no fim:** `tsc` ok; unitários 83 suítes / 490 testes (+6); integração 11 suítes / 117 testes (+2);
+  todos passando. Mutação manual: 5 mutantes, 5 detectados:
+  1. aceite devolvendo o orçamento sem o `idContrato` → "deve devolver o orçamento aceito com o idContrato do
+     contrato criado (CA-06)" falha;
+  2. `idContrato` em todos os orçamentos da lista → "… do contrato do pedido (CA-08)" falha;
+  3. busca do contrato mesmo sem aceito → "não deve buscar contrato quando nenhum orçamento visível estiver
+     aceito" falha;
+  4. mapper sem copiar o campo → os dois testes de `idContrato` do controller falham;
+  5. `buscarPorIdSolicitacao` sem o filtro pela solicitação → os dois testes de integração do método falham.
 - **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - CA-06 → "deve devolver o orçamento aceito com o idContrato do contrato criado (CA-06)" passando (e falhando
+    no mutante 1);
+  - CA-08 → "deve devolver o orçamento aceito com o idContrato do contrato do pedido (CA-08)" passando (e
+    falhando no mutante 2).
+- **Checagens não feitas:** a checagem manual pelo Swagger é do Juno, na revisão (seção 3).
+- **Ficou para depois:** a tela usar o campo (ir ao contrato depois do aceite e o "Ver contrato"):
+  `22-pedido-leva-ao-contrato.md`.
 - **Commits entregues:**
+
+  ```text
+  feat(orcamento): Devolve o idContrato no aceite e no pedido
+
+  - PATCH /orcamentos/:id/aceitar devolve o orçamento com o
+    idContrato do contrato criado no aceite;
+  - GET /solicitacoes/:id/orcamentos traz o idContrato só no
+    orçamento aceito, pelo buscarPorIdSolicitacao novo do
+    repositório de contratos; sem aceito, nenhum contrato é buscado;
+  - campo opcional no DTO e no mapper; Swagger e Rotas.md
+    acompanham.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/25-id-contrato-aceite.md
+  ```
+
+  Arquivos:
+  - `api/src/domain/repositories/contrato.repository.ts`
+  - `api/src/infra/repositories/contrato/contrato-mongodb.repository.impl.ts`
+  - `api/src/infra/repositories/contrato/contrato-mongodb.integration.spec.ts`
+  - `api/src/test-helpers/contrato.mother.ts`
+  - `api/src/domain/use-cases/orcamento/aceitar-orcamento/aceitar-orcamento.use-case.ts`
+  - `api/src/domain/use-cases/orcamento/aceitar-orcamento/aceitar-orcamento.use-case.unit.spec.ts`
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.ts`
+  - `api/src/domain/use-cases/orcamento/buscar-orcamentos-da-solicitacao/buscar-orcamentos-da-solicitacao.use-case.unit.spec.ts`
+  - `api/src/http/dto/orcamento/orcamento-resposta.dto.ts`
+  - `api/src/http/mappers/orcamento/orcamento.mapper.ts`
+  - `api/src/http/controllers/orcamento/orcamento.controller.unit.spec.ts`
+  - `api/src/shared/container.ts`
+  - `api/src/http/docs/swagger.config.ts`
+  - `api/docs/Rotas.md`
+
+  ```text
+  docs(orcamento): Fecha a task do idContrato no aceite e no pedido
+
+  - fechamento da task 25 com os testes de antes e depois e a mutação
+    manual (5 mutantes, 5 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/25-id-contrato-aceite.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/25-id-contrato-aceite.md`
