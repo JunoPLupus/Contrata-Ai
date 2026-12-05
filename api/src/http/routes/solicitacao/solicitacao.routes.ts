@@ -95,7 +95,7 @@ solicitacaoRouter.get('/solicitacoes/disponiveis', exigeAutenticacao, exigePerfi
  *       404:
  *         $ref: '#/components/responses/Erro404Categoria'
  *       422:
- *         description: Dados inválidos ou categoria pai.
+ *         description: Dados inválidos, categoria pai ou cliente sem WhatsApp ("Cadastre um número de WhatsApp antes de fazer um pedido.").
  *         content:
  *           application/json:
  *             schema:

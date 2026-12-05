@@ -61,7 +61,7 @@ orcamentoRouter.get('/orcamentos', exigeAutenticacao, exigePerfilPrestador, (req
  *       404:
  *         $ref: '#/components/responses/Erro404Solicitacao'
  *       422:
- *         description: Operação não permitida.
+ *         description: Operação não permitida (solicitação não aberta, própria solicitação ou prestador sem WhatsApp, com "Cadastre um número de WhatsApp antes de enviar um orçamento.").
  *         content:
  *           application/json:
  *             schema:

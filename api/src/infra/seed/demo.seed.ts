@@ -29,6 +29,22 @@ export const DEMO = {
         whatsapp: '(63) 99999-0002',
         descricao: 'Pedreiro há 15 anos: muros, calçadas, reboco e pequenas reformas.',
     },
+    // Conta sem WhatsApp (cliente e prestador), para ver a janela que pede o número antes do pedido e do
+    // orçamento. Oferece serviço em Pedreiro, como o Carlos: vê o pedido aberto da cliente de demo. Não tem
+    // pedido nem orçamento, porque a API recusa os dois sem WhatsApp.
+    semWhatsapp: {
+        nome: 'Paula Ribeiro',
+        email: 'sem.whatsapp.demo@exemplo.com',
+        descricao: 'Pedreira: reboco, assentamento de piso e pequenos reparos.',
+        servico: {
+            titulo: 'Reboco e pequenos reparos',
+            descricao: 'Reboco, assentamento de piso e reparos em alvenaria.',
+            preco_min: 100,
+            preco_max: 2000,
+            prazo_medio_horas: 8,
+            atendimento_domiciliar: true,
+        },
+    },
     servico: {
         titulo: 'Construção e reforma em alvenaria',
         descricao: 'Muros, calçadas, contrapiso e reboco. Orçamento sem compromisso.',
@@ -76,6 +92,7 @@ export const MENSAGEM_SEM_DEMO_SENHA = 'Defina DEMO_SENHA no .env para criar as 
 export interface ResumoDemo {
     idCliente: string
     idPrestador: string
+    idPrestadorSemWhatsapp: string
     idSolicitacao: string
     idOrcamento: string
     contratos: { id: string, status: string }[]
@@ -95,7 +112,8 @@ export function validarAmbienteDemo(uri: string | undefined, senha: string | und
 
 /**
  * Volta o banco ao estado inicial da demo: apaga tudo o que as contas de demo têm (em todas as coleções
- * que as referenciam) e recria as contas, o serviço, uma solicitação aberta e um orçamento pendente, e
+ * que as referenciam) e recria as contas (inclusive a sem WhatsApp, com o serviço dela), o serviço, uma
+ * solicitação aberta e um orçamento pendente, e
  * três solicitações encerradas, cada uma com o orçamento aceito e um contrato (concluído, cancelado e em
  * andamento), com datas relativas ao momento do seed.
  * Não toca em dados de outras contas. Espera o seed de categorias já rodado (precisa de "Pedreiro").
@@ -123,6 +141,18 @@ export async function semearDemo(senha: string): Promise<ResumoDemo> {
     await UsuarioModel.updateOne({ _id: usuarioPrestador._id }, { id_prestador: prestador._id })
 
     await ServicoModel.create({ ...DEMO.servico, id_prestador: prestador._id, id_categoria: pedreiro._id })
+
+    const usuarioSemWhatsapp = await UsuarioModel.create({
+        nome: DEMO.semWhatsapp.nome,
+        email: DEMO.semWhatsapp.email,
+        senha: hash,
+    })
+    const prestadorSemWhatsapp = await PrestadorModel.create({
+        id_cliente: usuarioSemWhatsapp._id,
+        descricao: DEMO.semWhatsapp.descricao,
+    })
+    await UsuarioModel.updateOne({ _id: usuarioSemWhatsapp._id }, { id_prestador: prestadorSemWhatsapp._id })
+    await ServicoModel.create({ ...DEMO.semWhatsapp.servico, id_prestador: prestadorSemWhatsapp._id, id_categoria: pedreiro._id })
 
     const solicitacao = await SolicitacaoModel.create({
         ...DEMO.solicitacao,
@@ -179,6 +209,7 @@ export async function semearDemo(senha: string): Promise<ResumoDemo> {
     return {
         idCliente: cliente.id,
         idPrestador: prestador.id,
+        idPrestadorSemWhatsapp: prestadorSemWhatsapp.id,
         idSolicitacao: solicitacao.id,
         idOrcamento: orcamento.id,
         contratos,
@@ -190,7 +221,7 @@ const DIA_EM_MS = 24 * HORA_EM_MS
 
 // Apaga dos "filhos" para os "pais", para não deixar referência órfã se algo falhar no meio.
 async function apagarDadosDaDemo(): Promise<void> {
-    const emails = [DEMO.cliente.email, DEMO.prestador.email]
+    const emails = [DEMO.cliente.email, DEMO.prestador.email, DEMO.semWhatsapp.email]
     const idsUsuario = await ids(UsuarioModel.find({ email: { $in: emails } }))
     const idsPrestador = await ids(PrestadorModel.find({ id_cliente: { $in: idsUsuario } }))
     const idsSolicitacao = await ids(SolicitacaoModel.find({ id_cliente: { $in: idsUsuario } }))

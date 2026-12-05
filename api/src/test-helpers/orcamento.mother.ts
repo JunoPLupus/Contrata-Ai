@@ -35,7 +35,7 @@ export class OrcamentoMother {
         return {
             idSolicitacao: dados?.idSolicitacao ?? new Types.ObjectId().toString(),
             idPrestador: dados?.idPrestador ?? new Types.ObjectId().toString(),
-            idClienteLogado: dados?.idClienteLogado,
+            idClienteLogado: dados?.idClienteLogado ?? new Types.ObjectId().toString(),
             valorEstimado: dados?.valorEstimado ?? 250,
             descricao: dados?.descricao,
             prazoEstimadoHoras: dados?.prazoEstimadoHoras ?? 360

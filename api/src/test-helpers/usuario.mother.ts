@@ -36,6 +36,7 @@ export class UsuarioMother {
             nome: dto?.nome ?? 'Fulano',
             email: dto?.email ?? 'fulano@gmail.com',
             senha: dto?.senha ?? '123456',
+            whatsapp: dto && 'whatsapp' in dto ? dto.whatsapp : '(63) 99999-1234',
         }
     }
     public static criarRepositoryMock(): jest.Mocked<IUsuarioRepository> {
