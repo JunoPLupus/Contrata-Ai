@@ -1,8 +1,8 @@
 # Task: Aceite com aviso de pagamento
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-05
-- **Atualizado em:** 2026-12-05 — criação
+- **Atualizado em:** 2026-12-05 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -201,14 +201,120 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-05 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-12` criada a partir da `main` no commit de base `90df86fe`.
+- 2026-12-05 — testes antes de começar (Docker `node:22`): `ng build` ok; `ng test` com 15 suítes passando e 1
+  falhando (`app.spec.ts`, "should render title", já registrada), 104/105 testes.
+- 2026-12-05 — `.btn--secundario` acrescentado ao `_botoes.scss` (fora dos previstos): o "Cancelar" do aviso
+  pedia um botão ao lado do primário, e a base só tinha o `.btn--voltar` (só texto, para o "Voltar").
+- 2026-12-05 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-12-05 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** no pedido aberto, "Aceitar orçamento" em cada orçamento disponível (no card, à direita
+  do valor, e no rodapé da janela de detalhes) e a faixa "Apenas um orçamento pode ser aceito…" acima da lista.
+  O botão abre o aviso de pagamento numa janela própria (a de detalhes fecha antes), com a caixa de ciência
+  desmarcada e o "Confirmar aceite" desabilitado até marcá-la; "Cancelar" fecha sem aceitar. Aceite feito: a
+  janela fecha e a tela recarrega. Aceite recusado: a janela fecha, a mensagem da API aparece acima da lista
+  (`.aviso--erro`, `role="alert"`) e a tela recarrega. O card do orçamento passou de `<button>` a `<article>`
+  com um botão de abrir que cobre o card. Na base: `.aviso` (`--info` e `--erro`) e `.btn--secundario`, na
+  vitrine e no guia; `aceitar(id)` no `OrcamentosService`.
+- **Arquivos alterados:** os previstos, mais `web/src/styles/_botoes.scss` (`.btn--secundario`, registrado no
+  Andamento).
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
+  - `.btn--secundario` (branco com borda, mesma altura do primário) para o "Cancelar" do aviso;
+  - o texto do aviso de pagamento usa o próprio `.aviso--info`, com o ícone de informação, como a faixa;
+  - no celular, o "Aceitar orçamento" do card e os botões do aviso ocupam a largura toda;
+  - o "Confirmar aceite" também fica desabilitado enquanto a API responde (não dá para aceitar duas vezes);
+  - o erro do aceite some quando a cliente pede outro aceite.
+- **Testes antes de começar:** `ng build` ok; 15 suítes passando e 1 falhando (`app.spec.ts`, já registrada);
+  104/105 testes.
+- **Testes no fim:** `ng build` ok; `ng test` com 15 suítes passando e 1 falhando (a mesma `app.spec.ts`);
+  111/112 testes (eram 104/105): +7 em `pedido.component.spec.ts`, que também teve os seletores do card
+  ajustados (`article.orcamento` e o clique em `.orcamento__abrir`), com o que cada teste prova igual. Busca de
+  valores escritos à mão em `features/cliente/pedido` e `_avisos.scss`: vazia. Mutação manual: 7 mutantes, 7
+  detectados (confirmar sem a ciência: 3 testes; a caixa sem desmarcar ao reabrir: 1; aceite em todo
+  orçamento: 3, entre eles o CA-18 da 11; a faixa sempre visível: 1; o erro sem a mensagem da API: 1; o
+  sucesso sem recarregar: 1; a janela de detalhes sem fechar ao ir para o aviso: 1).
 - **Evidência por critério:**
+  - CA-05 → "deve mostrar o aviso de pagamento ao aceitar e só confirmar com a ciência marcada (CA-05)", "deve
+    abrir o aviso de pagamento pelo aceite da janela de detalhes, fechando a de detalhes (CA-05)" e "deve
+    aceitar o orçamento com a ciência marcada e recarregar o pedido (CA-05)" passando;
+  - CA-07 → "deve mostrar a mensagem da API quando o aceite é recusado e recarregar o pedido (CA-07)"
+    passando.
 - **Checagens não feitas:**
-- **Ficou para depois:**
+  - checagem manual com a conta de demo e o seed (aceite real pelo card e pela janela; o CA-07 em duas abas):
+    o agente não tem a `DEMO_SENHA`; fica para a revisão do Juno. No lugar, a tela foi aberta no navegador
+    (localhost:4200) com as respostas da API simuladas na página, em desktop (1280×800) e celular: o desenho
+    confere; o clique no nome e no valor cai no botão de abrir (detalhes abrem), o do "Aceitar" cai no botão
+    dele; o aceite pela janela de detalhes fecha a de detalhes e abre o aviso; com a ciência marcada, o
+    aceite recarregou a tela com o aceito no topo, sem faixa e sem botões.
+- **Ficou para depois:** ir ao contrato depois do aceite e o "Ver contrato" (`13-detalhe-contrato.md`).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona o aviso e o botão secundário na base visual
+
+  - .aviso com os tons --info e --erro, num _avisos.scss;
+  - .btn--secundario, branco com borda, para a ação ao lado da
+    principal;
+  - os dois na vitrine.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/12-aceite.md
+  ```
+
+  Arquivos:
+  - `web/src/styles/_avisos.scss`
+  - `web/src/styles.scss`
+  - `web/src/styles/_botoes.scss`
+  - `web/src/app/features/vitrine/vitrine.component.html`
+
+  ```text
+  feat(web): Adiciona o aceite com aviso de pagamento no pedido
+
+  - Aceitar orçamento no card e na janela de cada orçamento disponível
+    do pedido aberto, com a faixa de que só um pode ser aceito;
+  - aviso de pagamento numa janela, com o aceite só depois da ciência
+    marcada;
+  - aceite feito ou recusado recarrega o pedido; recusado, mostra a
+    mensagem da API acima da lista;
+  - o card do orçamento vira um article, com um botão que o cobre para
+    abrir os detalhes e o aceite por cima.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/12-aceite.md
+  ```
+
+  Arquivos:
+  - `web/src/app/core/services/orcamentos.service.ts`
+  - `web/src/app/features/cliente/pedido/pedido.component.ts`
+  - `web/src/app/features/cliente/pedido/pedido.component.html`
+  - `web/src/app/features/cliente/pedido/pedido.component.scss`
+  - `web/src/app/features/cliente/pedido/pedido.component.spec.ts`
+
+  ```text
+  docs(agents): Documenta o aviso e o card com ação no guia de front
+
+  - .aviso e _avisos.scss, .btn--secundario na tabela de botões;
+  - o card clicável com uma ação dentro (botão que cobre o card).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/12-aceite.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(orcamento): Fecha a task do aceite com aviso de pagamento
+
+  - fechamento da task 12 com os testes de antes e depois e a mutação
+    manual (7 mutantes, 7 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/12-aceite.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/12-aceite.md`
