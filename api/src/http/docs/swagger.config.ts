@@ -123,6 +123,7 @@ const schemas = {
             nome: { type: 'string', minLength: 3, maxLength: 150, example: 'João da Silva' },
             email: { type: 'string', format: 'email', description: 'Formato de e-mail válido.', example: 'joao@gmail.com' },
             senha: { type: 'string', format: 'password', minLength: 6, maxLength: 64, example: 'SenhaForte123' },
+            whatsapp: { type: 'string', description: 'Opcional. Celular brasileiro com DDD, com ou sem formatação; guardado na conta. Sem ele, a conta é criada, mas pedido e orçamento são recusados até o número ser informado (PUT /clientes).', example: '(11) 98765-4321' },
         },
     },
     ClienteRespostaCadastro: {
