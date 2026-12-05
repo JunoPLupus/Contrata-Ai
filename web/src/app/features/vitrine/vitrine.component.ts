@@ -4,6 +4,7 @@ import { faAngleLeft, faBoxArchive, faFolderOpen, faInbox, faPlus } from '@forta
 
 import { Aba, AbasComponent } from '../../shared/components/abas/abas.component';
 import { EstadoVazioComponent } from '../../shared/components/estado-vazio/estado-vazio.component';
+import { JanelaComponent } from '../../shared/components/janela/janela.component';
 
 interface PedidoDeExemplo {
   descricao: string;
@@ -18,7 +19,7 @@ interface PedidoDeExemplo {
 @Component({
   selector: 'app-vitrine',
   standalone: true,
-  imports: [AbasComponent, EstadoVazioComponent, FaIconComponent],
+  imports: [AbasComponent, EstadoVazioComponent, FaIconComponent, JanelaComponent],
   templateUrl: './vitrine.component.html',
   styleUrl: './vitrine.component.scss',
 })
@@ -29,6 +30,7 @@ export class VitrineComponent {
   ];
   readonly aba = signal('abertos');
   readonly icones = { vazio: faInbox, novo: faPlus, voltar: faAngleLeft };
+  readonly janelaAberta = signal(false);
 
   // "Encerrados" sem nenhum, para ver as abas com o estado vazio.
   private readonly pedidos: PedidoDeExemplo[] = [

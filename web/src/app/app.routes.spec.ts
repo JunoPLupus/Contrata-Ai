@@ -33,6 +33,11 @@ describe('rotas do app', () => {
     expect(router.url).toBe('/cliente/home');
   });
 
+  it('a tela do pedido abre em /cliente/pedidos/:id', async () => {
+    await router.navigateByUrl('/cliente/pedidos/p1');
+    expect(router.url).toBe('/cliente/pedidos/p1');
+  });
+
   it('URL desconhecida fora das áreas vai para o login', async () => {
     await router.navigateByUrl('/qualquer-coisa');
     expect(router.url).toBe('/login');

@@ -30,6 +30,35 @@
     </div>
   </section>
 
+  <section class="vitrine__secao" aria-labelledby="vitrine-cards">
+    <h2 class="card__titulo" id="vitrine-cards">Cards</h2>
+    <div class="vitrine__lista">
+      <article class="card">
+        <span class="etiqueta etiqueta--info">Disponível</span>
+        <p class="card__descricao">Card comum</p>
+      </article>
+      <article class="card card--destaque-sucesso">
+        <span class="etiqueta etiqueta--sucesso">Aceito</span>
+        <p class="card__descricao">Card com destaque (--destaque-sucesso)</p>
+      </article>
+      <article class="card card--esmaecido">
+        <span class="etiqueta etiqueta--neutra">Encerrado</span>
+        <p class="card__descricao">Card esmaecido (--esmaecido)</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="vitrine__secao" aria-labelledby="vitrine-janela">
+    <h2 class="card__titulo" id="vitrine-janela">Janela</h2>
+    <div class="vitrine__linha">
+      <button type="button" class="btn btn--primario" (click)="janelaAberta.set(true)">Abrir janela</button>
+    </div>
+    <app-janela rotulo="Janela de exemplo" [aberta]="janelaAberta()" (fechada)="janelaAberta.set(false)">
+      <h3 class="card__titulo">Janela de exemplo</h3>
+      <p>Fecha pelo "X", pelo Esc ou clicando fora.</p>
+    </app-janela>
+  </section>
+
   <section class="vitrine__secao" aria-labelledby="vitrine-abas">
     <h2 class="card__titulo" id="vitrine-abas">Abas</h2>
 

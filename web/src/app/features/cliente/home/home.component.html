@@ -14,7 +14,7 @@
       <button type="button" class="btn btn--primario" (click)="carregar()">Tentar novamente</button>
     </div>
   } @else {
-    <app-abas rotulo="Situação dos pedidos" [abas]="abas" [(ativa)]="aba">
+    <app-abas rotulo="Situação dos pedidos" [abas]="abas" [ativa]="aba()" (ativaChange)="trocarAba($event)">
       @if (pedidosDaAba().length === 0) {
         @if (aba() === 'em-aberto') {
           <app-estado-vazio

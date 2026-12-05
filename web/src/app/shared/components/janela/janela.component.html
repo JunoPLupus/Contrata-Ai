@@ -1,0 +1,11 @@
+<!-- O (close) do <dialog> dispara nos três jeitos de fechar: "X", Esc e clique fora. -->
+<dialog #dialogo class="janela" [attr.aria-label]="rotulo()" (close)="fechada.emit()" (click)="aoClicar($event)">
+  <div class="janela__conteudo">
+    <div class="janela__topo">
+      <button type="button" class="janela__fechar" aria-label="Fechar" (click)="fechar()">
+        <fa-icon [icon]="icones.fechar" aria-hidden="true" />
+      </button>
+    </div>
+    <ng-content />
+  </div>
+</dialog>

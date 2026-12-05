@@ -1,8 +1,8 @@
 # Task: Tela do pedido com os orçamentos
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-04
-- **Atualizado em:** 2026-12-05 — desenho do Juno: estado em cada orçamento, janela de detalhes, categoria e "MEU PEDIDO" (rodada de 2026-12-05)
+- **Atualizado em:** 2026-12-05 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -96,8 +96,17 @@ de verdade na `12-aceite.md`, que acrescenta o botão).
   `solicitacao.model.ts` (ex.: `STATUS_SOLICITACAO`), e a home e a tela do pedido o usam — descartado:
   repetir na tela (a regra em dois lugares) — abertura desta task, Q3, 2026-12-04. O rótulo e o tom do estado
   do orçamento ficam no `orcamento.model.ts` (ex.: `ESTADO_ORCAMENTO`), no mesmo formato — proposta desta task.
+- **"Voltar" para a aba de onde a cliente veio:** a home abre a aba que vem na URL
+  (`/cliente/home?aba=encerrados`; sem o parâmetro ou com valor desconhecido, "Em aberto"), e o "Voltar" do
+  pedido manda a aba tirada do status (aberto → "Em aberto"; aceito ou cancelado → "Encerrados"), pela mesma
+  regra que a home usa para filtrar, que vai para o `solicitacao.model.ts` — descartados: o voltar do
+  navegador (`history.back()`; quem entrou direto no pedido sai do app) e guardar a aba num serviço (o F5 perde)
+  — revisão do Juno, 2026-12-05, Q1 A. Ao trocar de aba, a home troca o `?aba=` da URL com `replaceUrl` (sem
+  entrada nova no histórico), para o F5 e o voltar do navegador manterem a aba; a URL só muda na troca, não ao
+  abrir a home — descartado: só ler a aba da URL (o F5 em "Encerrados" voltava para "Em aberto") — revisão do
+  Juno, 2026-12-05, Q1 B da rodada seguinte.
 - **Layout pelo desenho do Juno de 2026-12-05**, com as peças da base: cabeçalho da página com "Voltar" (para
-  `/cliente/home`), sobretítulo "MEU PEDIDO" (sem o id: rodada de 2026-12-05, Q4), título "Detalhes do pedido"
+  `/cliente/home`, na aba do pedido), sobretítulo "MEU PEDIDO" (sem o id: rodada de 2026-12-05, Q4), título "Detalhes do pedido"
   e a etiqueta de status ao lado; card do pedido com a categoria, a data (`dd/MM/yy`, com `faCalendar`), o
   rótulo "DESCRIÇÃO" e a descrição completa; cards de orçamento com "PRAZO ESTIMADO" (pipe `prazoHoras`) e
   "VALOR ESTIMADO"; no celular, prazo e valor descem para baixo do nome — descartado: o layout proposto na
@@ -155,7 +164,9 @@ nada
 - Alterados: `web/src/app/app.config.ts`; `web/src/app/app.routes.ts` e `app.routes.spec.ts`;
   `web/src/app/core/models/solicitacao.model.ts` e `orcamento.model.ts`;
   `web/src/app/core/services/solicitacoes.service.ts` e `orcamentos.service.ts`;
-  `web/src/app/features/cliente/home/home.component.ts` (só o mapa `STATUS` compartilhado);
+  `web/src/app/features/cliente/home/home.component.ts` (o mapa `STATUS` compartilhado, a regra status → aba
+  do modelo, a aba inicial vinda da URL e a URL trocada com a aba), `home.component.html` (a troca de aba) e
+  `home.component.spec.ts` (dois testes novos);
   `web/src/styles/_cards.scss`; `web/src/app/features/vitrine/vitrine.component.html` (card com destaque,
   card esmaecido e a janela); `.agents/docs/guides/front.md` (os dois modificadores, a janela e o valor em
   reais); esta task.
@@ -163,7 +174,8 @@ nada
 ### Não deve mudar
 
 - A API.
-- O comportamento e o visual de "Meus pedidos" (a home só troca de onde vem o mapa de status).
+- O visual de "Meus pedidos" e o comportamento sem o parâmetro `aba` (abre em "Em aberto"); a home só troca de
+  onde vêm o mapa de status e a regra status → aba, e passa a aceitar a aba na URL (revisão do Juno, Q2 A).
 - O layout, o menu e as outras rotas.
 - O hub, o pedido geral e o fazer orçamento (o `getCategorias` só ganha mais um uso).
 - Os componentes de abas e de estado vazio, o pipe `prazoHoras` e as etiquetas.
@@ -175,12 +187,13 @@ Pare e avise antes: isso é mudança de escopo e precisa ser aprovada (e registr
 
 - **Contrato da API:** não — usa `nomePrestador` (07), os itens `encerrado` (20) e o `GET /categorias` de hoje.
 - **Banco:** não
-- **Front:** sim — tela nova e rota `/cliente/pedidos/:id`; locale pt-BR no app; dois modificadores de card e o
+- **Front:** sim — tela nova e rota `/cliente/pedidos/:id`; a home aceita a aba na URL (`?aba=`); locale pt-BR no app; dois modificadores de card e o
   componente de janela na base; mapas de status do pedido e de estado do orçamento nos modelos.
 - **Permissões e segurança:** não — a API continua restringindo o pedido e os orçamentos à dona (403); a
   tela só mostra o erro.
 - **Testes existentes que mudam de propósito:** não — `home.component.spec.ts` continua provando os mesmos
-  rótulos e tons (o mapa só muda de arquivo); `app.routes.spec.ts` ganha um teste e mantém os de hoje.
+  rótulos e tons e as mesmas abas (o mapa e a regra só mudam de arquivo) e ganha um teste da aba vinda da URL;
+  `app.routes.spec.ts` ganha um teste e mantém os de hoje.
   Procurado por "STATUS", "Orcamento", "SolicitacoesService", "OrcamentosService", "getCategorias" e
   "cliente/pedidos" nos `.spec.ts`.
 - **Documentação:** sim — `.agents/docs/guides/front.md` (modificadores de card, janela, valor com `currency`).
@@ -206,7 +219,8 @@ Teste que quebrar e não estiver no eixo de testes é regressão até prova em c
 O último já passa hoje (a tela não tem aceite): só prova junto da mutação que acrescenta um botão "Aceitar" em
 todo orçamento. Também na suíte, sem critério próprio: a ordem de chegada, o "Prestador" sem nome, a tela sem
 a categoria quando ela não é achada, o erro com "Tentar novamente", a janela fechando, e a rota
-(`app.routes.spec.ts`, "a tela do pedido abre em /cliente/pedidos/:id"). O componente de janela tem a própria
+(`app.routes.spec.ts`, "a tela do pedido abre em /cliente/pedidos/:id"), o "Voltar" para a aba do pedido e a home
+abrindo a aba que vem na URL (`home.component.spec.ts`). O componente de janela tem a própria
 suíte (abre, fecha pelo "X" e pelo Esc). Valores esperados escritos à mão (ex.: "R$ 1.800,00", com o espaço
 que o Angular põe depois do "R$" normalizado no teste; "3 dias"; "Pedreiro › Muros e paredes").
 
@@ -244,15 +258,169 @@ A task só está concluída com todos os comandos passando e a evidência regist
   e janela de detalhes). Rodada de 2026-12-05: Q1 A (estado em cada orçamento, encerrado esmaecido; revê a Q6),
   Q2 A (janela de detalhes nesta task), Q3 A ("Enviado em" na janela), Q4 A ("MEU PEDIDO", sem o id) e Q5 B
   (categoria nesta tela, pelo `GET /categorias`). Spec e design atualizados; seções 1 a 3 reescritas.
+- 2026-12-05 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-11` criada a partir da `main` no commit de base `17701855`.
+- 2026-12-05 — testes antes de começar (Docker `node:22`): `ng test` com 13 suítes passando e 1 falhando
+  (`app.spec.ts`, "should render title", já registrada), 80/81 testes.
+- 2026-12-05 — revisão do Juno: prazo e valor desalinhados (corrigido); botões de aceite e contrato seguem na
+  12 e na 13 (Q1 A); o "Voltar" passa a levar à aba de onde a cliente veio, nesta task (Q1 A, Q2 A); a home
+  troca a aba na URL ao trocar de aba (Q1 B da rodada seguinte).
+- 2026-12-05 — base de achados da governança (1):
+
+```text
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+- 2026-12-05 — encerrada: aprovada pelo Juno; governança sem erro novo (1 antigos).
 
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** tela do pedido em `/cliente/pedidos/:id` pelo desenho do Juno (cabeçalho com "Voltar",
+  "Meu pedido", título e etiqueta de status; card com categoria, data e descrição completa; orçamentos com
+  inicial, estado, nome, começo da descrição, prazo e valor em reais; aceito no topo com borda verde; encerrados
+  esmaecidos; janela com o orçamento inteiro e "Enviado em"; estado vazio, carregando e erro). Na base: o
+  componente `janela` sobre o `<dialog>`, os modificadores `.card--destaque-sucesso` e `.card--esmaecido`, o
+  locale pt-BR com BRL, os mapas `STATUS_SOLICITACAO` e `ESTADO_ORCAMENTO` nos modelos, `buscarPorId` e
+  `listarDaSolicitacao` nos serviços. Depois da revisão do Juno: o "Voltar" leva à aba de "Meus pedidos" em que o
+  pedido aparece (`?aba=` na URL da home, pela regra `abaDoPedido` do modelo), e a home troca o `?aba=` ao
+  trocar de aba (`replaceUrl`), para o F5 e o voltar do navegador manterem a aba.
+- **Arquivos alterados:** os previstos, mais três fora da lista: `web/src/styles/_variaveis.scss` (variáveis
+  `--color-fundo-janela`, `--janela-largura-max` e `--opacity-esmaecido`, pela regra 1 do guia de front: sem
+  valor escrito à mão), `web/src/app/shared/components/janela/janela.testing.ts` (simula o `showModal()` e o
+  `close()` que o jsdom não tem; usado pelas suítes da janela e da tela) e
+  `web/src/app/features/vitrine/vitrine.component.ts` (o `signal` da janela de exemplo e o import do
+  componente).
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
+  - o tipo `TomEtiqueta` (`'info' | 'sucesso' | 'erro' | 'neutra'`) fica no `solicitacao.model.ts`, ao lado do
+    `STATUS_SOLICITACAO`, e o `orcamento.model.ts` o importa: um tipo só para os dois mapas;
+  - o `ESTADO_ORCAMENTO` tem também o `cancelado` ("Cancelado", `erro`), para o mapa cobrir o tipo inteiro,
+    embora a API não devolva esse status nesta lista;
+  - inicial, estado, nome, prazo e valor são um `<ng-template>` usado no card e na janela (uma marcação só);
+    dentro do card, que é um `<button>`, só `<span>` (o botão não aceita `<p>` nem `<div>`);
+  - a inicial do aceito também fica verde (como no desenho);
+  - orçamento sem descrição: o card não mostra a linha do começo, e a janela diz "O prestador não escreveu uma
+    descrição.";
+  - o `.card--esmaecido` usa `opacity` (0,6): o texto do encerrado fica abaixo de 4,5:1, aceito porque é
+    conteúdo inativo (o WCAG dispensa); registrado no guia, para não usar em algo que ainda é ação;
+  - prazo e valor numa grade de duas linhas (rótulos na mesma linha, números centralizados na de baixo):
+    alinhados pelo pé, o rótulo do prazo descia, porque o valor é maior (revisão do Juno, 2026-12-05);
+  - a regra status → aba (`abaDoPedido`, com o tipo `AbaPedidos`) fica no `solicitacao.model.ts`: a home
+    filtra por ela e o "Voltar" do pedido a usa; sem o pedido carregado (erro), o "Voltar" vai sem a aba;
+  - a home troca a URL só na troca de aba (`[ativa]` + `(ativaChange)` no lugar do `[(ativa)]`), não ao abrir:
+    `/cliente/home` sem parâmetro continua como está;
+  - carregando e erro repetem as classes `.loading-state` e `.error-state` da home e do hub, no SCSS da tela,
+    seguindo o padrão vigente (extrair para a base é outra task).
+- **Testes antes de começar:** 13 suítes passando e 1 falhando (`app.spec.ts`, já registrada); 80/81 testes.
+- **Testes no fim:** `ng build` ok; `ng test` com 15 suítes passando e 1 falhando (a mesma `app.spec.ts`);
+  104/105 testes (eram 80/81): +16 em `pedido.component.spec.ts`, +5 em `janela.component.spec.ts`, +1 em
+  `app.routes.spec.ts` e +2 em `home.component.spec.ts`. Busca de valores escritos à mão em `features/cliente/pedido` e
+  `shared/components/janela`: vazia. Mutação manual: 13 mutantes, 13 detectados (ordem invertida: 4 testes;
+  aceito fora do topo: 1; aceito sem destaque: 1; encerrado sem esmaecer: 2; locale `en-US`: 2; estado vazio
+  sem título: 1; janela com a descrição cortada em 40 caracteres: 1; "Aceitar orçamento" em todo card: 1;
+  "Voltar" sem a aba: 1; home ignorando a aba da URL: 1; cancelado na aba "Em aberto": 3; troca de aba sem
+  mudar a URL: 1; URL trocada com entrada nova no histórico: 1).
 - **Evidência por critério:**
+  - CA-03 → "deve mostrar o pedido com a descrição completa, a categoria, o status e a data (CA-03)",
+    "deve mostrar cada orçamento disponível com o nome do prestador, o valor e o prazo (CA-03)", "deve abrir
+    a janela do orçamento com a descrição completa e a data de envio (CA-03)" e "usa as classes globais de
+    página, card e etiqueta (CA-03)" passando;
+  - CA-04 → "deve avisar que ainda não chegou nenhum orçamento (CA-04)" passando;
+  - CA-18 → "deve destacar o orçamento aceito no topo e marcar os outros como encerrados (CA-18)", "deve
+    mostrar os orçamentos recebidos do pedido cancelado como encerrados (CA-18)" e "não deve oferecer aceite
+    em nenhum orçamento do pedido encerrado (CA-18)" passando (o último só prova junto do mutante do botão
+    "Aceitar", detectado).
 - **Checagens não feitas:**
+  - checagem manual com as contas de demo e o seed (pedido aberto, os três encerrados e o cancelado por
+    `curl`): o agente não tem a `DEMO_SENHA`; fica para a revisão do Juno. No lugar, a tela foi aberta no
+    navegador (localhost:4200) com as respostas da API simuladas na página (pedido aberto com dois
+    orçamentos, depois aceito + encerrado), em desktop (1280×800) e celular (375×812), comparada com o desenho;
+    a janela abriu e fechou pelo "X", pelo Esc e clicando fora (na vitrine e na tela);
+  - o Esc real só no navegador: no teste, o jsdom não tem o Esc do `<dialog>`, e a suíte da janela simula o
+    `close()` que o navegador faz.
 - **Ficou para depois:**
+  - o botão flutuante "+" que o desenho mostra nesta tela (não estava na task);
+  - extrair `.loading-state` e `.error-state` para a base (repetidos em três telas).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona a janela e os destaques de card na base visual
+
+  - componente janela sobre o <dialog> nativo, que fecha pelo "X",
+    pelo Esc e clicando fora, com o simulador do jsdom para os testes;
+  - .card--destaque-sucesso (borda verde) e .card--esmaecido (o que
+    não vale mais), com as variáveis novas;
+  - cards e janela na vitrine.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/11-tela-do-pedido.md
+  ```
+
+  Arquivos:
+  - `web/src/app/shared/components/janela/janela.component.ts`
+  - `web/src/app/shared/components/janela/janela.component.html`
+  - `web/src/app/shared/components/janela/janela.component.scss`
+  - `web/src/app/shared/components/janela/janela.component.spec.ts`
+  - `web/src/app/shared/components/janela/janela.testing.ts`
+  - `web/src/styles/_cards.scss`
+  - `web/src/styles/_variaveis.scss`
+  - `web/src/app/features/vitrine/vitrine.component.ts`
+  - `web/src/app/features/vitrine/vitrine.component.html`
+
+  ```text
+  feat(web): Adiciona a tela do pedido com os orçamentos recebidos
+
+  - /cliente/pedidos/:id com o pedido (categoria, data e descrição
+    completa) e os orçamentos: o aceito no topo, com destaque, e os
+    outros por ordem de chegada, os encerrados esmaecidos;
+  - clicar num orçamento abre a janela com ele inteiro e a data de
+    envio;
+  - valor em reais pelo locale pt-BR (core/locale.ts);
+  - rótulo e tom do status do pedido saem da home para o modelo, e o
+    estado do orçamento ganha o mapa dele;
+  - buscarPorId e listarDaSolicitacao nos serviços;
+  - o Voltar leva à aba de Meus pedidos em que o pedido aparece
+    (/cliente/home?aba=encerrados); a home abre a aba da URL e a troca
+    na URL ao mudar de aba, para o F5 manter a aba.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/11-tela-do-pedido.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/cliente/pedido/pedido.component.ts`
+  - `web/src/app/features/cliente/pedido/pedido.component.html`
+  - `web/src/app/features/cliente/pedido/pedido.component.scss`
+  - `web/src/app/features/cliente/pedido/pedido.component.spec.ts`
+  - `web/src/app/core/locale.ts`
+  - `web/src/app/app.config.ts`
+  - `web/src/app/app.routes.ts`
+  - `web/src/app/app.routes.spec.ts`
+  - `web/src/app/core/models/solicitacao.model.ts`
+  - `web/src/app/core/models/orcamento.model.ts`
+  - `web/src/app/core/services/solicitacoes.service.ts`
+  - `web/src/app/core/services/orcamentos.service.ts`
+  - `web/src/app/features/cliente/home/home.component.ts`
+  - `web/src/app/features/cliente/home/home.component.html`
+  - `web/src/app/features/cliente/home/home.component.spec.ts`
+
+  ```text
+  docs(agents): Documenta a janela e os destaques de card no guia
+
+  - variantes --destaque-sucesso e --esmaecido do card, com o limite
+    do esmaecido (conteúdo inativo);
+  - seções da janela e do valor em reais, e os mapas de status nos
+    modelos.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/11-tela-do-pedido.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  docs(solicitacao): Fecha a task da tela do pedido
+
+  - fechamento da task 11 com os testes de antes e depois e a mutação
+    manual (13 mutantes, 13 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/11-tela-do-pedido.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/11-tela-do-pedido.md`

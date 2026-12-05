@@ -26,6 +26,7 @@
   --color-info: var(--color-navy);
   --color-info-soft: rgba(14, 44, 94, 0.08);
   --color-info-strong: #044dde;  // contador de orçamentos do pedido aberto (6,7:1 sobre o branco)
+  --color-fundo-janela: rgba(14, 44, 94, 0.45);  // fundo escuro atrás da janela (<dialog>)
 
   // ── Raios (rem: crescem com a fonte; a pílula é "redondo total", não tamanho) ──
   --radius-card: 1.5rem;     // 24px
@@ -72,7 +73,11 @@
   --avatar-size: 2.5rem;
   --avatar-size-grande: 3rem;
   --circulo-icone-size: 3.5rem;  // círculo do ícone do estado vazio
+  --janela-largura-max: 48rem;
   --botao-flutuante-size: 3.5rem;
 
   --transition-fast: 0.18s ease;
+
+  // Card esmaecido (orçamento encerrado): conteúdo inativo, que o WCAG dispensa do contraste mínimo.
+  --opacity-esmaecido: 0.6;
 }

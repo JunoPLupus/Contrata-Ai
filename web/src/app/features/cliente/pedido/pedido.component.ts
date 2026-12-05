@@ -1,0 +1,133 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faAngleLeft, faCalendar, faClock, faInbox, faTag } from '@fortawesome/free-solid-svg-icons';
+
+import { Categoria } from '../../../core/models/categoria.model';
+import { ESTADO_ORCAMENTO, Orcamento } from '../../../core/models/orcamento.model';
+import { STATUS_SOLICITACAO, Solicitacao, abaDoPedido } from '../../../core/models/solicitacao.model';
+import { OrcamentosService } from '../../../core/services/orcamentos.service';
+import { SolicitacoesService } from '../../../core/services/solicitacoes.service';
+import { EstadoVazioComponent } from '../../../shared/components/estado-vazio/estado-vazio.component';
+import { JanelaComponent } from '../../../shared/components/janela/janela.component';
+import { PrazoHorasPipe } from '../../../shared/pipes/prazo-horas.pipe';
+
+/** Sem o nome (prestador ou usuário apagado), o card não fica em branco. */
+const NOME_SEM_PRESTADOR = 'Prestador';
+
+/**
+ * Tela do pedido da cliente: o pedido (categoria, data, descrição completa) e os orçamentos recebidos, o aceito
+ * no topo e os outros na ordem de chegada. Clicar num orçamento abre a janela com ele inteiro.
+ */
+@Component({
+  selector: 'app-cliente-pedido',
+  standalone: true,
+  imports: [
+    CurrencyPipe, DatePipe, NgTemplateOutlet, FaIconComponent,
+    EstadoVazioComponent, JanelaComponent, PrazoHorasPipe,
+  ],
+  templateUrl: './pedido.component.html',
+  styleUrl: './pedido.component.scss',
+})
+export class PedidoComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly solicitacoesService = inject(SolicitacoesService);
+  private readonly orcamentosService = inject(OrcamentosService);
+
+  readonly icones = {
+    voltar: faAngleLeft,
+    categoria: faTag,
+    data: faCalendar,
+    prazo: faClock,
+    vazio: faInbox,
+  };
+
+  private readonly idPedido = this.route.snapshot.paramMap.get('id') ?? '';
+
+  // O app é zoneless: o que chega por subscribe e aparece na tela fica em signal.
+  readonly pedido = signal<Solicitacao | null>(null);
+  private readonly orcamentosRecebidos = signal<Orcamento[]>([]);
+  private readonly categorias = signal<Categoria[]>([]);
+  readonly loading = signal(false);
+  readonly erro = signal('');
+  readonly orcamentoAberto = signal<Orcamento | null>(null);
+
+  /** O aceito no topo; os outros por ordem de chegada (o primeiro a chegar não afunda). */
+  readonly orcamentos = computed(() =>
+    [...this.orcamentosRecebidos()].sort((a, b) => {
+      if ((a.status === 'aceito') !== (b.status === 'aceito')) return a.status === 'aceito' ? -1 : 1;
+      return new Date(a.dataCriacao).getTime() - new Date(b.dataCriacao).getTime();
+    }),
+  );
+
+  /** "Categoria › Subcategoria", como no campo do pedido geral; sem achar, a tela segue sem ela. */
+  readonly categoria = computed(() => {
+    const idCategoria = this.pedido()?.idCategoria;
+    for (const cat of this.categorias()) {
+      const sub = cat.subcategorias?.find(s => s.id === idCategoria);
+      if (sub) return `${cat.nome} › ${sub.nome}`;
+    }
+    return '';
+  });
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.erro.set('');
+    this.loading.set(true);
+    forkJoin({
+      pedido: this.solicitacoesService.buscarPorId(this.idPedido),
+      orcamentos: this.orcamentosService.listarDaSolicitacao(this.idPedido),
+      // A categoria é complemento: se a lista falhar, o pedido aparece sem ela.
+      categorias: this.solicitacoesService.getCategorias().pipe(catchError(() => of([] as Categoria[]))),
+    }).subscribe({
+      next: ({ pedido, orcamentos, categorias }) => {
+        this.pedido.set(pedido);
+        this.orcamentosRecebidos.set(orcamentos ?? []);
+        this.categorias.set(categorias ?? []);
+        this.loading.set(false);
+      },
+      // 404 e 403 (pedido de outra cliente) também caem aqui.
+      error: () => {
+        this.erro.set('Não foi possível carregar o pedido.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  status(pedido: Solicitacao) {
+    return STATUS_SOLICITACAO[pedido.status];
+  }
+
+  estado(orcamento: Orcamento) {
+    return ESTADO_ORCAMENTO[orcamento.status];
+  }
+
+  nome(orcamento: Orcamento): string {
+    return orcamento.nomePrestador?.trim() || NOME_SEM_PRESTADOR;
+  }
+
+  inicial(orcamento: Orcamento): string {
+    return this.nome(orcamento).charAt(0).toUpperCase();
+  }
+
+  abrir(orcamento: Orcamento): void {
+    this.orcamentoAberto.set(orcamento);
+  }
+
+  fecharJanela(): void {
+    this.orcamentoAberto.set(null);
+  }
+
+  /** Volta para a aba de "Meus pedidos" em que o pedido aparece (sem o pedido carregado, a aba padrão). */
+  voltar(): void {
+    const pedido = this.pedido();
+    this.router.navigate(['/cliente/home'], pedido ? { queryParams: { aba: abaDoPedido(pedido.status) } } : {});
+  }
+}

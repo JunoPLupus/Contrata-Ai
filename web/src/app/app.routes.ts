@@ -30,6 +30,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/cliente/solicitar-orcamento/solicitar-orcamento.component').then(m => m.SolicitarOrcamentoComponent),
       },
+      {
+        path: 'pedidos/:id',
+        loadComponent: () =>
+          import('./features/cliente/pedido/pedido.component').then(m => m.PedidoComponent),
+      },
       { path: '**', redirectTo: 'home' },
     ],
   },

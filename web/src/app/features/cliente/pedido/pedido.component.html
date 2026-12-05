@@ -1,0 +1,107 @@
+<div class="pedido">
+  <header class="pagina__cabecalho">
+    <button type="button" class="btn btn--voltar" (click)="voltar()"><fa-icon [icon]="icones.voltar" /> Voltar</button>
+    <span class="pagina__sobretitulo">Meu pedido</span>
+    <div class="pedido__titulo">
+      <h1 class="pagina__titulo">Detalhes do pedido</h1>
+      @if (pedido(); as p) {
+        <span [class]="'etiqueta etiqueta--' + status(p).tom">{{ status(p).rotulo }}</span>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <p>Carregando...</p>
+    </div>
+  } @else if (erro()) {
+    <div class="error-state">
+      <p role="alert">{{ erro() }}</p>
+      <button type="button" class="btn btn--primario" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (pedido(); as p) {
+    <section class="card pedido__card" aria-label="Pedido">
+      <div class="pedido__card-topo">
+        @if (categoria()) {
+          <span class="pedido__categoria"><fa-icon [icon]="icones.categoria" aria-hidden="true" /> {{ categoria() }}</span>
+        }
+        <span class="pedido__data">
+          <fa-icon [icon]="icones.data" aria-hidden="true" />
+          {{ p.dataSolicitacao | date: 'dd/MM/yy' }}
+        </span>
+      </div>
+      <div>
+        <p class="pedido__rotulo">Descrição</p>
+        <p class="pedido__descricao">{{ p.descricao }}</p>
+      </div>
+    </section>
+
+    <section class="pedido__orcamentos" aria-labelledby="titulo-orcamentos">
+      <h2 class="card__titulo" id="titulo-orcamentos">Orçamentos recebidos</h2>
+
+      @if (orcamentos().length === 0) {
+        <app-estado-vazio
+          [icone]="icones.vazio"
+          titulo="Nenhum orçamento ainda"
+          texto="Assim que um prestador enviar um orçamento, ele aparece aqui."
+        />
+      } @else {
+        <ul class="pedido__lista" role="list">
+          @for (orc of orcamentos(); track orc.id) {
+            <li>
+              <!-- O card inteiro abre a janela com o orçamento completo. -->
+              <button
+                type="button"
+                class="card card--interativo orcamento"
+                [class.card--destaque-sucesso]="orc.status === 'aceito'"
+                [class.card--esmaecido]="orc.status === 'encerrado'"
+                aria-haspopup="dialog"
+                (click)="abrir(orc)"
+              >
+                <ng-container *ngTemplateOutlet="resumo; context: { $implicit: orc }" />
+                @if (orc.descricao) {
+                  <span class="orcamento__resumo">{{ orc.descricao }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+
+<app-janela
+  [rotulo]="orcamentoAberto() ? 'Orçamento de ' + nome(orcamentoAberto()!) : 'Orçamento'"
+  [aberta]="!!orcamentoAberto()"
+  (fechada)="fecharJanela()"
+>
+  @if (orcamentoAberto(); as orc) {
+    <div class="orcamento orcamento--janela">
+      <ng-container *ngTemplateOutlet="resumo; context: { $implicit: orc }" />
+    </div>
+    <p class="orcamento-janela__descricao">{{ orc.descricao || 'O prestador não escreveu uma descrição.' }}</p>
+    <p class="orcamento-janela__envio">Enviado em {{ orc.dataCriacao | date: 'dd/MM/yy' }}</p>
+  }
+</app-janela>
+
+<!-- Inicial, estado, nome, prazo e valor: o mesmo no card e na janela. Só <span> (o card é um <button>). -->
+<ng-template #resumo let-orc>
+  <span class="orcamento__inicial" [class.orcamento__inicial--sucesso]="orc.status === 'aceito'" aria-hidden="true">
+    {{ inicial(orc) }}
+  </span>
+  <span class="orcamento__identificacao">
+    <span [class]="'etiqueta etiqueta--' + estado(orc).tom">{{ estado(orc).rotulo }}</span>
+    <span class="orcamento__nome">{{ nome(orc) }}</span>
+  </span>
+  <span class="orcamento__numeros">
+    <span class="orcamento__numero">
+      <span class="pedido__rotulo">Prazo estimado</span>
+      <span class="orcamento__prazo"><fa-icon [icon]="icones.prazo" aria-hidden="true" /> {{ orc.prazoEstimadoHoras | prazoHoras }}</span>
+    </span>
+    <span class="orcamento__numero">
+      <span class="pedido__rotulo">Valor estimado</span>
+      <span class="orcamento__valor">{{ orc.valorEstimado | currency }}</span>
+    </span>
+  </span>
+</ng-template>
