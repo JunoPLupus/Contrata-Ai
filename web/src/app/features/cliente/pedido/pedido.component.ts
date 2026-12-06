@@ -1,12 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
-  faAngleLeft, faCalendar, faCheck, faCircleInfo, faClock, faInbox, faTag,
+  faAngleLeft, faCalendar, faCheck, faCircleInfo, faClock, faHandshake, faInbox, faTag,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { Categoria } from '../../../core/models/categoria.model';
@@ -32,7 +32,7 @@ const ERRO_ACEITE_PADRAO = 'Não foi possível aceitar o orçamento. Tente novam
   selector: 'app-cliente-pedido',
   standalone: true,
   imports: [
-    CurrencyPipe, DatePipe, NgTemplateOutlet, FaIconComponent,
+    CurrencyPipe, DatePipe, NgTemplateOutlet, RouterLink, FaIconComponent,
     EstadoVazioComponent, JanelaComponent, PrazoHorasPipe,
   ],
   templateUrl: './pedido.component.html',
@@ -52,6 +52,7 @@ export class PedidoComponent implements OnInit {
     vazio: faInbox,
     aceitar: faCheck,
     info: faCircleInfo,
+    contrato: faHandshake,
   };
 
   private readonly idPedido = this.route.snapshot.paramMap.get('id') ?? '';
@@ -139,6 +140,16 @@ export class PedidoComponent implements OnInit {
     return this.pedido()?.status === 'aberta' && orcamento.status === 'pendente';
   }
 
+  /** O aceito leva ao contrato quando a API acha o contrato do pedido (CA-08); sem o id, fica sem o link. */
+  levaAoContrato(orcamento: Orcamento): boolean {
+    return orcamento.status === 'aceito' && !!orcamento.idContrato;
+  }
+
+  /** O aceite e o aceito com contrato põem um botão por cima do card. */
+  temAcao(orcamento: Orcamento): boolean {
+    return this.podeAceitar(orcamento) || this.levaAoContrato(orcamento);
+  }
+
   /** Abre o aviso de pagamento; vindo da janela de detalhes, ela fecha (nunca duas janelas). */
   pedirAceite(orcamento: Orcamento): void {
     this.orcamentoAberto.set(null);
@@ -152,8 +163,9 @@ export class PedidoComponent implements OnInit {
   }
 
   /**
-   * Aceite com a ciência marcada. Feito, a tela recarrega (a 13 troca pela ida ao contrato); recusado, a
-   * mensagem da API aparece acima da lista e a tela também recarrega, para o card mostrar o estado real.
+   * Aceite com a ciência marcada. Feito, a cliente vai ao detalhe do contrato criado (CA-06); sem o
+   * `idContrato` na resposta, a tela recarrega. Recusado, a mensagem da API aparece acima da lista e a tela
+   * também recarrega, para o card mostrar o estado real (CA-07).
    */
   confirmarAceite(): void {
     const orcamento = this.orcamentoEmAceite();
@@ -161,7 +173,11 @@ export class PedidoComponent implements OnInit {
 
     this.aceitando.set(true);
     this.orcamentosService.aceitar(orcamento.id).subscribe({
-      next: () => this.depoisDoAceite(''),
+      next: aceito => {
+        if (!aceito.idContrato) return this.depoisDoAceite('');
+        this.orcamentoEmAceite.set(null);
+        this.router.navigate(['/cliente/contratos', aceito.idContrato]);
+      },
       error: (e: HttpErrorResponse) => this.depoisDoAceite(e.error?.message || ERRO_ACEITE_PADRAO),
     });
   }

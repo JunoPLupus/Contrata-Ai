@@ -15,6 +15,8 @@ export interface Orcamento {
   dataAceite?: string | null;
   /** Só em `GET /solicitacoes/:id/orcamentos`; ausente quando a API não acha o prestador. */
   nomePrestador?: string;
+  /** Contrato do aceite: vem no `PATCH /orcamentos/:id/aceitar` e, na lista do pedido, só no orçamento aceito. */
+  idContrato?: string;
 }
 
 /** Rótulo e tom da etiqueta de estado do orçamento na tela do pedido. */
