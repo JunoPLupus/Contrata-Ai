@@ -24,6 +24,7 @@ legibilidade e consistência valem mais que expressão) e o "piso" do [hallmark]
 | `_cards.scss` | `.card` e partes |
 | `_etiquetas.scss` | `.etiqueta` (status) |
 | `_avisos.scss` | `.aviso` (faixa de informação ou de erro) |
+| `_entrada.scss` | telas de entrada (login e cadastro): `.entrada__…` (hero navy e painel do formulário) |
 
 `web/src/styles.scss` **só importa** esses arquivos. Assunto novo (ex.: tabelas) vira um arquivo novo,
 importado ali.
@@ -230,6 +231,13 @@ para ver um componente antes de uma tela usá-lo: botões, etiquetas, avisos, ca
 página dela é o exemplo do `.pagina__cabecalho`). Só existe em desenvolvimento (`canMatch` com
 `isDevMode()` em `app.routes.ts`; no build de produção a URL cai no login). É temporária: quando não servir
 mais, apague a rota, a pasta `features/vitrine/`, o teste dela em `app.routes.spec.ts` e esta seção.
+
+### Telas de entrada
+
+Login e cadastro usam o mesmo esqueleto do `_entrada.scss`: hero navy com o logo e uma mensagem no meio da
+altura (no celular, só o logo) e o painel branco com título, subtítulo, formulário e o link para a outra
+tela. O exemplo da estrutura está no comentário do topo do arquivo; o SCSS de cada tela guarda só o que é
+dela (ex.: o seletor de perfil do cadastro). Modelo: `login.component.html`.
 
 ### Card e etiqueta
 

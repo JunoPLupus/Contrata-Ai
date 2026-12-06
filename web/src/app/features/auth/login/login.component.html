@@ -1,34 +1,28 @@
-<div class="login-page">
-  <div class="login-container">
+<div class="entrada">
+  <div class="entrada__colunas">
 
-    <aside class="hero-card" aria-hidden="true">
-      <div class="hero-card__content">
+    <aside class="entrada__hero" aria-hidden="true">
+      <div class="entrada__logo">
+        <fa-icon class="entrada__logo-icone" [icon]="icones.logo" />
+        ContrataAí
+      </div>
 
-        <div class="hero-logo">
-          <fa-icon class="hero-logo__icon" [icon]="icones.logo" />
-          <span class="hero-logo__text">ContrataAí</span>
-        </div>
-
-        <div class="hero-headline">
-          <p class="hero-headline__line">O futuro do</p>
-          <p class="hero-headline__line">trabalho</p>
-          <p class="hero-headline__line hero-headline__line--accent">conectado</p>
-          <p class="hero-headline__line">começa aqui.</p>
-        </div>
-
-        <p class="hero-description">
+      <div class="entrada__mensagem">
+        <p class="entrada__destaque">
+          O futuro do<br />trabalho<br /><span class="entrada__acento">conectado</span><br />começa aqui.
+        </p>
+        <p class="entrada__descricao">
           Peça orçamentos a prestadores da sua região e combine o serviço direto pelo WhatsApp.
         </p>
-
       </div>
     </aside>
 
-    <main class="form-panel">
-      <div class="form-panel__inner">
+    <main class="entrada__painel">
+      <div class="entrada__painel-conteudo">
 
-        <span class="form-eyebrow">BEM-VINDO DE VOLTA</span>
-        <h1 class="form-title">Acesse sua conta</h1>
-        <p class="form-subtitle">Entre com seu e-mail e senha.</p>
+        <span class="entrada__sobretitulo">BEM-VINDO DE VOLTA</span>
+        <h1 class="entrada__titulo">Acesse sua conta</h1>
+        <p class="entrada__subtitulo">Entre com seu e-mail e senha.</p>
 
         <form class="formulario" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
 
@@ -106,9 +100,9 @@
 
         </form>
 
-        <p class="signup-link">
+        <p class="entrada__outra-tela">
           Ainda não tem uma conta?
-          <a [routerLink]="['/cadastro']" class="signup-link__accent">Crie uma agora</a>
+          <a [routerLink]="['/cadastro']">Crie uma agora</a>
         </p>
 
       </div>
