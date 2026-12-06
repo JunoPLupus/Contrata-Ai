@@ -1,17 +1,28 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faAngleRight, faBolt, faEnvelope, faEye, faEyeSlash, faLock } from '@fortawesome/free-solid-svg-icons';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FaIconComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
+  readonly icones = {
+    logo: faBolt,
+    email: faEnvelope,
+    senha: faLock,
+    mostrarSenha: faEye,
+    esconderSenha: faEyeSlash,
+    entrar: faAngleRight,
+  };
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -24,6 +35,7 @@ export class LoginComponent {
   protected readonly submitted = signal(false);
   protected readonly loading = signal(false);
   protected readonly erro = signal<string | null>(null);
+  protected readonly senhaVisivel = signal(false);
 
   protected get emailControl() {
     return this.form.controls.email;
