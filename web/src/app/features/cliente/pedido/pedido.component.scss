@@ -128,7 +128,7 @@ article.orcamento {
 }
 
 // Por cima do botão que cobre o card.
-.orcamento__aceitar {
+.orcamento__acao {
   grid-area: acao;
   position: relative;
   z-index: 1;
@@ -315,7 +315,7 @@ article.orcamento {
       '. acao';
   }
 
-  .orcamento__aceitar,
+  .orcamento__acao,
   .aviso-pagamento__acoes .btn {
     width: 100%;
   }

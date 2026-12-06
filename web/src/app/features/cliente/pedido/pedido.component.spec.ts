@@ -339,7 +339,7 @@ describe('PedidoComponent (tela do pedido)', () => {
     expect(confirmar().disabled).toBe(true);
   });
 
-  it('deve aceitar o orçamento com a ciência marcada e recarregar o pedido (CA-05)', async () => {
+  it('deve aceitar o orçamento com a ciência marcada (CA-05)', async () => {
     await responder(pedido(), [
       orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03'),
       orcamento('o2', 'AquaTech Reparos', 'pendente', '2026-12-04'),
@@ -352,7 +352,35 @@ describe('PedidoComponent (tela do pedido)', () => {
     expect(aceite.request.url).toMatch(/\/orcamentos\/o2\/aceitar$/);
     expect(confirmar().disabled).toBe(true);  // enquanto a API responde, não dá para confirmar de novo
 
-    aceite.flush(orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'));
+    aceite.flush({ ...orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'), idContrato: 'c-77' });
+    await fixture.whenStable();
+  });
+
+  it('deve levar ao detalhe do contrato criado depois do aceite (CA-06)', async () => {
+    await responder(pedido(), [orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03')]);
+    await pedirAceitePeloCard(cards()[0]);
+    await clicar(ciencia());
+    await clicar(confirmar());
+
+    pedidoDoAceite()[0].flush({ ...orcamento('o1', 'Hidrofix Soluções', 'aceito', '2026-12-03'), idContrato: 'c-77' });
+    await fixture.whenStable();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/cliente/contratos', 'c-77']);
+    expect(aviso().open).toBe(false);
+    // Vai ao contrato sem recarregar o pedido (o afterEach confere que não sobrou pedido à API).
+    expect(http.match(r => r.method === 'GET')).toHaveLength(0);
+  });
+
+  it('recarrega o pedido quando o aceite volta sem o idContrato', async () => {
+    await responder(pedido(), [
+      orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03'),
+      orcamento('o2', 'AquaTech Reparos', 'pendente', '2026-12-04'),
+    ]);
+    await pedirAceitePeloCard(cards()[1]);
+    await clicar(ciencia());
+    await clicar(confirmar());
+
+    pedidoDoAceite()[0].flush(orcamento('o2', 'AquaTech Reparos', 'aceito', '2026-12-04'));
     await fixture.whenStable();
     await responder(pedido('encerrada'), [
       orcamento('o1', 'Hidrofix Soluções', 'encerrado', '2026-12-03'),
@@ -365,6 +393,7 @@ describe('PedidoComponent (tela do pedido)', () => {
     expect(aceitarDe(tela)).toHaveLength(0);
     expect(faixa()).toBeNull();
     expect(tela.querySelector('[role="alert"]')).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('deve mostrar a mensagem da API quando o aceite é recusado e recarregar o pedido (CA-07)', async () => {
@@ -431,6 +460,55 @@ describe('PedidoComponent (tela do pedido)', () => {
     await pedirAceitePeloCard(cards()[0]);
     expect(ciencia().checked).toBe(false);
     expect(confirmar().disabled).toBe(true);
+  });
+
+  // ── Ver contrato (task 22) ──────────────────────────────────────────────────
+  const verContratoDe = (raiz: Element) =>
+    Array.from(raiz.querySelectorAll<HTMLAnchorElement>('a')).filter(a => texto(a) === 'Ver contrato');
+
+  it('deve mostrar no card do aceito o link Ver contrato, que leva ao contrato do pedido (CA-08)', async () => {
+    await responder(pedido('encerrada'), [
+      orcamento('o1', 'AquaTech Reparos', 'encerrado', '2026-12-02'),
+      { ...orcamento('o2', 'Hidrofix Soluções', 'aceito', '2026-12-03'), idContrato: 'c-77' },
+    ]);
+
+    const [aceito, encerrado] = cards();
+    const [link] = verContratoDe(aceito);
+    expect(link.getAttribute('href')).toBe('/cliente/contratos/c-77');
+    expect(link.className).toBe('btn btn--primario orcamento__acao');
+    expect(aceito.classList).toContain('orcamento--com-acao');
+    expect(verContratoDe(encerrado)).toHaveLength(0);
+    expect(verContratoDe(tela)).toHaveLength(1);
+  });
+
+  it('deve mostrar o link Ver contrato na janela de detalhes do aceito (CA-08)', async () => {
+    await responder(pedido('encerrada'), [
+      { ...orcamento('o2', 'Hidrofix Soluções', 'aceito', '2026-12-03'), idContrato: 'c-77' },
+    ]);
+    await abrirJanela(cards()[0]);
+
+    const [link] = verContratoDe(janela());
+    expect(link.getAttribute('href')).toBe('/cliente/contratos/c-77');
+    expect(aceitarDe(janela())).toHaveLength(0);
+  });
+
+  it('não mostra Ver contrato no aceito sem o idContrato nem nos orçamentos que não foram aceitos', async () => {
+    await responder(pedido('encerrada'), [
+      orcamento('o1', 'AquaTech Reparos', 'encerrado', '2026-12-02'),
+      orcamento('o2', 'Hidrofix Soluções', 'aceito', '2026-12-03'),
+    ]);
+    expect(verContratoDe(tela)).toHaveLength(0);
+    expect(cards()[0].classList).not.toContain('orcamento--com-acao');
+    await abrirJanela(cards()[0]);
+    expect(verContratoDe(janela())).toHaveLength(0);
+  });
+
+  it('não mostra Ver contrato nos orçamentos disponíveis do pedido aberto', async () => {
+    await responder(pedido(), [
+      { ...orcamento('o1', 'Hidrofix Soluções', 'pendente', '2026-12-03'), idContrato: 'c-77' },
+    ]);
+    expect(verContratoDe(tela)).toHaveLength(0);
+    expect(aceitarDe(cards()[0])).toHaveLength(1);
   });
 
   it('usa as classes globais de página, card e etiqueta (CA-03)', async () => {

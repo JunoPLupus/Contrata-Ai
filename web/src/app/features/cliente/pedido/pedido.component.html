@@ -61,10 +61,10 @@
         <ul class="pedido__lista" role="list">
           @for (orc of orcamentos(); track orc.id) {
             <li>
-              <!-- O botão de abrir cobre o card inteiro; o "Aceitar orçamento" fica por cima dele. -->
+              <!-- O botão de abrir cobre o card inteiro; o "Aceitar orçamento" e o "Ver contrato" ficam por cima dele. -->
               <article
                 class="card card--interativo orcamento"
-                [class.orcamento--com-acao]="podeAceitar(orc)"
+                [class.orcamento--com-acao]="temAcao(orc)"
                 [class.card--destaque-sucesso]="orc.status === 'aceito'"
                 [class.card--esmaecido]="orc.status === 'encerrado'"
               >
@@ -80,9 +80,14 @@
                   <span class="orcamento__resumo">{{ orc.descricao }}</span>
                 }
                 @if (podeAceitar(orc)) {
-                  <button type="button" class="btn btn--primario orcamento__aceitar" aria-haspopup="dialog" (click)="pedirAceite(orc)">
+                  <button type="button" class="btn btn--primario orcamento__acao" aria-haspopup="dialog" (click)="pedirAceite(orc)">
                     <fa-icon [icon]="icones.aceitar" aria-hidden="true" /> Aceitar orçamento
                   </button>
+                }
+                @if (levaAoContrato(orc)) {
+                  <a class="btn btn--primario orcamento__acao" [routerLink]="['/cliente/contratos', orc.idContrato]">
+                    <fa-icon [icon]="icones.contrato" aria-hidden="true" /> Ver contrato
+                  </a>
                 }
               </article>
             </li>
@@ -109,6 +114,11 @@
         <button type="button" class="btn btn--primario" aria-haspopup="dialog" (click)="pedirAceite(orc)">
           <fa-icon [icon]="icones.aceitar" aria-hidden="true" /> Aceitar orçamento
         </button>
+      }
+      @if (levaAoContrato(orc)) {
+        <a class="btn btn--primario" [routerLink]="['/cliente/contratos', orc.idContrato]">
+          <fa-icon [icon]="icones.contrato" aria-hidden="true" /> Ver contrato
+        </a>
       }
     </div>
   }
