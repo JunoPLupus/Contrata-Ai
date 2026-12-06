@@ -1,8 +1,8 @@
 # Task: Limpar o que foi inventado no login
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-05
-- **Atualizado em:** 2026-12-05 — criação
+- **Atualizado em:** 2026-12-05 — concluída (aprovada pelo Juno)
 - **Tipo:** `refactor`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -158,14 +158,96 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-05 — iniciar: aprovada pelo Juno; branch `refactor/juno/fluxo-principal-da-demo-15` criada a partir da `main` no commit de base `539481d2`.
+- 2026-12-05 — base de achados da governança (2):
+
+```text
+.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/spec.md [AVISO] md.criterio-lacuna critério: sequência com lacuna (CA-10); ok se foi removido numa atualização
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-05 — antes: `ng test` 17 arquivos / 142 testes passando, 1 falha já existente (`app.spec.ts`,
+  "should render title"); `ng build` ok.
+- 2026-12-05 — `login.component.spec.ts` criado primeiro: no código antigo, 3 dos 4 testes falham (limpeza,
+  classes e olho); o do envio passa, como esperado (o envio não muda).
+- 2026-12-05 — HTML, TS e SCSS do login refeitos na base; `.campo__acao` em `_formularios.scss` e no guia;
+  duas variáveis novas em `_variaveis.scss` (`--font-size-destaque` e `--color-texto-sobre-navy`, 5,6:1 sobre
+  o navy), para o título e a descrição do hero.
+- 2026-12-05 — depois: `ng test` 18 arquivos / 146 testes passando, a mesma falha já existente; `ng build` ok;
+  busca da seção 4 do guia vazia na pasta do login. Mutação: 3 mutantes, 3 mortos.
+- 2026-12-05 — conferido no navegador (`localhost:4200/login`, desktop): sem contorno dentro da caixa da
+  senha, o olho mostra a senha e troca para `faEyeSlash`, botão "Entrar".
+- 2026-12-05 — revisão do Juno: título e descrição do hero no meio da altura; `ng build` ok e a suíte do
+  login com 4 testes passando depois do ajuste.
+- 2026-12-05 — encerrada: aprovada pelo Juno; governança sem erro novo (2 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
-- **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
-- **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+- **O que foi feito:** o login perdeu os botões Google e Apple, o "+2.500 prestadores ativos" com os avatares,
+  o rodapé de links mortos e os textos de outra marca e de "e-mail corporativo"; a descrição do hero, o
+  subtítulo, o placeholder e o botão ("Entrar") ganharam os textos decididos. A tela passou para a base visual
+  (`.formulario`, `.campo`, `.btn`, `.aviso`, Font Awesome), o que tirou o contorno dentro da caixa da senha e
+  aumentou o espaço entre os campos, e ganhou o botão de mostrar e esconder a senha (`.campo__acao`, global).
+- **Arquivos alterados:** os previstos: `login.component.html`, `.scss`, `.ts` e o `.spec.ts` novo,
+  `_formularios.scss`, `_variaveis.scss` (duas variáveis do hero) e `front.md`; mais esta task.
+- **Decisões tomadas no caminho:** o hero no celular fica só com o logo (o título e a descrição já sumiam
+  antes); do brilho do hero ficou só o laranja (`--color-accent-soft`), sem o branco quase invisível; o título
+  do formulário passou a usar `--font-size-xl`, o mesmo do título das páginas (um pouco menor que antes).
+  Na revisão, o Juno pediu o título e a descrição do hero no meio da altura, não lá embaixo
+  (`margin-bottom: auto` na descrição).
+- **Testes antes de começar:** `ng test` 17 arquivos / 142 testes passando, 1 falha já existente
+  (`app.spec.ts`, "should render title"); `ng build` ok.
+- **Testes no fim:** `ng test` 18 arquivos / 146 testes passando, a mesma falha já existente; `ng build` ok;
+  busca da seção 4 vazia. Mutação: 3 mutantes (botão "Google" de volta, e-mail sem `.campo__controle`, senha
+  com `type` fixo), 3 mortos.
+- **Evidência por critério:** nenhum `CA-NN` nesta task; os 4 testes de `login.component.spec.ts` passando
+  ("não mostra o que foi inventado…", "usa as classes globais…", "mostra e esconde a senha…", "envia e-mail e
+  senha…").
+- **Checagens não feitas:** o login com a conta de demo no navegador fica para a revisão do Juno (conferi no
+  desktop e no celular o campo de senha, o olho, o botão e o hero).
+- **Ficou para depois:** o cadastro, na task `16-limpar-cadastro.md` (vai usar a `.campo__acao`).
 - **Commits entregues:**
+
+  ```text
+  feat(web): Adiciona o botão dentro da caixa do campo
+
+  - classe global .campo__acao para um botão só de ícone depois do
+    controle (ex.: mostrar a senha), com foco visível;
+  - guia de front com o uso e o modelo.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/15-limpar-login.md
+  ```
+
+  Arquivos:
+  - `web/src/styles/_formularios.scss`
+  - `.agents/docs/guides/front.md`
+
+  ```text
+  refactor(auth): Leva o login para a base visual sem o que foi inventado
+
+  - saem Google, Apple, prestadores ativos, o rodapé de links mortos e
+    os textos de outra marca e de e-mail corporativo;
+  - campos, botão e erro nas classes globais, ícones do Font Awesome:
+    some o contorno dentro da caixa da senha;
+  - botão de mostrar e esconder a senha e o envio como "Entrar".
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/15-limpar-login.md
+  ```
+
+  Arquivos:
+  - `web/src/app/features/auth/login/login.component.html`
+  - `web/src/app/features/auth/login/login.component.scss`
+  - `web/src/app/features/auth/login/login.component.ts`
+  - `web/src/app/features/auth/login/login.component.spec.ts`
+  - `web/src/styles/_variaveis.scss`
+
+  ```text
+  docs(auth): Fecha a task de limpar o que foi inventado no login
+
+  - fechamento da task 15 com os testes de antes e depois e a mutação.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/15-limpar-login.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/15-limpar-login.md`
