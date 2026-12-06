@@ -110,6 +110,8 @@ porque têm comportamento (estado, eventos).
 - Para escolher de uma lista, use o campo de seleção abaixo, não o `<select>` nativo (a lista aberta dele é
   do sistema e o CSS não alcança).
 - Texto ao lado do rótulo ("(opcional)", uma dica): `.campo__dica`.
+- Botão dentro da caixa, depois do controle (ex.: o olho de mostrar a senha): `<button type="button" class="campo__acao">`,
+  só com o ícone e um `aria-label`. Modelo: o campo de senha de `login.component.html`.
 
 ### Campo de seleção
 

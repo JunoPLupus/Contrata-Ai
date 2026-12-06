@@ -6,6 +6,7 @@
 //     <div class="campo__caixa" [class.campo__caixa--erro]="…">
 //       <fa-icon class="campo__icone" … />          (ou <span class="campo__prefixo">R$</span>)
 //       <input class="campo__controle" id="x" />    (ou <select>, ou <textarea> com campo__caixa--texto-longo)
+//       <button type="button" class="campo__acao" aria-label="…">…</button>   (opcional: ex.: mostrar a senha)
 //     </div>
 //     <p class="campo__erro" role="alert">…</p>      (ou <p class="campo__ajuda">…</p>)
 //   </div>
@@ -96,6 +97,28 @@
   &::placeholder {
     color: var(--color-text-secondary);
     opacity: 0.7;
+  }
+}
+
+// Botão dentro da caixa, depois do controle (ex.: o olho de mostrar a senha): só o ícone, com aria-label.
+.campo__acao {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
   }
 }
 
