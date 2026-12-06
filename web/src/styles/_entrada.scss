@@ -1,16 +1,37 @@
 @use 'breakpoints' as bp;
 
-// Campos, botão e erro vêm das classes globais (.formulario, .campo, .btn, .aviso).
-// Aqui fica só a disposição da tela: o hero à esquerda e o painel do formulário à direita.
+// Telas de entrada (login e cadastro): hero navy à esquerda e painel do formulário à direita.
+//
+// <div class="entrada">
+//   <div class="entrada__colunas">
+//     <aside class="entrada__hero" aria-hidden="true">
+//       <div class="entrada__logo"><fa-icon class="entrada__logo-icone" … /> ContrataAí</div>
+//       <div class="entrada__mensagem">                      (no meio da altura; some no celular)
+//         <p class="entrada__sobretitulo">…</p>              (opcional)
+//         <h2 class="entrada__destaque">… <span class="entrada__acento">…</span></h2>
+//         <p class="entrada__descricao">…</p>
+//       </div>
+//     </aside>
+//     <main class="entrada__painel">
+//       <div class="entrada__painel-conteudo">
+//         <span class="entrada__sobretitulo">…</span>        (opcional)
+//         <h1 class="entrada__titulo">…</h1>
+//         <p class="entrada__subtitulo">…</p>
+//         <form class="formulario">…</form>
+//         <p class="entrada__outra-tela">… <a routerLink="…">…</a></p>
+//       </div>
+//     </main>
+//   </div>
+// </div>
 
-.login-page {
+.entrada {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
 }
 
-.login-container {
+.entrada__colunas {
   flex: 1;
   display: flex;
   align-items: stretch;
@@ -22,7 +43,7 @@
 }
 
 // ── Hero (esquerda, ~40%) ─────────────────────────────────────────────────────
-.hero-card {
+.entrada__hero {
   width: 40%;
   min-width: 320px;
   background: var(--color-navy);
@@ -30,6 +51,7 @@
   padding: var(--space-10);
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   position: relative;
   overflow: hidden;
 
@@ -41,61 +63,63 @@
     background: radial-gradient(circle at 25% 80%, var(--color-accent-soft) 0%, transparent 55%);
     pointer-events: none;
   }
+
+  > * {
+    position: relative;
+  }
 }
 
-.hero-card__content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  gap: var(--space-8);
-}
-
-.hero-logo {
+.entrada__logo {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.hero-logo__icon {
-  font-size: var(--font-size-xl);
-  color: var(--color-accent);
-}
-
-.hero-logo__text {
   font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--color-white);
   letter-spacing: -0.02em;
 }
 
-// Título e descrição no meio da altura que sobra abaixo do logo (auto em cima e embaixo).
-.hero-headline {
-  margin-top: auto;
+.entrada__logo-icone {
+  color: var(--color-accent);
 }
 
-.hero-headline__line {
+// Título e descrição no meio da altura que sobra abaixo do logo.
+.entrada__mensagem {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.entrada__sobretitulo {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entrada__destaque {
   font-size: var(--font-size-destaque);
   font-weight: 700;
   color: var(--color-white);
   line-height: 1.15;
   letter-spacing: -0.03em;
-
-  &--accent {
-    color: var(--color-accent);
-  }
 }
 
-.hero-description {
+.entrada__acento {
+  color: var(--color-accent);
+}
+
+.entrada__descricao {
   font-size: var(--font-size-base);
   color: var(--color-texto-sobre-navy);
   line-height: 1.65;
   max-width: 32ch;
-  margin-bottom: auto;
 }
 
 // ── Painel do formulário (direita) ────────────────────────────────────────────
-.form-panel {
+.entrada__painel {
   flex: 1;
   background: var(--color-white);
   border-radius: var(--radius-card);
@@ -105,7 +129,7 @@
   padding: var(--space-10) var(--space-8);
 }
 
-.form-panel__inner {
+.entrada__painel-conteudo {
   width: 100%;
   max-width: 400px;
   display: flex;
@@ -113,15 +137,7 @@
   gap: var(--space-6);
 }
 
-.form-eyebrow {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-accent);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.form-title {
+.entrada__titulo {
   font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--color-text-primary);
@@ -129,39 +145,39 @@
   line-height: 1.2;
 }
 
-.form-subtitle {
+.entrada__subtitulo {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
-.signup-link {
+.entrada__outra-tela {
   font-size: var(--font-size-md);
   color: var(--color-text-secondary);
   text-align: center;
-}
 
-.signup-link__accent {
-  font-weight: 600;
-  color: var(--color-primary);
+  a {
+    font-weight: 600;
+    color: var(--color-primary);
 
-  &:hover {
-    text-decoration: underline;
-  }
+    &:hover {
+      text-decoration: underline;
+    }
 
-  &:focus-visible {
-    outline: var(--focus-outline);
-    outline-offset: 2px;
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: 2px;
+    }
   }
 }
 
 // ── Responsivo ────────────────────────────────────────────────────────────────
 @media (max-width: bp.$tablet) {
-  .login-container {
+  .entrada__colunas {
     max-width: 700px;
   }
 
-  .hero-card {
+  .entrada__hero {
     width: 36%;
     min-width: 280px;
     padding: var(--space-8) var(--space-6);
@@ -170,14 +186,14 @@
 
 // No celular, o hero vira uma faixa só com o logo.
 @media (max-width: bp.$celular) {
-  .login-container {
+  .entrada__colunas {
     flex-direction: column;
     margin: 0;
     padding: 0;
     gap: 0;
   }
 
-  .hero-card {
+  .entrada__hero {
     width: 100%;
     min-width: unset;
     border-radius: 0;
@@ -188,18 +204,17 @@
     }
   }
 
-  .hero-headline,
-  .hero-description {
+  .entrada__mensagem {
     display: none;
   }
 
-  .form-panel {
+  .entrada__painel {
     border-radius: 0;
     padding: var(--space-8) var(--space-5) var(--space-6);
     align-items: flex-start;
   }
 
-  .form-panel__inner {
+  .entrada__painel-conteudo {
     max-width: 100%;
   }
 }
