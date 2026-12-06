@@ -1,8 +1,8 @@
 # Task: Tela do pedido leva ao contrato
 
-- **Status:** `aberta`
+- **Status:** `concluída`
 - **Criado em:** 2026-12-05
-- **Atualizado em:** 2026-12-05 — criação
+- **Atualizado em:** 2026-12-05 — concluída (aprovada pelo Juno)
 - **Tipo:** `feat`
 - **Alcance:** `só front`
 - **Modo:** `agente implementa, Juno revisa`
@@ -168,14 +168,92 @@ A task só está concluída com todos os comandos passando e a evidência regist
 
 ## 4. Andamento
 
+- 2026-12-05 — iniciar: aprovada pelo Juno; branch `feat/juno/fluxo-principal-da-demo-22` criada a partir da `main` no commit de base `968242f7`.
+- 2026-12-05 — base de achados da governança (2):
+
+```text
+.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/spec.md [AVISO] md.criterio-lacuna critério: sequência com lacuna (CA-10); ok se foi removido numa atualização
+.agents/skills/spec/SKILL.md [AVISO] governanca.skill-pendente pendência: skill 'adr' citada, ainda não existe
+```
+
+- 2026-12-05 — base (passo 1), antes de editar o front: `ng build` ok; `ng test` 17 arquivos / 137 testes, 136
+  passando e 1 falha que já existia (`app.spec.ts`, "should render title").
+- 2026-12-05 — implementação (passos 2 a 5) e validação (passo 6): `ng build`, `ng test`, as duas buscas e 6
+  mutantes.
+- 2026-12-05 — encerrada: aprovada pelo Juno; governança sem erro novo (2 antigos).
+
 ## 5. Fechamento
 
-- **O que foi feito:**
-- **Arquivos alterados:**
+- **O que foi feito:** depois do aceite confirmado, a tela do pedido leva a cliente a
+  `/cliente/contratos/{idContrato}`, com o id da resposta do aceite; sem o campo, recarrega como antes. No pedido
+  com orçamento aceito, o card do aceito e a janela de detalhes dele mostram o link "Ver contrato" (ícone
+  `faHandshake`), que leva ao contrato pelo `idContrato` da lista; o aceito sem o campo fica sem o link. O
+  `Orcamento` do front ganhou o `idContrato?`.
+- **Arquivos alterados:** os 6 previstos e nenhum outro: `orcamento.model.ts`, `pedido.component.ts`,
+  `.html`, `.scss` e `.spec.ts`, e esta task.
 - **Decisões tomadas no caminho:**
-- **Testes antes de começar:**
-- **Testes no fim:**
+  - dois métodos no componente: `levaAoContrato(orc)` (aceito com `idContrato`) e `temAcao(orc)` (aceite ou
+    contrato), que liga o `orcamento--com-acao` do card;
+  - antes de ir ao contrato, o aviso de pagamento fecha (`orcamentoEmAceite` vazio), para a janela não ficar
+    aberta durante a troca de tela;
+  - o teste antigo do aceite virou dois: "deve aceitar o orçamento com a ciência marcada (CA-05)" (o pedido
+    do aceite e o botão travado enquanto a API responde) e "recarrega o pedido quando o aceite volta sem o
+    idContrato" (o resto do teste antigo, mais a conferência de que não houve navegação).
+- **Testes antes de começar:** `ng build` ok; `ng test` 17 arquivos / 137 testes, 136 passando e 1 falha que
+  já existia (`app.spec.ts`, "should render title").
+- **Testes no fim:** `ng build` ok; `ng test` 17 arquivos / 143 testes, 142 passando (+6) e a mesma falha do
+  `app.spec.ts`. Busca de valores escritos à mão em `features/cliente/pedido` e busca por
+  `orcamento__aceitar` em `web/src`: as duas vazias. Mutação manual: 6 mutantes, 6 detectados:
+  1. sucesso do aceite recarregando em vez de ir ao contrato → "deve levar ao detalhe do contrato criado
+     depois do aceite (CA-06)" falha (mais 11 testes, em cascata, pelas recargas sem resposta no
+     `http.verify()`);
+  2. ida ao contrato pelo id do orçamento → CA-06 falha;
+  3. aceite sem `idContrato` indo a `/cliente/contratos/undefined` → "recarrega o pedido quando o aceite volta
+     sem o idContrato" falha;
+  4. link em todo orçamento com `idContrato` (não só no aceito) → "não mostra Ver contrato nos orçamentos
+     disponíveis do pedido aberto" falha;
+  5. link com o id do orçamento no lugar do contrato → os dois testes do CA-08 falham;
+  6. janela sem o link → "deve mostrar o link Ver contrato na janela de detalhes do aceito (CA-08)" falha.
 - **Evidência por critério:**
-- **Checagens não feitas:**
-- **Ficou para depois:**
+  - CA-06 → "deve levar ao detalhe do contrato criado depois do aceite (CA-06)" passando (e falhando nos
+    mutantes 1 e 2);
+  - CA-08 → "deve mostrar no card do aceito o link Ver contrato, que leva ao contrato do pedido (CA-08)" e
+    "deve mostrar o link Ver contrato na janela de detalhes do aceito (CA-08)" passando (e falhando nos
+    mutantes 5 e 6).
+- **Checagens não feitas:** a checagem manual no navegador (desktop e celular, com a conta de demo) é do
+  Juno, na revisão (seção 3); o agente não tem as contas de demo.
+- **Ficou para depois:** nada novo; cancelar o pedido (`21-cancelar-pedido.md`) e a janela do WhatsApp
+  (`24-janela-whatsapp.md`) seguem na lista da spec.
 - **Commits entregues:**
+
+  ```text
+  feat(contrato): Leva da tela do pedido ao contrato
+
+  - depois do aceite, a cliente vai ao detalhe do contrato criado,
+    pelo idContrato da resposta; sem ele, a tela recarrega;
+  - o orçamento aceito do pedido mostra o link Ver contrato no card e
+    na janela de detalhes;
+  - a classe orcamento__aceitar vira orcamento__acao, usada pelos dois
+    botões que ficam por cima do card.
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/22-pedido-leva-ao-contrato.md
+  ```
+
+  Arquivos:
+  - `web/src/app/core/models/orcamento.model.ts`
+  - `web/src/app/features/cliente/pedido/pedido.component.ts`
+  - `web/src/app/features/cliente/pedido/pedido.component.html`
+  - `web/src/app/features/cliente/pedido/pedido.component.scss`
+  - `web/src/app/features/cliente/pedido/pedido.component.spec.ts`
+
+  ```text
+  docs(contrato): Fecha a task da tela do pedido levar ao contrato
+
+  - fechamento da task 22 com os testes de antes e depois e a mutação
+    manual (6 mutantes, 6 detectados).
+
+  Task: 2026-12-01-fluxo-principal-da-demo/tasks/22-pedido-leva-ao-contrato.md
+  ```
+
+  Arquivos:
+  - `.agents/docs/specs/2026-12-01-fluxo-principal-da-demo/tasks/22-pedido-leva-ao-contrato.md`
